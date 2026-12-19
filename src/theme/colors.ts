@@ -1,47 +1,50 @@
-export const lightColors = {
-  primary: '#6945DB',
-  primaryDark: '#6243DE',
-  primaryLight: '#EEE9FF',
+/** 朱红用于图形，正文采用更深的红色以保证在米色纸面上的对比度。 */
+export const vermilion = '#C84C31';
 
-  background: '#FAF9FD',
-  surface: '#FFFFFF',
-  surfaceHigh: '#F0EDF6',
-  surfaceRaised: '#FFFFFF',
-  surfacePressed: '#E9E3F8',
+export const lightColors = {
+  primary: '#AC402B',
+  primaryDark: '#9F3828',
+  primaryLight: '#F3DED7',
+
+  background: '#F7F4EE',
+  surface: '#FFFEFB',
+  surfaceHigh: '#F0EBE3',
+  surfaceRaised: '#FFFEFB',
+  surfacePressed: '#F3DED7',
   overlay: 'rgba(18, 14, 32, 0.48)',
 
-  text: '#18191C',
-  textSub: '#61666D',
-  textHint: '#656874',
-  divider: '#E4E0EC',
+  text: '#24221F',
+  textSub: '#5C554E',
+  textHint: '#72685F',
+  divider: '#D9D0C5',
 
   success: '#087452',
-  warning: '#946200',
-  error: '#C83248',
-  onSuccess: '#FFFFFF',
-  onWarning: '#FFFFFF',
-  onError: '#FFFFFF',
+  warning: '#895600',
+  error: '#B72B42',
+  onSuccess: '#FFFEFB',
+  onWarning: '#FFFEFB',
+  onError: '#FFFEFB',
 
   // 用于反色文字（如主色按钮上的文字）
-  onPrimary: '#FFFFFF',
+  onPrimary: '#FFFEFB',
 };
 
 export const darkColors: typeof lightColors = {
-  primary: '#B5A1FF',
-  primaryDark: '#8069EE',
-  primaryLight: '#29223F',
+  primary: '#FFAB94',
+  primaryDark: '#E98569',
+  primaryLight: '#502A23',
 
-  background: '#101014',
-  surface: '#1B1A22',
-  surfaceHigh: '#292632',
-  surfaceRaised: '#24212D',
-  surfacePressed: '#393047',
+  background: '#191715',
+  surface: '#25211E',
+  surfaceHigh: '#342F2B',
+  surfaceRaised: '#302A26',
+  surfacePressed: '#50352C',
   overlay: 'rgba(0, 0, 0, 0.64)',
 
-  text: '#F1F2F3',
-  textSub: '#B8B3C4',
-  textHint: '#A09AAA',
-  divider: '#383340',
+  text: '#FFF8EC',
+  textSub: '#D5C8BA',
+  textHint: '#BCAD9E',
+  divider: '#4A4139',
 
   success: '#61D6AD',
   warning: '#F2C46D',
@@ -50,7 +53,7 @@ export const darkColors: typeof lightColors = {
   onWarning: '#2B200C',
   onError: '#350D16',
 
-  onPrimary: '#201537',
+  onPrimary: '#291A16',
 };
 
 export type Colors = typeof lightColors;

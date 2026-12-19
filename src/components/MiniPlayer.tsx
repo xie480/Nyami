@@ -81,9 +81,9 @@ const MiniPlayerComponent: React.FC<MiniPlayerProps> = ({
       paddingHorizontal: t.spacing.md,
       minHeight: 64,
     },
-    cover: {width: 44, height: 44, borderRadius: 12},
+    cover: {width: 44, height: 44, borderRadius: t.radius.sm},
     info: {flex: 1, minWidth: 0, marginHorizontal: t.spacing.sm, minHeight: 48, justifyContent: 'center'},
-    title: {fontSize: t.fontSize.base, color: t.colors.text, fontWeight: '500'},
+    title: {fontFamily: 'serif', fontSize: t.fontSize.md, color: t.colors.text, fontWeight: '500'},
     artist: {fontSize: t.fontSize.xs, color: t.colors.textSub, marginTop: 2},
     actions: {flexDirection: 'row', alignItems: 'center'},
   });
@@ -173,9 +173,8 @@ const MiniPlayerComponent: React.FC<MiniPlayerProps> = ({
 
   const innerContent = (
     <>
-      {!embedded && progressBar}
+      {progressBar}
       {playerRow}
-      {embedded && progressBar}
     </>
   );
 

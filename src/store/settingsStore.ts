@@ -86,7 +86,7 @@ export const useSettingsStore = create<SettingsState>()(
       wifiOnly: false,
       hiddenFolderIds: [],
       expandMultiPart: true,
-      themeMode: 'glass-dark',
+      themeMode: 'light',
       customBackgroundImage: null,
       glassBlurAmount: 28,
       playerArtworkBlurAmount: PLAYER_ARTWORK_BLUR.default,

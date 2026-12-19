@@ -44,7 +44,8 @@ export const GlassView: React.FC<GlassViewProps> = ({
   const globalBlurAmount = useSettingsStore(s => s.glassBlurAmount);
   const [ready, setReady] = useState(false);
   const constraint = constrainContent ? constrainedContentStyle : undefined;
-  const rounded = borderRadius ?? t.radius.xl;
+  const requestedRadius = borderRadius ?? t.radius.xl;
+  const rounded = t.glass ? requestedRadius : Math.min(requestedRadius, t.radius.xl);
   const background =
     backgroundColor ?? t.glass?.colors.glass.bg ?? t.colors.surface;
   const border =
@@ -70,7 +71,7 @@ export const GlassView: React.FC<GlassViewProps> = ({
     <View
       style={[
         {borderRadius: rounded},
-        !noShadow &&
+        t.glass && !noShadow &&
           !minimal && {
             shadowColor: '#000',
             shadowOffset: {width: 0, height: 4},

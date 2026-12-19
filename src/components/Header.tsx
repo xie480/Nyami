@@ -70,7 +70,8 @@ export const Header: React.FC<Props> = ({
           style={{
             flex: 1,
             minWidth: 0,
-            fontSize: t.fontSize.lg,
+            fontFamily: 'serif',
+            fontSize: t.fontSize.xl,
             fontWeight: '600',
             color: t.colors.text,
             textAlign: 'center',

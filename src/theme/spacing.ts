@@ -9,8 +9,8 @@ export const spacing = {
 
 export const radius = {
   sm: 4,
-  md: 8,
-  lg: 12,
-  xl: 16,
+  md: 4,
+  lg: 5,
+  xl: 8,
   full: 9999,
 } as const;

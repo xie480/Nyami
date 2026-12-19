@@ -104,15 +104,16 @@ const BottomNavigationBarComponent: React.FC<BottomNavigationBarProps> = ({
     <View
       pointerEvents="box-none"
       style={{
-        paddingLeft: Math.max(insets.left, t.spacing.lg),
-        paddingRight: Math.max(insets.right, t.spacing.lg),
-        paddingTop: t.spacing.sm,
+        paddingLeft: Math.max(insets.left, t.glass ? t.spacing.lg : 0),
+        paddingRight: Math.max(insets.right, t.glass ? t.spacing.lg : 0),
+        backgroundColor: t.glass ? undefined : t.colors.background,
+        paddingTop: t.glass ? t.spacing.sm : 0,
         paddingBottom: Math.max(insets.bottom, t.spacing.sm),
       }}>
       <GlassView
-        borderRadius={hasActiveTrack ? 26 : 32}
-        backgroundColor={glassBackground}
-        borderColor={glassBorder}
+        borderRadius={t.glass ? (hasActiveTrack ? 26 : 32) : 0}
+        backgroundColor={t.glass ? glassBackground : t.colors.background}
+        borderColor={t.glass ? glassBorder : t.colors.divider}
         noShadow>
         <View>
           {hasActiveTrack && (
@@ -144,11 +145,11 @@ const BottomNavigationBarComponent: React.FC<BottomNavigationBarProps> = ({
                 style={{
                   position: 'absolute',
                   left: 4,
-                  top: 4,
-                  bottom: 4,
+                  top: 0,
+                  height: 2,
                   width: indicatorWidth,
                   borderRadius: 27,
-                  backgroundColor: t.colors.primaryLight,
+                  backgroundColor: t.colors.primary,
                   transform: [{translateX: indicatorTranslateX}],
                 }}
               />

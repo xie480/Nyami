@@ -46,8 +46,8 @@ const QUALITY_OPTIONS: Array<{
 
 const THEME_OPTIONS: Array<{ key: ThemeMode; title: string }> = [
   { key: 'system', title: '跟随系统' },
-  { key: 'light', title: '明亮' },
-  { key: 'dark', title: '暗黑' },
+  { key: 'light', title: '像素唱片馆 · 暖纸白' },
+  { key: 'dark', title: '像素唱片馆 · 夜色' },
   { key: 'glass-light', title: '磨砂玻璃（明亮）' },
   { key: 'glass-dark', title: '磨砂玻璃（暗黑）' },
 ];
