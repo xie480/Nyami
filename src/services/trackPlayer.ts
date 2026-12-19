@@ -319,6 +319,8 @@ export async function setupPlayer() {
         Capability.Pause,
         Capability.SkipToNext,
         Capability.SkipToPrevious,
+        // Android 端用这份列表构造媒体会话动作，与 RemoteSeek 处理保持一致。
+        Capability.SeekTo,
       ],
       progressUpdateEventInterval: config.playback.progressUpdateIntervalSeconds,
     });

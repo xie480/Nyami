@@ -1,11 +1,26 @@
-import TrackPlayer from 'react-native-track-player';
-import {removeFromQueue} from '../../src/services/trackPlayer';
+import {expect, it, jest} from '@jest/globals';
+import TrackPlayer, {Capability} from 'react-native-track-player';
+import {removeFromQueue, setupPlayer} from '../../src/services/trackPlayer';
 import {usePlayerStore} from '../../src/store/playerStore';
 import type {FavoriteVideo} from '../../src/types/domain';
 
 jest.mock('react-native-track-player', () => ({
   __esModule: true,
+  AppKilledPlaybackBehavior: {ContinuePlayback: 'continue-playback'},
+  IOSCategory: {Playback: 'playback'},
+  IOSCategoryMode: {Default: 'default'},
+  Capability: {
+    Play: 'play',
+    Pause: 'pause',
+    SkipToPrevious: 'previous',
+    SkipToNext: 'next',
+    SeekTo: 'seek',
+    Stop: 'stop',
+  },
   default: {
+    setupPlayer: jest.fn(),
+    updateOptions: jest.fn(),
+    setVolume: jest.fn(),
     getQueue: jest.fn(),
     getActiveTrackIndex: jest.fn(),
     remove: jest.fn(),
@@ -19,13 +34,31 @@ jest.mock('../../src/services/audioService', () => ({}));
 jest.mock('../../src/services/audioCache', () => ({}));
 jest.mock('../../src/services/netStatus', () => ({}));
 jest.mock('../../src/services/homeRecommendationService', () => ({}));
-jest.mock('../../src/services/LoggerService', () => ({}));
+jest.mock('../../src/services/LoggerService', () => ({info: jest.fn()}));
 jest.mock('../../src/services/performanceMonitor', () => ({}));
 jest.mock('../../src/services/sleepTimer', () => ({}));
-jest.mock('../../src/store/settingsStore', () => ({}));
+jest.mock('../../src/store/settingsStore', () => ({
+  useSettingsStore: {getState: () => ({mixWithOthers: false})},
+}));
 jest.mock('../../src/store/authStore', () => ({}));
 jest.mock('../../src/db/operations', () => ({}));
-jest.mock('../../src/native/AudioDSPModule', () => ({}));
+jest.mock('../../src/native/AudioDSPModule', () => ({
+  audioDSP: {getDiagnostics: jest.fn()},
+}));
+
+/** 检查传给原生服务的动作集合，系统是否展示控件仍需真机验证。 */
+it('向系统媒体会话声明播放、切歌和拖动进度能力', async () => {
+  await setupPlayer();
+  expect(TrackPlayer.updateOptions).toHaveBeenCalledWith(expect.objectContaining({
+    notificationCapabilities: expect.arrayContaining([
+      Capability.Play,
+      Capability.Pause,
+      Capability.SkipToNext,
+      Capability.SkipToPrevious,
+      Capability.SeekTo,
+    ]),
+  }));
+});
 
 const songs = [{bvid: 'A'}, {bvid: 'B'}, {bvid: 'C'}] as FavoriteVideo[];
 
