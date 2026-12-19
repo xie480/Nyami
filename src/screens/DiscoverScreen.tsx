@@ -142,7 +142,10 @@ export const DiscoverScreen = ({navigation}: any) => {
     config.recommendations.homeSongPreviewCount,
   );
 
-  const collectionWidth = Math.min(260, (width - 2 * t.spacing.xl - t.spacing.md) / 2);
+  const collectionWidth = Math.min(
+    260,
+    (width - 2 * t.spacing.xl - t.spacing.md) / 2,
+  );
 
   const renderCollectionCard = (item: CollectionRecommendation) => (
     <View
@@ -342,7 +345,16 @@ export const DiscoverScreen = ({navigation}: any) => {
             alignItems: 'center',
             marginBottom: t.spacing.sm,
           }}>
-          <Text style={{flex: 1, fontFamily: 'serif', fontSize: 25, letterSpacing: 6, color: t.colors.text}}>NYAMI</Text>
+          <Text
+            style={{
+              flex: 1,
+              fontFamily: 'serif',
+              fontSize: 25,
+              letterSpacing: 6,
+              color: t.colors.text,
+            }}>
+            NYAMI
+          </Text>
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="查看用户画像"
@@ -571,7 +583,8 @@ export const DiscoverScreen = ({navigation}: any) => {
               style={{
                 flex: 1,
                 color: t.colors.text,
-                fontFamily: 'serif', fontSize: t.fontSize.xl,
+                fontFamily: 'serif',
+                fontSize: t.fontSize.xl,
                 fontWeight: '700',
               }}>
               推荐合集 / 收藏夹
@@ -688,7 +701,8 @@ export const DiscoverScreen = ({navigation}: any) => {
               accessibilityRole="header"
               style={{
                 flex: 1,
-                fontFamily: 'serif', fontSize: t.fontSize.xl,
+                fontFamily: 'serif',
+                fontSize: t.fontSize.xl,
                 fontWeight: '700',
                 color: t.colors.text,
               }}>

@@ -67,14 +67,16 @@ export const HomeScreen = ({navigation}: any) => {
     },
     brand: {alignItems: 'center', marginBottom: 40},
     iconWrap: {
-      width: 192, height: 168,
+      width: 192,
+      height: 168,
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: t.spacing.xxl,
     },
     icon: {width: 192, height: 168},
     title: {
-      fontFamily: 'serif', fontSize: 34,
+      fontFamily: 'serif',
+      fontSize: 34,
       lineHeight: 46,
       fontWeight: '700',
       color: t.colors.text,

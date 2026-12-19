@@ -83,7 +83,12 @@ const MiniPlayerComponent: React.FC<MiniPlayerProps> = ({
     },
     cover: {width: 44, height: 44, borderRadius: t.radius.sm},
     info: {flex: 1, minWidth: 0, marginHorizontal: t.spacing.sm, minHeight: 48, justifyContent: 'center'},
-    title: {fontFamily: 'serif', fontSize: t.fontSize.md, color: t.colors.text, fontWeight: '500'},
+    title: {
+      fontFamily: 'serif',
+      fontSize: t.fontSize.md,
+      color: t.colors.text,
+      fontWeight: '500',
+    },
     artist: {fontSize: t.fontSize.xs, color: t.colors.textSub, marginTop: 2},
     actions: {flexDirection: 'row', alignItems: 'center'},
   });

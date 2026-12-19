@@ -1,4 +1,6 @@
-import React from 'react';
+import React, {useEffect, useRef} from 'react';
+import {Animated} from 'react-native';
+import {useReducedMotion} from '../hooks/useReducedMotion';
 import {Text, View} from 'react-native';
 import Svg, {Circle, Line, Polygon, Text as SvgText} from 'react-native-svg';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -25,6 +27,7 @@ function truncateTagName(tagName: string): string {
   return tagName.length > 7 ? `${tagName.slice(0, 6)}…` : tagName;
 }
 
+/** 使用真实标签频次绘制雷达图，首次展示时从中心展开。 */
 export const TagProfileRadar = ({
   preferences,
 }: {
@@ -32,6 +35,23 @@ export const TagProfileRadar = ({
 }) => {
   const t = useTheme();
   const dimensions = preferences.slice(0, MAX_RADAR_TAGS);
+  const reduced = useReducedMotion();
+  const reveal = useRef(new Animated.Value(1)).current;
+  const visible = dimensions.length > 0;
+  useEffect(() => {
+    if (reduced || !visible) {
+      reveal.setValue(1);
+      return;
+    }
+    reveal.setValue(0.84);
+    const animation = Animated.timing(reveal, {
+      toValue: 1,
+      duration: 360,
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [reduced, reveal, visible]);
   if (dimensions.length === 0) {
     return null;
   }
@@ -53,78 +73,84 @@ export const TagProfileRadar = ({
 
   return (
     <View style={{alignItems: 'center', marginTop: t.spacing.sm}}>
-      <Svg
-        width="100%"
-        height={RADAR_HEIGHT}
-        viewBox={`0 0 ${RADAR_WIDTH} ${RADAR_HEIGHT}`}
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={`兴趣雷达图，${dimensions
-          .map(
-            item => `${item.tagName}，出现在 ${item.videoCount} 个收藏视频中`,
-          )
-          .join('；')}`}>
-        {RADAR_RING_LEVELS.map(level => (
+      <Animated.View style={{width: '100%', transform: [{scale: reveal}]}}>
+        <Svg
+          width="100%"
+          height={RADAR_HEIGHT}
+          viewBox={`0 0 ${RADAR_WIDTH} ${RADAR_HEIGHT}`}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={`兴趣雷达图，${dimensions
+            .map(
+              item => `${item.tagName}，出现在 ${item.videoCount} 个收藏视频中`,
+            )
+            .join('；')}`}>
+          {RADAR_RING_LEVELS.map(level => (
+            <Polygon
+              key={level}
+              points={ringPoints(level)}
+              fill="none"
+              stroke={t.colors.divider}
+              strokeWidth={1}
+            />
+          ))}
+          {dimensions.map((item, index) => {
+            const endPoint = getRadarPoint(index, axisCount, RADAR_RADIUS);
+            const labelPoint = getRadarPoint(
+              index,
+              axisCount,
+              RADAR_RADIUS + 27,
+            );
+            const horizontalPosition = labelPoint.x - RADAR_CENTER_X;
+            const verticalPosition = labelPoint.y - RADAR_CENTER_Y;
+            const textAnchor =
+              horizontalPosition < -12
+                ? 'end'
+                : horizontalPosition > 12
+                ? 'start'
+                : 'middle';
+            return (
+              <React.Fragment key={`${item.tagId}:${item.tagName}`}>
+                <Line
+                  x1={RADAR_CENTER_X}
+                  y1={RADAR_CENTER_Y}
+                  x2={endPoint.x}
+                  y2={endPoint.y}
+                  stroke={t.colors.divider}
+                  strokeWidth={1}
+                />
+                <SvgText
+                  x={labelPoint.x}
+                  y={labelPoint.y + (verticalPosition > 12 ? 4 : -3)}
+                  fill={t.colors.textSub}
+                  fontSize={12}
+                  textAnchor={textAnchor}>
+                  {truncateTagName(item.tagName)}
+                </SvgText>
+              </React.Fragment>
+            );
+          })}
           <Polygon
-            key={level}
-            points={ringPoints(level)}
-            fill="none"
-            stroke={t.colors.divider}
-            strokeWidth={1}
-          />
-        ))}
-        {dimensions.map((item, index) => {
-          const endPoint = getRadarPoint(index, axisCount, RADAR_RADIUS);
-          const labelPoint = getRadarPoint(index, axisCount, RADAR_RADIUS + 27);
-          const horizontalPosition = labelPoint.x - RADAR_CENTER_X;
-          const verticalPosition = labelPoint.y - RADAR_CENTER_Y;
-          const textAnchor =
-            horizontalPosition < -12
-              ? 'end'
-              : horizontalPosition > 12
-              ? 'start'
-              : 'middle';
-          return (
-            <React.Fragment key={`${item.tagId}:${item.tagName}`}>
-              <Line
-                x1={RADAR_CENTER_X}
-                y1={RADAR_CENTER_Y}
-                x2={endPoint.x}
-                y2={endPoint.y}
-                stroke={t.colors.divider}
-                strokeWidth={1}
-              />
-              <SvgText
-                x={labelPoint.x}
-                y={labelPoint.y + (verticalPosition > 12 ? 4 : -3)}
-                fill={t.colors.textSub}
-                fontSize={12}
-                textAnchor={textAnchor}>
-                {truncateTagName(item.tagName)}
-              </SvgText>
-            </React.Fragment>
-          );
-        })}
-        <Polygon
-          points={dataPoints.map(point => `${point.x},${point.y}`).join(' ')}
-          fill={t.colors.primary}
-          fillOpacity={0.22}
-          stroke={t.colors.primary}
-          strokeWidth={2.5}
-          strokeLinejoin="round"
-        />
-        {dataPoints.map((point, index) => (
-          <Circle
-            key={`${dimensions[index].tagId}:${dimensions[index].tagName}`}
-            cx={point.x}
-            cy={point.y}
-            r={4}
+            points={dataPoints.map(point => `${point.x},${point.y}`).join(' ')}
             fill={t.colors.primary}
-            stroke={t.colors.surface}
-            strokeWidth={2}
+            fillOpacity={0.22}
+            stroke={t.colors.primary}
+            strokeWidth={2.5}
+            strokeLinejoin="round"
           />
-        ))}
-      </Svg>
+          {dataPoints.map((point, index) => (
+            <Circle
+              key={`${dimensions[index].tagId}:${dimensions[index].tagName}`}
+              cx={point.x}
+              cy={point.y}
+              r={4}
+              fill={t.colors.primary}
+              stroke={t.colors.surface}
+              strokeWidth={2}
+            />
+          ))}
+        </Svg>
+      </Animated.View>
       <View
         style={{
           flexDirection: 'row',

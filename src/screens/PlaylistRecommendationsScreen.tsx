@@ -460,7 +460,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
           accessibilityLiveRegion="polite"
           style={{
             padding: t.spacing.lg,
-            borderRadius: 16,
+            borderRadius: t.radius.lg,
             marginTop: t.spacing.lg,
             borderWidth: 1,
             borderColor: glassBorder,
@@ -679,7 +679,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
                   height: 72,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderRadius: 24,
+                  borderRadius: t.radius.lg,
                   backgroundColor: t.colors.surfaceHigh,
                 }}>
                 <Icon

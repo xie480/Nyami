@@ -30,7 +30,7 @@ const FOLDER_DOCK_ROUTES = new Set(['Folders', 'Videos', 'VisibleFolders', 'NoCa
 function getActiveTab(routeName: string | null): ActiveTab {
   if (!routeName) return null;
   if (HOME_DOCK_ROUTES.has(routeName)) return 'home';
-  if (routeName === 'Settings') return 'settings';
+  if (routeName === 'Settings' || routeName === 'SoundLab') return 'settings';
   if (routeName === 'TagRecommendations') return 'profile';
   if (FOLDER_DOCK_ROUTES.has(routeName)) return 'folders';
   return null;
@@ -43,13 +43,18 @@ const NAV_ITEMS: Array<{
   route?: string;
 }> = [
   {key: 'home', title: '首页', icon: 'home-variant-outline', route: 'Discover'},
-  {key: 'folders', title: '收藏夹', icon: 'playlist-music-outline', route: 'Folders'},
-  {key: 'profile', title: '音乐偏好', icon: 'account-circle-outline', route: 'TagRecommendations'},
+  {key: 'folders', title: '收藏夹', icon: 'folder-outline', route: 'Folders'},
+  {
+    key: 'profile',
+    title: '用户画像',
+    icon: 'account-outline',
+    route: 'TagRecommendations',
+  },
   {key: 'settings', title: '设置', icon: 'cog-outline', route: 'Settings'},
 ];
 const TAB_INDICATOR_DURATION_MS = 150;
 
-/** 应用级固定磨砂播放导航面板；播放器与导航共用同一块玻璃背景。 */
+/** 应用级播放与导航面板，共用安全区和当前主题材质。 */
 const BottomNavigationBarComponent: React.FC<BottomNavigationBarProps> = ({
   navigation,
 }) => {

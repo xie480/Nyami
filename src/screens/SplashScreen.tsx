@@ -35,12 +35,16 @@ export const SplashScreen = ({ navigation }: any) => {
       paddingHorizontal: 28,
     },
     iconWrap: {
-      width: 192, height: 168,
+      width: 192,
+      height: 168,
       alignItems: 'center', justifyContent: 'center',
       marginBottom: t.spacing.xl,
     },
     title: {
-      fontFamily: 'serif', fontSize: 34, fontWeight: '800', letterSpacing: 1,
+      fontFamily: 'serif',
+      fontSize: 34,
+      fontWeight: '800',
+      letterSpacing: 1,
       color: t.colors.text, textAlign: 'center',
     },
     subtitle: {
@@ -56,7 +60,12 @@ export const SplashScreen = ({ navigation }: any) => {
     <View style={s.container}>
       <StatusBar barStyle={t.isDark ? 'light-content' : 'dark-content'} translucent backgroundColor="transparent" />
       <View style={s.iconWrap}>
-        <Image accessible={false} source={require('../assets/pixel/tape.jpg')} style={{ width: 192, height: 168 }} resizeMode="contain" />
+        <Image
+          accessible={false}
+          source={require('../assets/pixel/tape.jpg')}
+          style={{width: 192, height: 168}}
+          resizeMode="contain"
+        />
       </View>
       <Text style={s.title}>NYAMI</Text>
       <Text style={s.subtitle}>猫在听，你也在听</Text>

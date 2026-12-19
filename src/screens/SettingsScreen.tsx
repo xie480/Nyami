@@ -46,8 +46,8 @@ const QUALITY_OPTIONS: Array<{
 
 const THEME_OPTIONS: Array<{ key: ThemeMode; title: string }> = [
   { key: 'system', title: '跟随系统' },
-  { key: 'light', title: '像素唱片馆 · 暖纸白' },
-  { key: 'dark', title: '像素唱片馆 · 夜色' },
+  {key: 'light', title: '像素唱片馆 · 暖纸白'},
+  {key: 'dark', title: '像素唱片馆 · 夜色'},
   { key: 'glass-light', title: '磨砂玻璃（明亮）' },
   { key: 'glass-dark', title: '磨砂玻璃（暗黑）' },
 ];
@@ -100,7 +100,7 @@ const GlobalIndexSettingsSection = React.memo(({
     },
     group: {
       marginHorizontal: t.spacing.lg,
-      borderRadius: 22,
+            borderRadius: t.radius.lg,
       overflow: 'hidden',
       backgroundColor: t.colors.surface,
       borderWidth: StyleSheet.hairlineWidth,
@@ -205,7 +205,14 @@ const GlobalIndexSettingsSection = React.memo(({
           </View>
         )}
         {syncStatus === 'syncing' && (
-          <View style={{marginHorizontal: t.spacing.lg, marginBottom: t.spacing.md, padding: t.spacing.md, borderRadius: 18, backgroundColor: t.colors.surfaceHigh}}>
+            <View
+              style={{
+                marginHorizontal: t.spacing.lg,
+                marginBottom: t.spacing.md,
+                padding: t.spacing.md,
+                borderRadius: t.radius.lg,
+                backgroundColor: t.colors.surfaceHigh,
+              }}>
             <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
               <View style={{flexDirection: 'row', alignItems: 'center'}}>
                 <Icon name="database-sync-outline" size={18} color={t.colors.primary} />
@@ -465,7 +472,8 @@ export const SettingsScreen = ({ navigation }: any) => {
     },
     group: {
       marginHorizontal: t.spacing.lg,
-      borderRadius: 22, overflow: 'hidden',
+          borderRadius: t.radius.lg,
+          overflow: 'hidden',
       backgroundColor: t.colors.surface,
       borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.divider,
     },
@@ -486,9 +494,25 @@ export const SettingsScreen = ({ navigation }: any) => {
     accountCopy: {flex: 1, minWidth: 0},
     accountTitle: {fontSize: 18, color: t.colors.text, fontWeight: '700'},
     accountHint: {fontSize: 13, lineHeight: 20, color: t.colors.textSub, marginTop: 4},
-    accountAction: {minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 16, backgroundColor: t.colors.primaryLight},
+        accountAction: {
+          minHeight: 48,
+          justifyContent: 'center',
+          paddingHorizontal: 16,
+          borderRadius: t.radius.lg,
+          backgroundColor: t.colors.primaryLight,
+        },
     themeGrid: {marginHorizontal: t.spacing.lg, flexDirection: 'row', flexWrap: 'wrap', gap: 10},
-    themeOption: {width: '48%', flexGrow: 1, minHeight: 82, borderWidth: 1, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10},
+        themeOption: {
+          width: '48%',
+          flexGrow: 1,
+          minHeight: 82,
+          borderWidth: 1,
+          borderRadius: t.radius.lg,
+          padding: 14,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+        },
     themeCopy: {flex: 1, minWidth: 0},
     themeTitle: {fontSize: 14, fontWeight: '600', lineHeight: 21},
     themeCaption: {fontSize: 12, lineHeight: 18, color: t.colors.textSub, marginTop: 3},
@@ -731,7 +755,16 @@ export const SettingsScreen = ({ navigation }: any) => {
                 placeholderTextColor={t.colors.textHint}
                 multiline
                 textAlignVertical="top"
-                style={[s.input, {minHeight: 72, marginTop: t.spacing.xs, backgroundColor: t.colors.surfaceHigh, borderColor: 'transparent', borderRadius: 16}]}
+                style={[
+                  s.input,
+                  {
+                    minHeight: 72,
+                    marginTop: t.spacing.xs,
+                    backgroundColor: t.colors.surfaceHigh,
+                    borderColor: 'transparent',
+                    borderRadius: t.radius.lg,
+                  },
+                ]}
               />
               <Button
                 title="导入关键词"

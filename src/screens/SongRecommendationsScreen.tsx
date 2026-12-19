@@ -1,3 +1,4 @@
+import {State, usePlaybackState} from 'react-native-track-player';
 import {JournalHeading} from '../components/PixelScene';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
@@ -160,6 +161,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
     [hasMore, navigation, page, songs, uid],
   );
 
+  const playing = usePlaybackState().state === State.Playing;
   const currentBvid = usePlayerStore(state => state.currentBvid);
   const renderSong = useCallback(
     ({item, index}: {item: TagRecommendation; index: number}) => (
@@ -176,9 +178,11 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
           paddingVertical: t.spacing.md,
           borderBottomWidth: 1,
           borderColor: t.colors.divider,
-          backgroundColor: item.bvid === currentBvid ? t.colors.primaryLight : 'transparent',
+          backgroundColor:
+            item.bvid === currentBvid ? t.colors.primaryLight : 'transparent',
         }}>
-        <Text style={{width: 30, fontFamily: 'monospace', color: t.colors.textSub}}>
+        <Text
+          style={{width: 30, fontFamily: 'monospace', color: t.colors.textSub}}>
           {String(index + 1).padStart(2, '0')}
         </Text>
         <FastImage
@@ -216,18 +220,22 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
         </View>
         <Icon
           accessible={false}
-          name={item.bvid === currentBvid ? "equalizer" : "play-circle-outline"}
+          name={
+            playing && item.bvid === currentBvid
+              ? 'equalizer'
+              : 'play-circle-outline'
+          }
           size={26}
           color={t.colors.primary}
         />
       </TouchableOpacity>
     ),
-    [currentBvid, startPlayback, t.colors, t.fontSize, t.glass, t.spacing],
+    [playing, currentBvid, startPlayback, t.colors, t.fontSize, t.spacing],
   );
 
   const listHeader = (
     <View style={{paddingTop: t.spacing.lg, paddingBottom: t.spacing.xl}}>
-      <JournalHeading scene="tape" />
+      <JournalHeading scene="tape" active={playing || refreshing} />
       <Text
         accessibilityLiveRegion="polite"
         style={{

@@ -73,8 +73,8 @@ const VideoItem = memo(function VideoItem({
         paddingLeft: spacingSm,
         paddingRight: 0,
         marginHorizontal: spacingLg,
-        marginVertical: spacingSm,
-        borderRadius: 5,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: surfaceHighColor,
         backgroundColor: surfaceColor,
       }}
     >
@@ -153,6 +153,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
   const source = route.params.source as ImportedPlaylist | undefined;
   const includeVideoParts = Boolean(route.params.includeVideoParts || source);
   const listTitle = source?.title ?? title ?? '播放列表';
+  const currentBvid = usePlayerStore(state => state.currentBvid);
   const setQueue = usePlayerStore((s) => s.setQueue);
   
   const {
@@ -616,10 +617,10 @@ export const VideosScreen = ({ route, navigation }: any) => {
               index={index}
               onPlay={playFrom}
               onMenu={(v) => { setSelectedVideo(v); setModalVisible(true); }}
-              textColor={t.colors.text}
+              textColor={item.bvid === currentBvid ? t.colors.primary : t.colors.text}
               textHintColor={t.colors.textSub}
               surfaceHighColor={t.colors.surfaceHigh}
-              surfaceColor={t.colors.surface}
+              surfaceColor={item.bvid === currentBvid ? t.colors.primaryLight : t.colors.background}
               fontSizeBase={t.fontSize.base}
               fontSizeSm={t.fontSize.sm}
               spacingSm={t.spacing.sm}

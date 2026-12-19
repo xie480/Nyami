@@ -1,0 +1,74 @@
+import React from 'react';
+import {Animated, AppState, Image} from 'react-native';
+import {afterEach, describe, expect, it, jest} from '@jest/globals';
+import renderer, {act, ReactTestRenderer} from 'react-test-renderer';
+import {JournalHeading, PixelScene} from '../../src/components/PixelScene';
+
+let mockFocused = true;
+let mockReduced = false;
+jest.mock('@react-navigation/native', () => ({
+  useIsFocused: () => mockFocused,
+}));
+jest.mock('../../src/hooks/useReducedMotion', () => ({
+  useReducedMotion: () => mockReduced,
+}));
+jest.mock('../../src/theme', () => ({
+  useTheme: () => ({
+    colors: require('../../src/theme/colors').lightColors,
+    spacing: require('../../src/theme/spacing').spacing,
+  }),
+}));
+
+/** 每个用例结束后移除动效监听并恢复系统偏好。 */
+afterEach(() => {
+  jest.restoreAllMocks();
+  mockFocused = true;
+  mockReduced = false;
+});
+
+describe('像素唱片馆', () => {
+  /** 校验栏目文字由原生文本承载，静态插图不依赖远端资源。 */
+  it.each<[React.ComponentProps<typeof JournalHeading>['scene'], string]>([
+    ['coast', '发现好音乐'],
+    ['tape', '私人选曲'],
+    ['stars', '我的听歌偏好'],
+    ['train', 'NYAMI'],
+    ['stereo', '精细调音'],
+  ])('展示 %s 栏目', (scene, title) => {
+    mockReduced = true;
+    const loop = jest.spyOn(Animated, 'loop');
+    const screen = renderer.create(<JournalHeading scene={scene} />);
+    expect(
+      screen.root.findByProps({accessibilityRole: 'header'}).props.children,
+    ).toBe(title);
+    expect(screen.root.findByType(Image).props.source).toBeDefined();
+    expect(loop).not.toHaveBeenCalled();
+    screen.unmount();
+  });
+
+  /** 模拟系统前后台、播放暂停及路由失焦，不启动真实计时器。 */
+  it('在后台、暂停和失焦时停止场景动画', () => {
+    const loop = {start: jest.fn(), stop: jest.fn(), reset: jest.fn()};
+    jest.spyOn(Animated, 'loop').mockReturnValue(loop);
+    const events = jest.spyOn(AppState, 'addEventListener');
+    let screen!: ReactTestRenderer;
+    act(() => {
+      screen = renderer.create(<PixelScene scene="sunset" />);
+    });
+    const change = events.mock.calls.find(([event]) => event === 'change')![1];
+    change('active');
+    expect(loop.start).toHaveBeenCalled();
+    loop.stop.mockClear();
+    change('background');
+    expect(loop.stop).toHaveBeenCalled();
+    change('active');
+    loop.stop.mockClear();
+    act(() => screen.update(<PixelScene scene="sunset" active={false} />));
+    expect(loop.stop).toHaveBeenCalled();
+    mockFocused = false;
+    loop.start.mockClear();
+    act(() => screen.update(<PixelScene scene="sunset" />));
+    expect(loop.start).not.toHaveBeenCalled();
+    act(() => screen.unmount());
+  });
+});

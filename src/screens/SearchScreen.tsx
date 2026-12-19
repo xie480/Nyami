@@ -1084,7 +1084,11 @@ export const SearchScreen = ({navigation}: any) => {
         translucent
         backgroundColor="transparent"
       />
-      <Header title={mode === 'bilibili' ? 'B站全站搜索' : '收藏夹搜索'} showBack noBorder />
+      <Header
+        title={mode === 'bilibili' ? 'B站全站搜索' : '收藏夹搜索'}
+        showBack
+        noBorder
+      />
       <View
         style={{
           flex: 1,

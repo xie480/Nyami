@@ -3,11 +3,14 @@ import {
   Animated,
   AppState,
   Easing,
+  type DimensionValue,
   Image,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
+import Svg, {Path} from 'react-native-svg';
 import {useIsFocused} from '@react-navigation/native';
 import {useReducedMotion} from '../hooks/useReducedMotion';
 import {useTheme} from '../theme';
@@ -27,6 +30,39 @@ const art = {
 };
 type Scene = keyof typeof art;
 const cycleMs = 3200;
+
+/** 搜索时沿铁路线追逐音符，结束后保留静止的小猫。 */
+function SearchCat({phase}: {phase: Animated.Value}) {
+  const stride = phase.interpolate({
+    inputRange: [0, 0.25, 0.5, 0.75, 1],
+    outputRange: [0, 10, 20, 10, 0],
+  });
+  const bounce = phase.interpolate({
+    inputRange: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
+    outputRange: [0, -3, 0, -3, 0, -3, 0, -3, 0],
+  });
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        bottom: 2,
+        left: '5%',
+        transform: [{translateX: stride}, {translateY: bounce}],
+      }}>
+      <Svg width={48} height={24} viewBox="0 0 32 16">
+        <Path
+          fill="#201D1C"
+          d="M1 6h4v2h3V7h5V2h2v2h3V2h2v7h-2v2h2v2h-4v-2h-5v2H7v-2h1V10H4V8H1Z"
+        />
+        <Path fill="#FFF7E7" d="M18 5h1v2h-1z" />
+        <Path
+          fill="#DE492B"
+          d="M13 3h4v1h-2v2h1v3h-4V6h1zM25 2h2v1h2v2h-2v4h-4V7h2z"
+        />
+      </Svg>
+    </Animated.View>
+  );
+}
 
 /** 以场景名和播放状态绘制纯装饰层。切页或切到后台后停掉原生循环。 */
 export function PixelScene({
@@ -69,6 +105,14 @@ export function PixelScene({
     };
   }, [active, focused, phase, reduced]);
 
+  const spin = phase.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
+  const needle = phase.interpolate({
+    inputRange: [0, 0.2, 0.4, 0.7, 1],
+    outputRange: ['-22deg', '26deg', '-8deg', '13deg', '-22deg'],
+  });
   const falling = scene === 'shop' || scene === 'train';
   const sea = scene === 'coast' || scene === 'sunset';
   const music = scene === 'tape' || scene === 'stereo';
@@ -82,7 +126,62 @@ export function PixelScene({
   });
   return (
     <View pointerEvents="none" style={styles.layer} accessible={false}>
-      <Image source={art[scene]} style={styles.fill} accessible={false} />
+      <Image
+        source={art[scene]}
+        resizeMode={scene === 'tape' ? 'stretch' : 'cover'}
+        style={styles.fill}
+        accessible={false}
+      />
+      {scene === 'coast' && (
+        <>
+          <Animated.View
+            style={{
+              position: 'absolute',
+              left: '46%',
+              top: '24%',
+              transform: [{translateX: travel}],
+              opacity: blink,
+            }}>
+            <Svg width={48} height={12} viewBox="0 0 48 12">
+              <Path fill="#FFFEFB" d="M0 10h7V7h6V5h5V2h9v3h6v3h7v2h8v2H0z" />
+            </Svg>
+          </Animated.View>
+          <Animated.View style={[styles.crossingLamp, {opacity: blink}]} />
+        </>
+      )}
+      {scene === 'train' && <SearchCat phase={phase} />}
+      {/* 旋钮轴心取自对应素材的相对坐标，不对整幅插画做形变。 */}
+      {scene === 'tape' &&
+        [
+          {left: '52%', top: '40%'},
+          {left: '77%', top: '49%'},
+        ].map(({left, top}) => (
+          <Animated.View
+            key={left}
+            style={[
+              styles.reel,
+              {
+                left: left as DimensionValue,
+                top: top as DimensionValue,
+                transform: [{rotate: spin}],
+              },
+            ]}>
+            <View style={styles.spoke} />
+          </Animated.View>
+        ))}
+      {scene === 'deck' && (
+        <Animated.View style={[styles.disc, {transform: [{rotate: spin}]}]}>
+          <View style={styles.spoke} />
+        </Animated.View>
+      )}
+      {scene === 'stereo' &&
+        [styles.leftMeter, styles.rightMeter].map((position, i) => (
+          <Animated.View
+            key={i}
+            style={[styles.needle, position, {transform: [{rotate: needle}]}]}>
+            <View style={styles.tip} />
+          </Animated.View>
+        ))}
       {active && !reduced && (
         <Animated.View
           style={[
@@ -138,10 +237,13 @@ export function JournalHeading({
   active?: boolean;
 }) {
   const t = useTheme();
+  const {width, fontScale} = useWindowDimensions();
   const [index, title] = chapters[scene];
   const hero = scene === 'coast';
+  // 放大字体时将文案移出画面，避开右侧红日和下方房檐。
+  const stacked = hero && width / fontScale < 375;
   const compact = scene === 'train';
-  const ink = hero ? '#24221F' : t.colors.text;
+  const ink = hero && !stacked ? '#24221F' : t.colors.text;
   const copy = (
     <View style={styles.copy}>
       <Text style={[styles.index, {color: ink}]}>{index}</Text>
@@ -158,6 +260,16 @@ export function JournalHeading({
       </Text>
     </View>
   );
+  if (stacked) {
+    return (
+      <View>
+        <View style={styles.row}>{copy}</View>
+        <View style={styles.hero}>
+          <PixelScene scene={scene} />
+        </View>
+      </View>
+    );
+  }
   if (hero) {
     return (
       <View style={[styles.hero, {marginHorizontal: -t.spacing.xl}]}>
@@ -170,7 +282,10 @@ export function JournalHeading({
     <View style={[styles.row, {borderColor: t.colors.divider}]}>
       {copy}
       <View
-        style={{flex: 1, aspectRatio: compact || scene === 'stereo' ? 3 : 1.3}}>
+        style={{
+          flex: 1,
+          aspectRatio: compact || scene === 'stereo' ? 3 : 1.12,
+        }}>
         <PixelScene scene={scene} active={active} />
       </View>
     </View>
@@ -180,6 +295,40 @@ export function JournalHeading({
 const styles = StyleSheet.create({
   layer: {...StyleSheet.absoluteFillObject, overflow: 'hidden'},
   fill: {width: '100%', height: '100%'},
+  reel: {
+    position: 'absolute',
+    width: 10,
+    height: 10,
+    marginLeft: -5,
+    marginTop: -5,
+    borderRadius: 5,
+    backgroundColor: '#2D2522',
+  },
+  spoke: {width: 2, height: 3, marginLeft: 4, backgroundColor: '#FFF3CB'},
+  disc: {
+    position: 'absolute',
+    left: '55%',
+    top: '62%',
+    width: 12,
+    height: 12,
+    marginLeft: -6,
+    marginTop: -6,
+  },
+  needle: {position: 'absolute', top: '51%', width: 1, height: '16%'},
+  leftMeter: {left: '46%'},
+  rightMeter: {left: '56%'},
+  tip: {backgroundColor: '#902411', height: '50%'},
+  crossingLamp: {
+    position: 'absolute',
+    left: '87.2%',
+    top: '50.6%',
+    marginLeft: -3,
+    marginTop: -3,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#FFF3AF',
+  },
   glints: {position: 'absolute'},
   note: {color: vermilion, fontSize: 18},
   row: {
