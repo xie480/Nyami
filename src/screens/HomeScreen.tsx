@@ -1,3 +1,4 @@
+import {PixelScene} from '../components/PixelScene';
 import React, {useEffect} from 'react';
 import {
   View,
@@ -5,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   StatusBar,
-  Image,
   TouchableOpacity,
   Platform,
 } from 'react-native';
@@ -67,34 +67,30 @@ export const HomeScreen = ({navigation}: any) => {
     },
     brand: {alignItems: 'center', marginBottom: 40},
     iconWrap: {
-      width: 192,
-      height: 168,
+      width: '100%',
+      aspectRatio: 2,
+      marginTop: t.spacing.xl,
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: t.spacing.xxl,
+      marginBottom: t.spacing.sm,
     },
-    icon: {width: 192, height: 168},
     title: {
       fontFamily: 'serif',
-      fontSize: 34,
+      fontSize: 30,
+      letterSpacing: 6,
       lineHeight: 46,
       fontWeight: '700',
       color: t.colors.text,
       textAlign: 'center',
     },
     subtitle: {
-      fontSize: t.fontSize.lg,
-      lineHeight: 26,
+      fontSize: 24,
+      fontFamily: 'serif',
+      fontWeight: '700',
+      lineHeight: 34,
       color: t.colors.textSub,
       textAlign: 'center',
       marginTop: t.spacing.sm,
-    },
-    introduction: {
-      marginTop: t.spacing.xxl,
-      color: t.colors.textSub,
-      fontSize: t.fontSize.base,
-      lineHeight: 24,
-      textAlign: 'center',
     },
     footer: {
       fontSize: t.fontSize.sm,
@@ -135,20 +131,13 @@ export const HomeScreen = ({navigation}: any) => {
         </View>
         <View style={s.content}>
           <View style={s.brand}>
-            <View style={s.iconWrap}>
-              <Image
-                source={require('../assets/pixel/tape.jpg')}
-                style={s.icon}
-                accessibilityIgnoresInvertColors
-              />
-            </View>
             <Text accessibilityRole="header" style={s.title}>
               NYAMI
             </Text>
             <Text style={s.subtitle}>猫在听，你也在听</Text>
-            <Text style={s.introduction}>
-              让收藏里的好音乐，{'\n'}成为每天的陪伴。
-            </Text>
+            <View style={s.iconWrap}>
+              <PixelScene scene="coast" />
+            </View>
           </View>
           <Button
             title="使用 B 站账号登录"

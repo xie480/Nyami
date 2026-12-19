@@ -2,7 +2,12 @@ import React from 'react';
 import {Animated, AppState, Image} from 'react-native';
 import {afterEach, describe, expect, it, jest} from '@jest/globals';
 import renderer, {act, ReactTestRenderer} from 'react-test-renderer';
-import {JournalHeading, PixelScene} from '../../src/components/PixelScene';
+import {
+  JournalHeading,
+  PixelScene,
+  SectionCover,
+  ListeningCat,
+} from '../../src/components/PixelScene';
 
 let mockFocused = true;
 let mockReduced = false;
@@ -41,7 +46,30 @@ describe('像素唱片馆', () => {
     expect(
       screen.root.findByProps({accessibilityRole: 'header'}).props.children,
     ).toBe(title);
-    expect(screen.root.findByType(Image).props.source).toBeDefined();
+    expect(screen.root.findAllByType(Image)[0].props.source).toBeDefined();
+    expect(loop).not.toHaveBeenCalled();
+    screen.unmount();
+  });
+
+  /** 辅助页面沿用真实标题，减少动态效果时弹层和插画均静止。 */
+  it.each([
+    'Settings',
+    'VisibleFolders',
+    'NoCacheFolders',
+    'SyncDetails',
+    'PlaylistRecommendations',
+  ] as const)('绘制 %s 管理页插画', page => {
+    mockReduced = true;
+    const loop = jest.spyOn(Animated, 'loop');
+    const screen = renderer.create(
+      <>
+        <SectionCover page={page} />
+        <ListeningCat />
+      </>,
+    );
+    expect(
+      screen.root.findByProps({accessibilityRole: 'header'}).props.children,
+    ).toBeTruthy();
     expect(loop).not.toHaveBeenCalled();
     screen.unmount();
   });

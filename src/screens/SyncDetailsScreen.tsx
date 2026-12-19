@@ -1,3 +1,4 @@
+import {SectionCover} from '../components/PixelScene';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, Alert, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -191,8 +192,7 @@ export const SyncDetailsScreen = () => {
     selectionArea: {flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', paddingVertical: t.spacing.md},
     progressTrack: {height: 4, overflow: 'hidden', borderRadius: 2, backgroundColor: t.colors.surfaceHigh, marginTop: t.spacing.sm},
     progressFill: {height: '100%', borderRadius: 2},
-    intro: {padding: t.spacing.lg, marginBottom: t.spacing.lg, backgroundColor: t.colors.primaryLight, borderRadius: t.radius.xl},
-    introTitle: {fontSize: t.fontSize.lg, fontWeight: '700', color: t.colors.text},
+    intro: {marginBottom: t.spacing.lg, paddingBottom: t.spacing.md, borderBottomWidth: 1, borderColor: t.colors.divider},
     introHint: {fontSize: t.fontSize.sm, color: t.colors.textSub, marginTop: t.spacing.sm, lineHeight: 21},
     footer: {
       flexDirection: 'row',
@@ -243,7 +243,7 @@ export const SyncDetailsScreen = () => {
             extraData={{selectedIds, isMultiSelectMode}}
             ListHeaderComponent={
               <View style={styles.intro}>
-                <Text accessibilityRole="header" style={styles.introTitle}>收藏同步概览</Text>
+                  <SectionCover page="SyncDetails" />
                 <Text style={styles.introHint}>
                   {foldersInfo.length} 个收藏夹 · {foldersInfo.filter(item => item.meta?.playlistSyncStatus === 'success' && !item.meta.needResync).length} 个已完成同步
                 </Text>

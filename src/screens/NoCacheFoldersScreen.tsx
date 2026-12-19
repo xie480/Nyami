@@ -1,3 +1,4 @@
+import {SectionCover} from '../components/PixelScene';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, FlatList, RefreshControl, StyleSheet, TouchableOpacity, Text, StatusBar,
@@ -102,8 +103,7 @@ export const NoCacheFoldersScreen = ({ navigation }: any) => {
     fill: {flex: 1},
     saveButton: {minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center'},
     saveText: {color: t.colors.primary, fontSize: t.fontSize.base, fontWeight: '600'},
-    intro: {padding: t.spacing.lg, backgroundColor: t.colors.primaryLight, borderRadius: t.radius.xl, marginBottom: t.spacing.lg},
-    introTitle: {fontSize: t.fontSize.md, fontWeight: '600', color: t.colors.text, marginTop: t.spacing.sm},
+    intro: {marginBottom: t.spacing.lg, paddingBottom: t.spacing.md, borderBottomWidth: 1, borderColor: t.colors.divider},
     introHint: {fontSize: t.fontSize.sm, lineHeight: 21, color: t.colors.textSub, marginTop: t.spacing.sm},
     toolbarButton: {minHeight: 48, paddingHorizontal: t.spacing.sm, justifyContent: 'center'},
     card: {flexDirection: 'row', alignItems: 'center', paddingVertical: t.spacing.md, paddingHorizontal: t.spacing.md, minHeight: 88, backgroundColor: t.colors.surface, borderWidth: 1, borderColor: t.colors.divider, borderRadius: t.radius.xl},
@@ -145,8 +145,7 @@ export const NoCacheFoldersScreen = ({ navigation }: any) => {
             ListHeaderComponent={
               <View>
                 <View style={s.intro}>
-                  <Icon name="cloud-off-outline" size={28} color={t.colors.primary} />
-                  <Text accessibilityRole="header" style={s.introTitle}>按收藏夹管理缓存</Text>
+                  <SectionCover page="NoCacheFolders" />
                   <Text style={s.introHint}>选中的收藏夹不缓存音频，播放时仍需网络。点按右上角“保存”后生效。</Text>
                 </View>
                 <View style={s.toolbar}>

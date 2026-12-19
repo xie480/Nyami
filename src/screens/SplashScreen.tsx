@@ -1,5 +1,6 @@
+import {PixelScene} from '../components/PixelScene';
 import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, View, Text, StyleSheet, StatusBar, Image, Platform } from 'react-native';
+import { ActivityIndicator, View, Text, StyleSheet, StatusBar, Platform } from 'react-native';
 import { useAuthStore } from '../store/authStore';
 import { useTheme } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,8 +36,7 @@ export const SplashScreen = ({ navigation }: any) => {
       paddingHorizontal: 28,
     },
     iconWrap: {
-      width: 192,
-      height: 168,
+      width: '84%', maxWidth:280, aspectRatio:440/394, marginTop:t.spacing.xl,
       alignItems: 'center', justifyContent: 'center',
       marginBottom: t.spacing.xl,
     },
@@ -44,13 +44,8 @@ export const SplashScreen = ({ navigation }: any) => {
       fontFamily: 'serif',
       fontSize: 34,
       fontWeight: '800',
-      letterSpacing: 1,
+      letterSpacing: 6,
       color: t.colors.text, textAlign: 'center',
-    },
-    subtitle: {
-      fontSize: t.fontSize.sm, color: t.colors.textSub,
-      textAlign: 'center', marginTop: t.spacing.sm,
-      lineHeight: 22,
     },
     status: {position: 'absolute', bottom: Math.max(insets.bottom, 24) + 28, flexDirection: 'row', alignItems: 'center', gap: 10},
     statusText: {fontSize: 13, color: t.colors.textSub},
@@ -59,16 +54,8 @@ export const SplashScreen = ({ navigation }: any) => {
   return (
     <View style={s.container}>
       <StatusBar barStyle={t.isDark ? 'light-content' : 'dark-content'} translucent backgroundColor="transparent" />
-      <View style={s.iconWrap}>
-        <Image
-          accessible={false}
-          source={require('../assets/pixel/tape.jpg')}
-          style={{width: 192, height: 168}}
-          resizeMode="contain"
-        />
-      </View>
       <Text style={s.title}>NYAMI</Text>
-      <Text style={s.subtitle}>猫在听，你也在听</Text>
+      <View style={s.iconWrap}><PixelScene scene="tape" /></View>
       <View style={s.status} accessibilityLiveRegion="polite">
         <ActivityIndicator size="small" color={t.colors.primary} />
         <Text style={s.statusText}>{authReady ? '准备好，开始听歌' : '正在准备你的音乐空间'}</Text>

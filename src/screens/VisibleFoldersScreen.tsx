@@ -1,3 +1,4 @@
+import {SectionCover} from '../components/PixelScene';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, SectionList, RefreshControl, StyleSheet, TouchableOpacity, Text, StatusBar,
@@ -276,8 +277,7 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
     fill: {flex: 1},
     saveButton: {minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center'},
     saveText: {color: t.colors.primary, fontSize: t.fontSize.base, fontWeight: '600'},
-    intro: {padding: t.spacing.lg, marginBottom: t.spacing.lg, borderRadius: t.radius.xl, backgroundColor: t.colors.primaryLight},
-    introTitle: {fontSize: t.fontSize.md, color: t.colors.text, fontWeight: '600', marginTop: t.spacing.sm},
+    intro: {marginBottom: t.spacing.lg, paddingBottom: t.spacing.md, borderBottomWidth: 1, borderColor: t.colors.divider},
     introHint: {fontSize: t.fontSize.sm, lineHeight: 21, color: t.colors.textSub, marginTop: t.spacing.sm},
     toolbarButton: {minHeight: 48, paddingHorizontal: t.spacing.sm, justifyContent: 'center'},
   });
@@ -389,8 +389,7 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
             ListHeaderComponent={
               <View>
                 <View style={s.intro}>
-                  <Icon name="playlist-check" size={28} color={t.colors.primary} />
-                  <Text accessibilityRole="header" style={s.introTitle}>让主页只留下喜欢的</Text>
+                  <SectionCover page="VisibleFolders" />
                   <Text style={s.introHint}>选择要在主页显示的播放列表。这里只调整本机显示，点按“保存”后生效。</Text>
                 </View>
                 <View style={s.toolbar}>

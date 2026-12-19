@@ -18,6 +18,7 @@ import {vermilion} from '../theme/colors';
 
 /** 唱片馆插画索引。静态引用确保 Metro 离线打包全部场景。 */
 const art = {
+  radio: require('../assets/pixel/radio.jpg'),
   coast: require('../assets/pixel/coast.jpg'),
   sunset: require('../assets/pixel/sunset.jpg'),
   tape: require('../assets/pixel/tape.jpg'),
@@ -30,6 +31,138 @@ const art = {
 };
 type Scene = keyof typeof art;
 const cycleMs = 3200;
+
+/** 传入场景可见状态，返回由原生线程驱动的循环进度。 */
+function usePixelPhase(active: boolean) {
+  const phase = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.timing(phase, {
+        toValue: 1,
+        duration: cycleMs,
+        easing: Easing.linear,
+        useNativeDriver: true,
+        isInteraction: false,
+      }),
+    );
+    /** 只在前台运行，重新进入时从第一帧开始。 */
+    const sync = (state: string) => {
+      loop.stop();
+      if (state === 'active') {
+        loop.reset();
+        loop.start();
+      }
+    };
+    sync(AppState.currentState);
+    const subscription = AppState.addEventListener('change', sync);
+    return () => {
+      subscription.remove();
+      loop.stop();
+      phase.setValue(0);
+    };
+  }, [active, phase]);
+
+  return phase;
+}
+
+/** 以轨道消失点为缩放中心，进入页面时让独立电车图层靠站一次。 */
+function ArrivingTram({moving}: {moving: boolean}) {
+  const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!moving) {
+      scale.setValue(1);
+      return;
+    }
+    scale.setValue(0.32);
+    const approach = Animated.timing(scale, {
+      toValue: 1,
+      duration: 2400,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+      isInteraction: false,
+    });
+    approach.start();
+    return () => approach.stop();
+  }, [moving, scale]);
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        left: '78%',
+        top: '54.5%',
+        width: '18%',
+        height: '27%',
+        transform: [{scale}],
+      }}>
+      <Animated.Image
+        accessible={false}
+        source={require('../assets/pixel/tram.png')}
+        style={{left: '-44%', top: '-10%', width: '100%', height: '100%'}}
+      />
+    </Animated.View>
+  );
+}
+
+/** 在导航容器外的弹层绘制耳机猫；弹层关闭后随内容卸载。 */
+export function ListeningCat() {
+  const reduced = useReducedMotion();
+  const phase = usePixelPhase(!reduced);
+  const nod = phase.interpolate({
+    inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1],
+    outputRange: [0, 2, 0, 2, 0, 0],
+  });
+  return (
+    <Animated.View
+      accessible={false}
+      pointerEvents="none"
+      style={{transform: [{translateY: nod}]}}>
+      <Svg width={54} height={36} viewBox="0 0 36 24">
+        <Path
+          fill="#252323"
+          d="M6 6h2v2h2v2h8V8h2V6h2v6h2v7h-3v2H7v-2H4v-7h2z"
+        />
+        <Path
+          fill={vermilion}
+          d="M4 10V7h2V5h3V3h10v2h3v2h2v3h2v8h-5v-8h1V8h-2V6H8v2H6v2h1v8H2v-8zM30 2h2v2h3v2h-3v5h-5V8h3z"
+        />
+        <Path fill="#FFF0C7" d="M9 13h3v1H9zM16 13h3v1h-3zM13 15h2v1h-2z" />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+const sections = {
+  Settings: ['09 / SETTINGS', '设置', 'radio'],
+  VisibleFolders: ['10 / HOME FEED', '主页选单', 'shop'],
+  NoCacheFolders: ['11 / CACHE', '缓存例外', 'train'],
+  SyncDetails: ['12 / SYNC', '收藏同步概览', 'radio'],
+  PlaylistRecommendations: ['13 / COLLECTIONS', '合集推荐', 'shop'],
+} as const;
+
+/** 根据管理页名称绘制章节编号和横幅，标题保留原生字号缩放。 */
+export function SectionCover({page}: {page: keyof typeof sections}) {
+  const [index, title, scene] = sections[page];
+  const {colors} = useTheme();
+  return (
+    <View style={{marginVertical: 12}}>
+      <Text style={[styles.index, {color: colors.primary}]}>{index}</Text>
+      <Text
+        accessibilityRole="header"
+        style={[
+          styles.title,
+          {fontSize: 28, color: colors.text, marginBottom: 12},
+        ]}>
+        {title}
+      </Text>
+      <View style={{aspectRatio: scene === 'radio' ? 804 / 244 : 1254 / 414}}>
+        <PixelScene scene={scene} />
+      </View>
+    </View>
+  );
+}
 
 /** 搜索时沿铁路线追逐音符，结束后保留静止的小猫。 */
 function SearchCat({phase}: {phase: Animated.Value}) {
@@ -74,37 +207,8 @@ export function PixelScene({
 }) {
   const focused = useIsFocused();
   const reduced = useReducedMotion();
-  const phase = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (reduced || !focused || !active) {
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.timing(phase, {
-        toValue: 1,
-        duration: cycleMs,
-        easing: Easing.linear,
-        useNativeDriver: true,
-        isInteraction: false,
-      }),
-    );
-    /** 只在前台运行，重新进入时从第一帧开始。 */
-    const sync = (state: string) => {
-      loop.stop();
-      if (state === 'active') {
-        loop.reset();
-        loop.start();
-      }
-    };
-    sync(AppState.currentState);
-    const subscription = AppState.addEventListener('change', sync);
-    return () => {
-      subscription.remove();
-      loop.stop();
-      phase.setValue(0);
-    };
-  }, [active, focused, phase, reduced]);
-
+  const moving = focused && active && !reduced;
+  const phase = usePixelPhase(moving);
   const spin = phase.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '360deg'],
@@ -115,7 +219,7 @@ export function PixelScene({
   });
   const falling = scene === 'shop' || scene === 'train';
   const sea = scene === 'coast' || scene === 'sunset';
-  const music = scene === 'tape' || scene === 'stereo';
+  const music = scene === 'radio' || scene === 'tape' || scene === 'stereo';
   const travel = phase.interpolate({
     inputRange: [0, 1],
     outputRange: falling ? [0, 52] : [0, -18],
@@ -146,6 +250,7 @@ export function PixelScene({
               <Path fill="#FFFEFB" d="M0 10h7V7h6V5h5V2h9v3h6v3h7v2h8v2H0z" />
             </Svg>
           </Animated.View>
+          <ArrivingTram moving={moving} />
           <Animated.View style={[styles.crossingLamp, {opacity: blink}]} />
         </>
       )}
@@ -166,20 +271,33 @@ export function PixelScene({
                 transform: [{rotate: spin}],
               },
             ]}>
-            <View style={styles.spoke} />
+            <Svg width="100%" height="100%" viewBox="0 0 10 10">
+              <Path fill="#FFF3CB" d="M4 0h2v3H4zM0 5h3v2H0zM7 5h3v2H7z" />
+            </Svg>
           </Animated.View>
         ))}
       {scene === 'deck' && (
         <Animated.View style={[styles.disc, {transform: [{rotate: spin}]}]}>
-          <View style={styles.spoke} />
+          <Svg width="100%" height="100%" viewBox="0 0 10 10">
+            <Path fill="#FFF3CB" d="M4 0h2v3H4zM0 5h3v2H0zM7 5h3v2H7z" />
+          </Svg>
         </Animated.View>
       )}
-      {scene === 'stereo' &&
-        [styles.leftMeter, styles.rightMeter].map((position, i) => (
+      {(scene === 'stereo' || scene === 'radio') &&
+        (scene === 'radio'
+          ? [styles.radioLeft, styles.radioRight]
+          : [styles.leftMeter, styles.rightMeter]
+        ).map((position, i) => (
           <Animated.View
             key={i}
             style={[styles.needle, position, {transform: [{rotate: needle}]}]}>
-            <View style={styles.tip} />
+            <Svg
+              width={2}
+              height="100%"
+              viewBox="0 0 2 20"
+              preserveAspectRatio="none">
+              <Path fill="#902411" d="M0 0h2v11H0z" />
+            </Svg>
           </Animated.View>
         ))}
       {active && !reduced && (
@@ -193,27 +311,20 @@ export function PixelScene({
               transform: [{translateY: sea ? 0 : travel}, {translateX: travel}],
             },
           ]}>
-          {music ? (
-            <Text style={styles.note}>♫</Text>
-          ) : (
-            [0, 1, 2, 3, 4].map(i => (
-              <View
-                key={i}
-                style={{
-                  position: 'absolute',
-                  backgroundColor: falling
-                    ? '#ffc5b7'
-                    : sea
-                    ? '#fffbe4'
-                    : vermilion,
-                  width: sea ? 7 : 3,
-                  height: sea ? 2 : 3,
-                  left: i * 11,
-                  top: (i * 13) % 21,
-                }}
-              />
-            ))
-          )}
+          <Svg width={60} height={30} viewBox="0 0 60 30">
+            <Path
+              fill={falling ? '#ffc5b7' : sea ? '#fffbe4' : vermilion}
+              d={
+                music
+                  ? 'M10 6h4V4h8v14h-6v-4h4V8h-8v13H6v-4h4zM32 1h3v2h4v4h-4v7h-7v-4h4z'
+                  : sea
+                  ? 'M1 4h9v2H1zM11 12h15v2H11zM30 8h6v2h-6zM38 16h12v2H38zM24 19h4v2h-4z'
+                  : falling
+                  ? 'M0 8h4V6h3v4H4v2H0zM23 16h3v2h4v3h-7zM48 6h3V4h4v4h-3v2h-4z'
+                  : 'M4 2h2v3h3v2H6v3H4V7H1V5h3zM30 14h3v4h4v3h-4v4h-3v-4h-4v-3h4zM52 1h2v2h2v2h-2v2h-2V5h-2V3h2z'
+              }
+            />
+          </Svg>
         </Animated.View>
       )}
     </View>
@@ -304,7 +415,6 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: '#2D2522',
   },
-  spoke: {width: 2, height: 3, marginLeft: 4, backgroundColor: '#FFF3CB'},
   disc: {
     position: 'absolute',
     left: '55%',
@@ -317,7 +427,8 @@ const styles = StyleSheet.create({
   needle: {position: 'absolute', top: '51%', width: 1, height: '16%'},
   leftMeter: {left: '46%'},
   rightMeter: {left: '56%'},
-  tip: {backgroundColor: '#902411', height: '50%'},
+  radioLeft: {left: '63%', top: '58%', height: '14%'},
+  radioRight: {left: '70%', top: '58%', height: '14%'},
   crossingLamp: {
     position: 'absolute',
     left: '87.2%',
@@ -330,7 +441,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF3AF',
   },
   glints: {position: 'absolute'},
-  note: {color: vermilion, fontSize: 18},
   row: {
     flexDirection: 'row',
     alignItems: 'center',

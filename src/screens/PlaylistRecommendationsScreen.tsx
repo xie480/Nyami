@@ -1,3 +1,4 @@
+import {SectionCover} from '../components/PixelScene';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
@@ -399,16 +400,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
 
   const listHeader = (
     <View style={{marginBottom: t.spacing.xl}}>
-      <Text
-        accessibilityRole="header"
-        style={{
-          fontSize: 28,
-          lineHeight: 38,
-          fontWeight: '700',
-          color: t.colors.text,
-        }}>
-        同好珍藏
-      </Text>
+      <SectionCover page="PlaylistRecommendations" />
       <Text
         style={{
           fontSize: t.fontSize.base,
@@ -598,7 +590,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
         backgroundColor="transparent"
       />
       <Header
-        title="合集推荐"
+        title="NYAMI"
         showBack
         noBorder
         right={

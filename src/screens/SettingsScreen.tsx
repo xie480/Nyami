@@ -1,3 +1,4 @@
+import {SectionCover} from '../components/PixelScene';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, StatusBar, Image, Linking, Alert, Platform, ToastAndroid, TextInput, TouchableOpacity, InteractionManager } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -431,8 +432,9 @@ export const SettingsScreen = ({ navigation }: any) => {
   return (
     <View style={s.container}>
       <StatusBar barStyle={t.isDark ? 'light-content' : 'dark-content'} translucent backgroundColor="transparent" />
-      <Header title="设置" showBack noBorder />
+      <Header title="NYAMI" showBack noBorder />
       <ScrollView style={{flex: 1}} contentContainerStyle={{paddingBottom: 28}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <View style={{marginHorizontal:t.spacing.lg}}><SectionCover page="Settings" /></View>
       <Text style={s.section}>账户</Text>
       <View style={[s.group, s.cookieBox]}>
         {loggedIn && userInfo ? (
