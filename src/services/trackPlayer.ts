@@ -777,9 +777,11 @@ function maintainQueueBuffer(): Promise<void> {
   return queueMaintenancePromise;
 }
 
+/** 加载指定队列和起始视频，返回加载成功数。删除暂停中的曲目时保持暂停。 */
 export async function loadQueue(
   videos: FavoriteVideo[],
   startBvid?: string,
+  autoPlay = true,
 ): Promise<number> {
   if (!videos || videos.length === 0) {
     return 0;
@@ -836,7 +838,7 @@ export async function loadQueue(
       if (revision !== queueRevision) {
         return false;
       }
-      if (pauseRevision !== userPauseRevision && !playbackIntent) {
+      if (!autoPlay || (pauseRevision !== userPauseRevision && !playbackIntent)) {
         return true;
       }
       const started = await playTrackWithFadeIn(audioRevision);
@@ -1057,18 +1059,59 @@ export async function insertNext(video: FavoriteVideo): Promise<void> {
   maintainQueueBuffer().catch(() => {});
 }
 
+/** 按 BVID 删除逻辑记录和所有原生分 P，完成后才允许调用方继续操作。 */
 export async function removeFromQueue(bvid: string): Promise<void> {
-  advanceQueueRevision();
   const cur = usePlayerStore.getState();
+  const index = cur.queue.findIndex(video => video.bvid === bvid);
+  if (index < 0) return;
+  const revision = advanceQueueRevision();
   const filtered = cur.queue.filter(v => v.bvid !== bvid);
+  if (!filtered.length) {
+    cur.setQueue([], undefined);
+    syncQueueController([]);
+    beginAudioTransition();
+    playbackIntent = false;
+    await withNativeQueueMutation(() => TrackPlayer.reset());
+    return;
+  }
   const originalQueue = (
     cur.originalQueue.length > 0 ? cur.originalQueue : cur.queue
   ).filter(video => video.bvid !== bvid);
-  usePlayerStore.setState({queue: filtered, originalQueue});
-  syncQueueController(filtered, cur.currentBvid);
+  const removingCurrent = cur.currentBvid === bvid;
+  const successor = filtered[index % filtered.length].bvid;
+  const currentBvid = removingCurrent ? successor : cur.currentBvid;
+  usePlayerStore.setState({queue: filtered, originalQueue, currentBvid});
+  syncQueueController(filtered, currentBvid);
+  if (removingCurrent) {
+    cur.setCurrentCid(null);
+    useProgressStore.getState().resetProgress();
+  }
 
-  // 工业级方案：禁止在运行时 remove native queue，仅更新 logical queue
-  maintainQueueBuffer().catch(() => {});
+  // 连续删除时每次都要执行。原生索引会变化，必须在串行区内重新读取。
+  const reload = await withNativeQueueMutation(async () => {
+    const tracks = await TrackPlayer.getQueue();
+    const indexes: number[] = [];
+    for (let i = tracks.length - 1; i >= 0; i -= 1) {
+      if (tracks[i].id === bvid) indexes.push(i);
+    }
+    if (indexes.length) await TrackPlayer.remove(indexes);
+    if (!removingCurrent || revision !== queueRevision) return false;
+
+    // 当前曲目位于缓冲区末尾时，ExoPlayer 可能停在队尾。
+    const remaining = tracks.filter(track => track.id !== bvid);
+    const nextIndex = remaining.findIndex(track => track.id === successor);
+    if (nextIndex < 0) return true;
+    if ((await TrackPlayer.getActiveTrackIndex()) !== nextIndex) {
+      await TrackPlayer.skip(nextIndex);
+    }
+    return false;
+  });
+  if (revision !== queueRevision) return;
+  if (reload) {
+    await loadQueue(filtered, successor, playbackIntent);
+    return;
+  }
+  await maintainQueueBuffer();
 }
 
 export async function reorderQueue(
