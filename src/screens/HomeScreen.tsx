@@ -67,17 +67,14 @@ export const HomeScreen = ({navigation}: any) => {
     },
     brand: {alignItems: 'center', marginBottom: 40},
     iconWrap: {
-      width: 112,
-      height: 112,
-      borderRadius: 32,
-      backgroundColor: t.colors.primaryLight,
+      width: 192, height: 168,
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: t.spacing.xxl,
     },
-    icon: {width: 104, height: 104},
+    icon: {width: 192, height: 168},
     title: {
-      fontSize: 36,
+      fontFamily: 'serif', fontSize: 34,
       lineHeight: 46,
       fontWeight: '700',
       color: t.colors.text,
@@ -138,13 +135,13 @@ export const HomeScreen = ({navigation}: any) => {
           <View style={s.brand}>
             <View style={s.iconWrap}>
               <Image
-                source={require('../../resource/icon.png')}
+                source={require('../assets/pixel/tape.jpg')}
                 style={s.icon}
                 accessibilityIgnoresInvertColors
               />
             </View>
             <Text accessibilityRole="header" style={s.title}>
-              Nyami
+              NYAMI
             </Text>
             <Text style={s.subtitle}>猫在听，你也在听</Text>
             <Text style={s.introduction}>

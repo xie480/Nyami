@@ -1,3 +1,4 @@
+import {JournalHeading} from '../components/PixelScene';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Alert,
@@ -696,25 +697,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
             paddingBottom: 24,
           }}
           showsVerticalScrollIndicator={false}>
-          <Text
-            accessibilityRole="header"
-            style={{
-              fontSize: 28,
-              lineHeight: 38,
-              fontWeight: '700',
-              color: t.colors.text,
-            }}>
-            你的音乐轮廓
-          </Text>
-          <Text
-            style={{
-              color: t.colors.textSub,
-              fontSize: t.fontSize.base,
-              lineHeight: 24,
-              marginTop: t.spacing.sm,
-            }}>
-            每一次收藏，都在记录你的喜好。
-          </Text>
+          <JournalHeading scene="stars" />
           <View
             style={{
               flexDirection: 'row',
@@ -734,7 +717,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
                   flex: 1,
                   minWidth: 80,
                   padding: t.spacing.md,
-                  borderRadius: 16,
+                  borderRadius: 5,
                   backgroundColor: surface,
                   borderWidth: 1,
                   borderColor: border,
@@ -789,7 +772,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
               flexDirection: 'row',
               padding: t.spacing.xs,
               gap: t.spacing.xs,
-              borderRadius: 18,
+              borderRadius: 5,
               backgroundColor: t.colors.surfaceHigh,
             }}>
             {(
@@ -812,7 +795,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
                     padding: t.spacing.sm,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: 14,
+                    borderRadius: 5,
                     borderWidth: 1,
                     borderColor: selected ? border : 'transparent',
                     backgroundColor: selected
@@ -837,7 +820,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
               style={{
                 marginTop: t.spacing.lg,
                 padding: t.spacing.lg,
-                borderRadius: 20,
+                borderRadius: 5,
                 backgroundColor: surface,
                 borderWidth: 1,
                 borderColor: border,
@@ -905,7 +888,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
               style={{
                 marginTop: t.spacing.lg,
                 padding: t.spacing.lg,
-                borderRadius: 20,
+                borderRadius: 5,
                 backgroundColor: surface,
                 borderWidth: 1,
                 borderColor: border,
@@ -996,7 +979,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
                       flex: 1,
                       minWidth: 72,
                       padding: t.spacing.sm,
-                      borderRadius: 12,
+                      borderRadius: 5,
                       backgroundColor: t.colors.surfaceHigh,
                     }}>
                     <Text
@@ -1029,7 +1012,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
               style={{
                 marginTop: t.spacing.lg,
                 padding: t.spacing.lg,
-                borderRadius: 16,
+                borderRadius: 5,
                 borderWidth: 1,
                 borderColor: border,
                 backgroundColor: surface,
@@ -1065,7 +1048,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
                 gap: t.spacing.sm,
                 marginTop: t.spacing.lg,
                 padding: t.spacing.lg,
-                borderRadius: 16,
+                borderRadius: 5,
                 borderWidth: 1,
                 borderColor: border,
                 backgroundColor: surface,
@@ -1139,7 +1122,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
                 alignItems: 'center',
                 padding: t.spacing.xl,
                 marginTop: t.spacing.xl,
-                borderRadius: 20,
+                borderRadius: 5,
                 backgroundColor: surface,
                 borderWidth: 1,
                 borderColor: border,
@@ -1206,7 +1189,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
                     alignItems: 'center',
                     padding: t.spacing.md,
                     marginBottom: t.spacing.sm,
-                    borderRadius: 16,
+                    borderRadius: 5,
                     backgroundColor: surface,
                     borderWidth: 1,
                     borderColor: border,
@@ -1215,7 +1198,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
                     style={{
                       width: compact ? 76 : 96,
                       height: 76,
-                      borderRadius: 12,
+                      borderRadius: 5,
                       overflow: 'hidden',
                       backgroundColor: t.colors.surfaceHigh,
                     }}>

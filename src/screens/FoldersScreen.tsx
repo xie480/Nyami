@@ -1,3 +1,4 @@
+import {PixelScene} from '../components/PixelScene';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
@@ -99,14 +100,14 @@ const PlaylistCoverThumbnail = React.memo<PlaylistCoverThumbnailProps>(
     return (
       <View
         style={{
-          width: 74,
-          height: 74,
-          borderRadius: 17,
+          width: '100%',
+          aspectRatio: 1,
+          borderRadius: t.radius.sm,
           overflow: 'hidden',
           backgroundColor: t.colors.primaryLight,
           alignItems: 'center',
           justifyContent: 'center',
-          marginRight: t.spacing.md,
+          marginBottom: t.spacing.sm,
         }}>
         {initialCover ? (
           <FastImage
@@ -127,7 +128,6 @@ const EMPTY_VISIBLE_SOURCE_KEYS: string[] = [];
 
 export const FoldersScreen = ({ navigation }: any) => {
   const t = useTheme();
-  const isGlass = !!t.glass;
   const {width, fontScale} = useWindowDimensions();
   const compactLayout = width < 360 || fontScale > 1.25;
   const uid = useAuthStore((s) => s.userId);
@@ -376,7 +376,7 @@ export const FoldersScreen = ({ navigation }: any) => {
     },
     cancelSearch: {minHeight: 48, minWidth: 48, marginLeft: t.spacing.sm, alignItems: 'center', justifyContent: 'center'},
     headerContent: {flex: 1, minWidth: 0},
-    headerTitle: {fontSize: 28, fontWeight: '700', color: t.colors.text},
+    headerTitle: {fontFamily: 'serif', fontSize: 30, fontWeight: '700', color: t.colors.text},
     headerSubtitle: {fontSize: t.fontSize.sm, color: t.colors.textSub, marginTop: t.spacing.xs},
     listTitle: {fontSize: t.fontSize.md, fontWeight: '600', color: t.colors.text, marginTop: t.spacing.xl, marginBottom: t.spacing.sm},
   });
@@ -414,7 +414,7 @@ export const FoldersScreen = ({ navigation }: any) => {
 
   const folderTabs = !searchActive && playlistItems !== null ? (
     <View style={{paddingHorizontal: t.spacing.lg, paddingTop: t.spacing.md}}>
-      <View style={{flexDirection: 'row', padding: 4, borderRadius: t.radius.full, backgroundColor: t.colors.surfaceHigh}}>
+      <View style={{flexDirection: 'row', borderBottomWidth: 1, borderColor: t.colors.divider}}>
         {([
           {key: 'all', title: '全部', count: playlistItems.length},
           {key: 'owned', title: '我创建', count: ownedPlaylistCount},
@@ -428,8 +428,8 @@ export const FoldersScreen = ({ navigation }: any) => {
               accessibilityLabel={`${tab.title}，${tab.count} 个播放列表`}
               accessibilityState={{selected}}
               onPress={() => setFolderTab(tab.key)}
-              style={{flex: 1, minHeight: 48, paddingHorizontal: 4, paddingVertical: t.spacing.sm, borderRadius: t.radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? t.colors.primary : 'transparent'}}>
-              <Text style={{color: selected ? t.colors.onPrimary : t.colors.textSub, fontSize: t.fontSize.sm, fontWeight: selected ? '600' : '400', textAlign: 'center'}}>
+              style={{flex: 1, minHeight: 48, paddingHorizontal: 4, paddingVertical: t.spacing.sm, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderColor: selected ? t.colors.primary : 'transparent'}}>
+              <Text style={{color: selected ? t.colors.primary : t.colors.textSub, fontSize: t.fontSize.sm, fontWeight: selected ? '600' : '400', textAlign: 'center'}}>
                 {tab.title} {tab.count}
               </Text>
             </TouchableOpacity>
@@ -501,6 +501,7 @@ export const FoldersScreen = ({ navigation }: any) => {
           paddingBottom: t.spacing.sm,
         }}>
           <View style={s.headerContent}>
+            <Text style={{fontFamily: 'monospace', color: t.colors.primary, letterSpacing: 2}}>05 / LIBRARY</Text>
             <Text accessibilityRole="header" style={s.headerTitle}>收藏夹</Text>
             <Text style={s.headerSubtitle}>
               {playlistItems === null ? '你的音乐收藏，在这里相遇' : `${playlistItems.length} 个播放列表 · 随时听喜欢的`}
@@ -696,6 +697,9 @@ export const FoldersScreen = ({ navigation }: any) => {
           style={{flex: 1}}
           contentContainerStyle={s.list}
           showsVerticalScrollIndicator={false}
+          key="record-shelves"
+          numColumns={2}
+          columnWrapperStyle={{justifyContent: 'space-between'}}
           data={visiblePlaylistItems}
           // ========== 性能优化参数 ==========
           removeClippedSubviews={true}
@@ -704,16 +708,15 @@ export const FoldersScreen = ({ navigation }: any) => {
           initialNumToRender={10}
           ListHeaderComponent={
             <View style={{marginBottom: t.spacing.xs}}>
-              <View style={{flexDirection: 'row', alignItems: 'center', marginTop: t.spacing.md, padding: t.spacing.md, borderRadius: 22, backgroundColor: t.colors.primaryLight}}>
+              <View style={{flexDirection: 'row', alignItems: 'center', marginTop: t.spacing.md, paddingVertical: t.spacing.sm, borderBottomWidth: 1, borderColor: t.colors.divider}}>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel={`随机播放全部收藏，${visibleGlobalIndex.length} 个已同步视频`} activeOpacity={0.75} onPress={handleRandomPlayAll} style={{flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center'}}>
-                  <View style={{width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: t.colors.primary}}>
-                    <Icon name="play" size={25} color={t.colors.onPrimary} />
-                  </View>
+                  <View style={{width: '23%', aspectRatio: 1}}><PixelScene scene="deck" /></View>
                   <View style={{flex: 1, marginLeft: t.spacing.md}}>
                     <Text style={{fontSize: t.fontSize.md, color: t.colors.text, fontWeight: '600'}}>全局随机播放</Text>
                     <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub, marginTop: 3}}>{visibleGlobalIndex.length} 个已同步视频</Text>
                   </View>
-                  <Icon name="shuffle-variant" size={24} color={t.colors.primary} />
+                  <Icon name="shuffle-variant" size={21} color={t.colors.primary} />
+                  {!compactLayout && <View style={{width: '23%', aspectRatio: 1}}><PixelScene scene="crate" /></View>}
                 </TouchableOpacity>
               </View>
               <Text accessibilityRole="header" style={s.listTitle}>
@@ -766,20 +769,8 @@ export const FoldersScreen = ({ navigation }: any) => {
                     navigation.navigate('Videos', {source: item.source});
                   }
               }}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  padding: t.spacing.sm,
-                  backgroundColor: t.colors.surface,
-                  borderRadius: 20,
-                  borderWidth: 1,
-                  borderColor: t.colors.divider,
-                  ...Platform.select({
-                    ios: {shadowColor: '#15122A', shadowOffset: {width: 0, height: 2}, shadowOpacity: isGlass ? 0.04 : 0.06, shadowRadius: 8},
-                    android: {elevation: isGlass ? 0 : 2},
-                  }),
-                }}>
-              <PlaylistCoverThumbnail
+                style={{width: '48%', paddingBottom: t.spacing.sm}}>
+                <PlaylistCoverThumbnail
                 origin={item.origin}
                 folderId={item.origin === 'owned' && !item.syncState ? item.id : undefined}
                 initialCover={coverUri}
@@ -787,7 +778,7 @@ export const FoldersScreen = ({ navigation }: any) => {
                 onCoverResolved={saveFolderCover}
               />
               <View style={{flex: 1, minWidth: 0, minHeight: 68, justifyContent: 'center'}}>
-                <Text style={{fontSize: t.fontSize.md, color: t.colors.text, fontWeight: '600'}} numberOfLines={2}>{item.title}</Text>
+                <Text style={{fontFamily: 'serif', fontSize: t.fontSize.lg, color: t.colors.text, fontWeight: '600'}} numberOfLines={2}>{item.title}</Text>
                 <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub, marginTop: 5}} numberOfLines={1}>
                   {item.syncState
                     ? item.syncState === 'retrying' ? 'B 站同步重试中' : '正在同步到 B 站'
@@ -795,7 +786,6 @@ export const FoldersScreen = ({ navigation }: any) => {
                 </Text>
                 <Text style={{fontSize: t.fontSize.xs, color: t.colors.primary, marginTop: 4}} numberOfLines={1}>{itemKind}</Text>
               </View>
-              <Icon name="chevron-right" size={22} color={t.colors.textHint} />
               </TouchableOpacity>
             );
           }}

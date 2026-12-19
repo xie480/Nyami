@@ -1,3 +1,4 @@
+import {JournalHeading} from '../components/PixelScene';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
@@ -159,6 +160,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
     [hasMore, navigation, page, songs, uid],
   );
 
+  const currentBvid = usePlayerStore(state => state.currentBvid);
   const renderSong = useCallback(
     ({item, index}: {item: TagRecommendation; index: number}) => (
       <TouchableOpacity
@@ -171,19 +173,20 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          padding: t.spacing.md,
-          marginBottom: t.spacing.sm,
-          borderRadius: 16,
-          borderWidth: 1,
+          paddingVertical: t.spacing.md,
+          borderBottomWidth: 1,
           borderColor: t.colors.divider,
-          backgroundColor: t.glass?.colors.glass.bg ?? t.colors.surface,
+          backgroundColor: item.bvid === currentBvid ? t.colors.primaryLight : 'transparent',
         }}>
+        <Text style={{width: 30, fontFamily: 'monospace', color: t.colors.textSub}}>
+          {String(index + 1).padStart(2, '0')}
+        </Text>
         <FastImage
           source={{uri: item.cover}}
           style={{
-            width: 60,
-            height: 60,
-            borderRadius: 12,
+            width: 72,
+            height: 52,
+            borderRadius: 5,
             backgroundColor: t.colors.surfaceHigh,
           }}
           resizeMode={FastImage.resizeMode.cover}
@@ -213,36 +216,18 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
         </View>
         <Icon
           accessible={false}
-          name="play-circle-outline"
+          name={item.bvid === currentBvid ? "equalizer" : "play-circle-outline"}
           size={26}
           color={t.colors.primary}
         />
       </TouchableOpacity>
     ),
-    [startPlayback, t.colors, t.fontSize, t.glass, t.spacing],
+    [currentBvid, startPlayback, t.colors, t.fontSize, t.glass, t.spacing],
   );
 
   const listHeader = (
     <View style={{paddingTop: t.spacing.lg, paddingBottom: t.spacing.xl}}>
-      <Text
-        accessibilityRole="header"
-        style={{
-          fontSize: 28,
-          lineHeight: 38,
-          fontWeight: '700',
-          color: t.colors.text,
-        }}>
-        此刻想听
-      </Text>
-      <Text
-        style={{
-          fontSize: t.fontSize.base,
-          lineHeight: 24,
-          color: t.colors.textSub,
-          marginTop: t.spacing.sm,
-        }}>
-        从你的收藏与兴趣标签出发， 听见下一首喜欢。
-      </Text>
+      <JournalHeading scene="tape" />
       <Text
         accessibilityLiveRegion="polite"
         style={{
@@ -281,7 +266,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
             padding: t.spacing.md,
             borderWidth: 1,
             borderColor: t.colors.divider,
-            borderRadius: 14,
+            borderRadius: 5,
             marginTop: t.spacing.lg,
             backgroundColor: t.colors.surface,
           }}>
@@ -324,7 +309,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
               flexDirection: 'row',
               alignItems: 'center',
               gap: t.spacing.sm,
-              borderRadius: 14,
+              borderRadius: 5,
               backgroundColor: t.colors.primary,
             }}>
             <Icon
@@ -339,7 +324,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
                 fontWeight: '600',
                 color: t.colors.onPrimary,
               }}>
-              播放推荐
+              全部播放
             </Text>
           </TouchableOpacity>
           <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>
@@ -378,7 +363,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
         justifyContent: 'center',
         borderWidth: 1,
         borderColor: t.colors.divider,
-        borderRadius: 14,
+        borderRadius: 5,
         marginTop: t.spacing.sm,
       }}>
       <Text
@@ -546,7 +531,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
                     justifyContent: 'center',
                     paddingHorizontal: t.spacing.lg,
                     marginTop: t.spacing.lg,
-                    borderRadius: 14,
+                    borderRadius: 5,
                     backgroundColor: t.colors.primaryLight,
                   }}>
                   <Text

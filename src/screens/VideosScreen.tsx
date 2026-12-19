@@ -1,3 +1,4 @@
+import {PixelScene} from '../components/PixelScene';
 import React, { useEffect, useState, useCallback, useRef, memo } from 'react';
 import {
   View,
@@ -73,7 +74,7 @@ const VideoItem = memo(function VideoItem({
         paddingRight: 0,
         marginHorizontal: spacingLg,
         marginVertical: spacingSm,
-        borderRadius: 18,
+        borderRadius: 5,
         backgroundColor: surfaceColor,
       }}
     >
@@ -86,7 +87,7 @@ const VideoItem = memo(function VideoItem({
       <View>
         <FastImage
           source={{uri: item.cover}}
-          style={{width: compact ? 80 : 104, height: compact ? 60 : 72, borderRadius: 12, backgroundColor: surfaceHighColor}}
+          style={{width: compact ? 80 : 104, height: compact ? 60 : 72, borderRadius: 5, backgroundColor: surfaceHighColor}}
           resizeMode={FastImage.resizeMode.cover}
         />
         <View style={{position: 'absolute', bottom: 4, right: 4, paddingHorizontal: 5, paddingVertical: 2, borderRadius: 7, backgroundColor: 'rgba(0,0,0,0.68)'}}>
@@ -274,7 +275,6 @@ export const VideosScreen = ({ route, navigation }: any) => {
 
   const displayedList = getDisplayedList();
   const totalVideoCount = source?.mediaCount ?? route.params.mediaCount ?? list.length;
-  const heroCover = source?.cover || route.params.cover || displayedList[0]?.cover;
   const sortOptions = [
     {value: SortOption.TitleAsc, title: '标题正序', hint: 'A → Z'},
     {value: SortOption.TitleDesc, title: '标题逆序', hint: 'Z → A'},
@@ -454,7 +454,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: t.colors.surfaceHigh,
-      borderRadius: 20,
+      borderRadius: 5,
       paddingHorizontal: t.spacing.md,
       minHeight: 52,
       marginHorizontal: t.spacing.lg,
@@ -501,16 +501,10 @@ export const VideosScreen = ({ route, navigation }: any) => {
   const collectionHeader = (
     <View>
       <View style={{overflow: 'hidden', backgroundColor: t.colors.primaryDark, paddingBottom: t.spacing.xl}}>
-        {heroCover ? (
-          <FastImage source={{uri: heroCover}} style={StyleSheet.absoluteFillObject} resizeMode={FastImage.resizeMode.cover} />
-        ) : (
-          <View style={[StyleSheet.absoluteFillObject, {alignItems: 'center', justifyContent: 'center'}]}>
-            <Icon name="folder-music-outline" size={72} color="rgba(255,255,255,0.18)" />
-          </View>
-        )}
+        <PixelScene scene="shop" />
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(12,10,22,0.64)', 'rgba(12,10,22,0.92)']}
+          colors={['rgba(18,12,9,0.04)', 'rgba(18,12,9,0.78)']}
           style={StyleSheet.absoluteFillObject}
         />
         <View style={{paddingHorizontal: t.spacing.lg, paddingTop: compactHero ? t.spacing.md : t.spacing.xxl}}>
@@ -519,7 +513,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
               {source?.kind === 'subscribedSeason' ? '订阅合集' : source ? '收藏夹' : '我创建'}
             </Text>
           </View>
-          <Text accessibilityRole="header" style={{fontSize: compactHero ? 24 : 28, fontWeight: '700', color: '#fff', marginTop: t.spacing.sm}} numberOfLines={2}>{listTitle}</Text>
+          <Text accessibilityRole="header" style={{fontFamily: 'serif', fontSize: compactHero ? 26 : 34, fontWeight: '700', color: '#fff', marginTop: t.spacing.sm}} numberOfLines={2}>{listTitle}</Text>
           <Text style={{fontSize: t.fontSize.sm, color: 'rgba(255,255,255,0.88)', marginTop: t.spacing.xs}} numberOfLines={1}>
             {source?.ownerName ? `${source.ownerName} · ` : '我的收藏 · '}{totalVideoCount} 个视频
           </Text>

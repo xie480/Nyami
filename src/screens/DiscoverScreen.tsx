@@ -1,3 +1,4 @@
+import {JournalHeading} from '../components/PixelScene';
 import React, {useCallback, useState} from 'react';
 import {
   ActivityIndicator,
@@ -141,7 +142,7 @@ export const DiscoverScreen = ({navigation}: any) => {
     config.recommendations.homeSongPreviewCount,
   );
 
-  const collectionWidth = Math.min(232, Math.max(180, width * 0.6));
+  const collectionWidth = Math.min(260, (width - 2 * t.spacing.xl - t.spacing.md) / 2);
 
   const renderCollectionCard = (item: CollectionRecommendation) => (
     <View
@@ -149,11 +150,7 @@ export const DiscoverScreen = ({navigation}: any) => {
       style={{
         width: collectionWidth,
         marginRight: t.spacing.md,
-        padding: t.spacing.sm,
-        borderRadius: 20,
-        backgroundColor: glassBackground,
-        borderWidth: 1,
-        borderColor: glassBorder,
+        paddingBottom: t.spacing.sm,
       }}>
       <TouchableOpacity
         accessibilityRole="button"
@@ -162,9 +159,9 @@ export const DiscoverScreen = ({navigation}: any) => {
         onPress={() => openCollection(item)}>
         <View
           style={{
-            height: 140,
+            height: collectionWidth * 0.8,
             overflow: 'hidden',
-            borderRadius: 14,
+            borderRadius: 5,
             backgroundColor: t.colors.surfaceHigh,
           }}>
           {item.cover ? (
@@ -272,7 +269,7 @@ export const DiscoverScreen = ({navigation}: any) => {
         style={{
           width: 56,
           height: 56,
-          borderRadius: 12,
+          borderRadius: 5,
           backgroundColor: t.colors.surfaceHigh,
         }}
         resizeMode={FastImage.resizeMode.cover}
@@ -343,38 +340,9 @@ export const DiscoverScreen = ({navigation}: any) => {
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            marginBottom: t.spacing.xl,
+            marginBottom: t.spacing.sm,
           }}>
-          <View style={{flex: 1, minWidth: 0, marginRight: t.spacing.md}}>
-            <Text
-              style={{
-                fontSize: t.fontSize.sm,
-                fontWeight: '600',
-                color: t.colors.primary,
-                marginBottom: t.spacing.xs,
-              }}>
-              NYAMI · 为你而选
-            </Text>
-            <Text
-              accessibilityRole="header"
-              style={{
-                fontSize: 28,
-                lineHeight: 38,
-                fontWeight: '700',
-                color: t.colors.text,
-              }}>
-              发现好音乐
-            </Text>
-            <Text
-              style={{
-                fontSize: t.fontSize.sm,
-                lineHeight: 21,
-                color: t.colors.textSub,
-                marginTop: t.spacing.xs,
-              }}>
-              从熟悉的收藏，听见新的喜欢。
-            </Text>
-          </View>
+          <Text style={{flex: 1, fontFamily: 'serif', fontSize: 25, letterSpacing: 6, color: t.colors.text}}>NYAMI</Text>
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="查看用户画像"
@@ -409,6 +377,7 @@ export const DiscoverScreen = ({navigation}: any) => {
           </TouchableOpacity>
         </View>
 
+        <JournalHeading scene="coast" />
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="搜索 B 站视频或收藏"
@@ -506,7 +475,7 @@ export const DiscoverScreen = ({navigation}: any) => {
               justifyContent: 'center',
               gap: t.spacing.xs,
               paddingHorizontal: t.spacing.md,
-              borderRadius: 14,
+              borderRadius: 5,
               backgroundColor: t.colors.surface,
               borderWidth: 1,
               borderColor: glassBorder,
@@ -538,7 +507,7 @@ export const DiscoverScreen = ({navigation}: any) => {
             accessibilityLiveRegion="polite"
             style={{
               padding: t.spacing.lg,
-              borderRadius: 16,
+              borderRadius: 5,
               borderWidth: 1,
               borderColor: t.colors.divider,
               backgroundColor: t.colors.surface,
@@ -602,10 +571,10 @@ export const DiscoverScreen = ({navigation}: any) => {
               style={{
                 flex: 1,
                 color: t.colors.text,
-                fontSize: t.fontSize.xl,
+                fontFamily: 'serif', fontSize: t.fontSize.xl,
                 fontWeight: '700',
               }}>
-              同好珍藏
+              推荐合集 / 收藏夹
             </Text>
             <TouchableOpacity
               accessibilityRole="button"
@@ -645,7 +614,7 @@ export const DiscoverScreen = ({navigation}: any) => {
             <View
               style={{
                 padding: t.spacing.xl,
-                borderRadius: 20,
+                borderRadius: 5,
                 backgroundColor: glassBackground,
                 borderWidth: 1,
                 borderColor: glassBorder,
@@ -719,7 +688,7 @@ export const DiscoverScreen = ({navigation}: any) => {
               accessibilityRole="header"
               style={{
                 flex: 1,
-                fontSize: t.fontSize.xl,
+                fontFamily: 'serif', fontSize: t.fontSize.xl,
                 fontWeight: '700',
                 color: t.colors.text,
               }}>
@@ -801,7 +770,7 @@ export const DiscoverScreen = ({navigation}: any) => {
             <View
               style={{
                 padding: t.spacing.xl,
-                borderRadius: 20,
+                borderRadius: 5,
                 backgroundColor: glassBackground,
                 borderWidth: 1,
                 borderColor: glassBorder,

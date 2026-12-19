@@ -1,3 +1,4 @@
+import {JournalHeading} from '../components/PixelScene';
 import React, {memo, useState} from 'react';
 import {
   ScrollView,
@@ -35,39 +36,12 @@ const styles = StyleSheet.create({
     paddingBottom: 36,
   },
   heroCard: {
-    borderRadius: 24,
+    borderRadius: 5,
     borderWidth: 1,
     padding: 20,
     overflow: 'hidden',
   },
-  heroOrb: {
-    position: 'absolute',
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    right: -45,
-    top: -70,
-  },
-  eyebrowRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  eyebrow: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-  },
-  heroTitle: {
-    fontSize: 22,
-    lineHeight: 29,
-    fontWeight: '800',
-  },
-  heroSubtitle: {
-    marginTop: 6,
-    fontSize: 13,
-    lineHeight: 19,
-  },
+
   heroDivider: {
     height: 1,
     marginVertical: 16,
@@ -92,7 +66,7 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     marginTop: 14,
-    borderRadius: 22,
+    borderRadius: 5,
     borderWidth: 1,
     padding: 16,
   },
@@ -118,7 +92,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   resetText: {
     fontSize: 13,
@@ -151,13 +125,14 @@ const styles = StyleSheet.create({
   spectrumView: {
     width: '100%',
     height: 132,
+    backgroundColor: '#211D1B',
     marginTop: 12,
-    borderRadius: 16,
+    borderRadius: 5,
     overflow: 'hidden',
   },
   editorCard: {
     marginTop: 14,
-    borderRadius: 22,
+    borderRadius: 5,
     borderWidth: 1,
     paddingTop: 16,
     paddingBottom: 16,
@@ -172,7 +147,7 @@ const styles = StyleSheet.create({
     marginTop: 13,
     marginHorizontal: 16,
     padding: 4,
-    borderRadius: 15,
+    borderRadius: 5,
   },
   modeButton: {
     flex: 1,
@@ -180,7 +155,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     minHeight: 48,
-    borderRadius: 12,
+    borderRadius: 5,
   },
   modeText: {
     fontSize: 13,
@@ -245,7 +220,7 @@ const styles = StyleSheet.create({
     minHeight: 60,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 5,
     borderWidth: 1,
     minWidth: 88,
     marginRight: 7,
@@ -262,7 +237,7 @@ const styles = StyleSheet.create({
   addFilterButton: {
     width: 48,
     height: 48,
-    borderRadius: 14,
+    borderRadius: 5,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -301,12 +276,7 @@ const BandDetail = memo<BandDetailProps>(({graphicBands}) => {
         {BAND_FREQUENCIES.map((freq, index) => {
           const value = graphicBands[index];
           const magnitude = Math.abs(value) / 12;
-          const color =
-            value > 0
-              ? t.colors.primary
-              : value < 0
-              ? '#6C8CFF'
-              : t.colors.textHint;
+          const color = value === 0 ? t.colors.textHint : t.colors.primary;
           return (
             <View key={freq} style={styles.bandItem}>
               <Text style={[styles.bandFreq, {color: t.colors.textSub}]}>
@@ -380,25 +350,7 @@ export const SoundLabScreen = () => {
             styles.heroCard,
             {backgroundColor: t.colors.surface, borderColor: t.colors.divider},
           ]}>
-          <View
-            style={[styles.heroOrb, {backgroundColor: t.colors.primaryLight}]}
-          />
-          <View style={styles.eyebrowRow}>
-            <Icon name="tune-vertical" size={14} color={t.colors.primary} />
-            <Text
-              style={[
-                styles.eyebrow,
-                {color: t.colors.primary, marginLeft: 6},
-              ]}>
-              EQ STUDIO
-            </Text>
-          </View>
-          <Text style={[styles.heroTitle, {color: t.colors.text}]}>
-            把声音调成喜欢的样子
-          </Text>
-          <Text style={[styles.heroSubtitle, {color: t.colors.textSub}]}>
-            从一键预设开始，也可以细调每一段频率。
-          </Text>
+          <JournalHeading scene="stereo" active={enabled} />
           <View
             style={[styles.heroDivider, {backgroundColor: t.colors.divider}]}
           />

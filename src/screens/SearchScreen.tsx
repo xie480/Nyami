@@ -1,3 +1,4 @@
+import {JournalHeading} from '../components/PixelScene';
 import React, {
   useCallback,
   useDeferredValue,
@@ -707,11 +708,9 @@ export const SearchScreen = ({navigation}: any) => {
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          marginBottom: t.spacing.md,
-          padding: t.spacing.md,
-          borderRadius: 18,
-          backgroundColor: glassBackground,
-          borderWidth: 1,
+          paddingVertical: t.spacing.md,
+          backgroundColor: t.glass ? glassBackground : undefined,
+          borderBottomWidth: 1,
           borderColor: glassBorder,
         }}>
         <TouchableOpacity
@@ -737,7 +736,7 @@ export const SearchScreen = ({navigation}: any) => {
             style={{
               width: compact ? 80 : 104,
               height: compact ? 76 : 80,
-              borderRadius: 12,
+              borderRadius: 5,
               overflow: 'hidden',
               backgroundColor: t.colors.surfaceHigh,
             }}>
@@ -834,7 +833,7 @@ export const SearchScreen = ({navigation}: any) => {
               paddingHorizontal: t.spacing.md,
               borderWidth: 1,
               borderColor: glassBorder,
-              borderRadius: 14,
+              borderRadius: 5,
               backgroundColor: glassBackground,
             }}>
             <Icon
@@ -892,7 +891,7 @@ export const SearchScreen = ({navigation}: any) => {
                 alignItems: 'center',
                 gap: t.spacing.xs,
                 paddingHorizontal: t.spacing.md,
-                borderRadius: 14,
+                borderRadius: 5,
                 borderWidth: 1,
                 borderColor: recommendationDurationFilterEnabled
                   ? t.colors.primary
@@ -934,7 +933,7 @@ export const SearchScreen = ({navigation}: any) => {
                 alignItems: 'center',
                 gap: t.spacing.xs,
                 paddingHorizontal: t.spacing.md,
-                borderRadius: 14,
+                borderRadius: 5,
                 borderWidth: 1,
                 borderColor: glassBorder,
                 backgroundColor: glassBackground,
@@ -999,7 +998,7 @@ export const SearchScreen = ({navigation}: any) => {
                     padding: t.spacing.sm,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: 14,
+                    borderRadius: 5,
                     borderWidth: 1,
                     borderColor: selected ? t.colors.primary : glassBorder,
                     backgroundColor: selected
@@ -1040,7 +1039,7 @@ export const SearchScreen = ({navigation}: any) => {
             gap: t.spacing.sm,
             borderWidth: 1,
             borderColor: glassBorder,
-            borderRadius: 14,
+            borderRadius: 5,
             backgroundColor: t.colors.surface,
           }}>
           <Icon
@@ -1085,7 +1084,7 @@ export const SearchScreen = ({navigation}: any) => {
         translucent
         backgroundColor="transparent"
       />
-      <Header title="搜索" showBack noBorder />
+      <Header title={mode === 'bilibili' ? 'B站全站搜索' : '收藏夹搜索'} showBack noBorder />
       <View
         style={{
           flex: 1,
@@ -1095,12 +1094,13 @@ export const SearchScreen = ({navigation}: any) => {
           paddingHorizontal: t.spacing.xl,
           paddingTop: t.spacing.sm,
         }}>
+        <JournalHeading scene="train" active={isLoadingResults} />
         <View
           style={{
             flexDirection: 'row',
             gap: t.spacing.xs,
             padding: t.spacing.xs,
-            borderRadius: 18,
+            borderRadius: 5,
             backgroundColor: t.colors.surfaceHigh,
             marginBottom: t.spacing.lg,
           }}>
@@ -1126,7 +1126,7 @@ export const SearchScreen = ({navigation}: any) => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: t.spacing.sm,
-                  borderRadius: 14,
+                  borderRadius: 5,
                   backgroundColor: selected ? t.colors.surface : 'transparent',
                   borderWidth: 1,
                   borderColor: selected ? glassBorder : 'transparent',
@@ -1317,7 +1317,7 @@ export const SearchScreen = ({navigation}: any) => {
                   style={{
                     width: 64,
                     height: 64,
-                    borderRadius: 20,
+                    borderRadius: 5,
                     backgroundColor: t.colors.surfaceHigh,
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1387,7 +1387,7 @@ export const SearchScreen = ({navigation}: any) => {
                     paddingHorizontal: t.spacing.lg,
                     marginTop: t.spacing.md,
                     justifyContent: 'center',
-                    borderRadius: 14,
+                    borderRadius: 5,
                     backgroundColor: t.colors.primaryLight,
                   }}>
                   <Text
@@ -1501,7 +1501,7 @@ export const SearchScreen = ({navigation}: any) => {
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: t.spacing.sm,
-                    borderRadius: 14,
+                    borderRadius: 5,
                     backgroundColor:
                       sort === option.key
                         ? t.colors.primaryLight
