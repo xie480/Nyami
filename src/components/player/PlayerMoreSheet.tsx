@@ -1,3 +1,5 @@
+import {useReducedMotion} from '../../hooks/useReducedMotion';
+import {ListeningCat} from '../PixelScene';
 import React, {useMemo} from 'react';
 import {
   Modal,
@@ -49,6 +51,7 @@ export const PlayerMoreSheet: React.FC<Props> = ({
   onClose,
 }) => {
   const t = useTheme();
+  const reducedMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const videoUrl = createBilibiliVideoUrl(bvid);
   const sheetStyle = useMemo(
@@ -63,7 +66,7 @@ export const PlayerMoreSheet: React.FC<Props> = ({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={reducedMotion ? 'none' : 'slide'}
       onRequestClose={onClose}>
       <View style={styles.overlay}>
         <TouchableWithoutFeedback onPress={onClose}>
@@ -71,7 +74,8 @@ export const PlayerMoreSheet: React.FC<Props> = ({
         </TouchableWithoutFeedback>
         <View accessibilityViewIsModal style={[styles.sheet, sheetStyle]}>
           <View style={styles.header}>
-            <Text style={[styles.title, {color: t.colors.text}]}>更多</Text>
+            <Text style={[styles.title, {color: t.colors.primary, fontFamily:'serif'}]}>更多</Text>
+            <ListeningCat />
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel="关闭更多选项"
@@ -260,8 +264,8 @@ const styles = StyleSheet.create({
   },
   sheet: {
     maxHeight: '76%',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
     paddingTop: 8,
   },
   header: {

@@ -1,3 +1,5 @@
+import {useReducedMotion} from '../hooks/useReducedMotion';
+import {ListeningCat} from './PixelScene';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   Alert,
@@ -39,6 +41,7 @@ export const FavoriteFolderPickerSheet: React.FC<FavoriteFolderPickerSheetProps>
   onSaved,
 }) => {
   const t = useTheme();
+  const reducedMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const uid = useAuthStore(state => state.userId);
   const [folders, setFolders] = useState<FavoriteFolder[]>([]);
@@ -157,7 +160,7 @@ export const FavoriteFolderPickerSheet: React.FC<FavoriteFolderPickerSheetProps>
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={reducedMotion ? 'none' : 'slide'}
       onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{flex: 1, justifyContent: 'flex-end', backgroundColor: t.colors.overlay}}>
         <TouchableOpacity
@@ -174,8 +177,8 @@ export const FavoriteFolderPickerSheet: React.FC<FavoriteFolderPickerSheetProps>
             paddingHorizontal: t.spacing.lg,
             paddingTop: t.spacing.lg,
             paddingBottom: Math.max(insets.bottom, t.spacing.lg),
-            borderTopLeftRadius: 26,
-            borderTopRightRadius: 26,
+            borderTopLeftRadius: 12,
+            borderTopRightRadius: 12,
             backgroundColor: t.colors.surfaceRaised,
             borderColor: t.colors.divider,
             borderWidth: 1,
@@ -183,13 +186,14 @@ export const FavoriteFolderPickerSheet: React.FC<FavoriteFolderPickerSheetProps>
           }}>
           <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
             <View style={{flex: 1, paddingRight: t.spacing.md}}>
-              <Text style={{fontSize: t.fontSize.lg, fontWeight: '700', color: t.colors.text}}>
+              <Text style={{fontSize: t.fontSize.lg, fontFamily:'serif', fontWeight: '700', color: t.colors.primary}}>
                 添加到收藏夹
               </Text>
               <Text style={{fontSize: t.fontSize.xs, color: t.colors.textSub, marginTop: 4}} numberOfLines={1}>
                 {video?.title ?? ''}
               </Text>
             </View>
+            <ListeningCat />
             <IconButton name="close" size={24} color={t.colors.textSub} onPress={onClose} />
           </View>
 

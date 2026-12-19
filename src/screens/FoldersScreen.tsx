@@ -1,3 +1,4 @@
+import {useReducedMotion} from '../hooks/useReducedMotion';
 import {PixelScene} from '../components/PixelScene';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
@@ -128,6 +129,7 @@ const EMPTY_VISIBLE_SOURCE_KEYS: string[] = [];
 
 export const FoldersScreen = ({ navigation }: any) => {
   const t = useTheme();
+  const reducedMotion = useReducedMotion();
   const {width, fontScale} = useWindowDimensions();
   const compactLayout = width < 360 || fontScale > 1.25;
   const uid = useAuthStore((s) => s.userId);
@@ -852,7 +854,7 @@ export const FoldersScreen = ({ navigation }: any) => {
       )}
       <Modal
         visible={createFolderVisible}
-        animationType="slide"
+        animationType={reducedMotion ? 'none' : 'slide'}
         transparent
         onRequestClose={() => {
           if (!createFolderLoading) {
@@ -865,8 +867,8 @@ export const FoldersScreen = ({ navigation }: any) => {
             flexGrow: 0,
             maxHeight: '80%',
             backgroundColor: t.colors.surfaceRaised,
-            borderTopLeftRadius: 22,
-            borderTopRightRadius: 22,
+            borderTopLeftRadius: 12,
+            borderTopRightRadius: 12,
           }} contentContainerStyle={{padding: t.spacing.lg, paddingBottom: Math.max(insets.bottom, t.spacing.lg)}}>
             <View style={{width: 40, height: 4, alignSelf: 'center', borderRadius: 2, backgroundColor: t.colors.divider, marginBottom: t.spacing.md}} />
             <Text accessibilityRole="header" style={{fontSize: t.fontSize.lg, color: t.colors.text, fontWeight: '700'}}>新建收藏夹</Text>

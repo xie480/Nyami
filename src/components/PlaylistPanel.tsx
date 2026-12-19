@@ -1,3 +1,4 @@
+import {ListeningCat} from './PixelScene';
 // src/components/PlaylistPanel.tsx (refactored)
 import React, { useCallback, memo, useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity as RNTouchableOpacity, FlatList, ListRenderItemInfo, ActivityIndicator, Alert, Platform, ToastAndroid, RefreshControl, useWindowDimensions } from 'react-native';
@@ -653,8 +654,8 @@ export const PlaylistPanel = ({ visible, onClose }: { visible: boolean; onClose:
   const playlistContent = (
     <>
       <View style={[styles.header, { borderBottomColor: t.colors.divider }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={[styles.headerTitle, { color: t.colors.text, marginRight: 8 }]}>播放列表</Text>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+          <Text style={[styles.headerTitle, { color: t.colors.primary, marginRight: 8 }]}>播放列表</Text>
           {queueLoading && (
             <ActivityIndicator size="small" color={t.colors.primary} style={{ marginRight: 8 }} />
           )}
@@ -667,6 +668,7 @@ export const PlaylistPanel = ({ visible, onClose }: { visible: boolean; onClose:
             disabled={syncStatus === 'syncing'}
           />
         </View>
+        <ListeningCat />
         <IconButton name="close" size={24} color={t.colors.text} onPress={onClose} />
       </View>
       {hasOpened && (
@@ -750,6 +752,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
   },
   headerTitle: {
+    fontFamily: 'serif',
+    flexShrink: 1,
     fontSize: 18,
     fontWeight: '600',
   },

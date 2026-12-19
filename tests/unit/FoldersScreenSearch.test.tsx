@@ -38,6 +38,9 @@ jest.mock('../../src/theme', () => ({
   }),
 }));
 jest.mock('../../src/components/Loading', () => ({Loading: () => null}));
+jest.mock('../../src/hooks/useReducedMotion', () => ({
+  useReducedMotion: () => true,
+}));
 jest.mock('../../src/hooks/useNetworkRecoveryRefresh', () => ({
   useNetworkRecoveryRefresh: jest.fn(),
 }));

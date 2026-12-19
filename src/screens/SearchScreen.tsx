@@ -1,3 +1,4 @@
+import {useReducedMotion} from '../hooks/useReducedMotion';
 import {JournalHeading} from '../components/PixelScene';
 import React, {
   useCallback,
@@ -81,6 +82,7 @@ const SORT_OPTIONS: Array<{key: SearchSort; title: string}> = [
 /** 独立承接 B 站全站搜索与本地全收藏搜索，在线结果仍复用平台收藏写入服务。 */
 export const SearchScreen = ({navigation}: any) => {
   const t = useTheme();
+  const reducedMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const {width, fontScale} = useWindowDimensions();
   const uid = useAuthStore(state => state.userId);
@@ -1429,7 +1431,7 @@ export const SearchScreen = ({navigation}: any) => {
       <Modal
         visible={sortVisible}
         transparent
-        animationType="fade"
+        animationType={reducedMotion ? 'none' : 'fade'}
         onRequestClose={() => setSortVisible(false)}>
         <View
           style={{
@@ -1460,8 +1462,8 @@ export const SearchScreen = ({navigation}: any) => {
               padding: t.spacing.xl,
               paddingBottom:
                 Math.max(insets.bottom, t.spacing.md) + t.spacing.md,
-              borderTopLeftRadius: 28,
-              borderTopRightRadius: 28,
+              borderTopLeftRadius: 12,
+              borderTopRightRadius: 12,
               backgroundColor: t.colors.surfaceRaised,
             }}>
             <View

@@ -71,7 +71,7 @@ export const Dialog: React.FC<DialogProps> = ({
             width: '100%',
             maxWidth: 440,
             maxHeight: '90%',
-            borderRadius: 24,
+            borderRadius: 12,
             backgroundColor: t.colors.surfaceRaised,
             borderColor: t.colors.divider,
             borderWidth: StyleSheet.hairlineWidth,
@@ -82,6 +82,7 @@ export const Dialog: React.FC<DialogProps> = ({
               <Text
                 accessibilityRole="header"
                 style={{
+                  fontFamily: 'serif',
                   fontSize: t.fontSize.xl,
                   fontWeight: '700',
                   color: t.colors.text,

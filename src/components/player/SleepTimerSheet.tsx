@@ -1,3 +1,5 @@
+import {useReducedMotion} from '../../hooks/useReducedMotion';
+import {ListeningCat} from '../PixelScene';
 import React, {useEffect, useMemo, useState} from 'react';
 import {
   Modal,
@@ -40,6 +42,7 @@ export const SleepTimerSheet: React.FC<Props> = ({
   onClose,
 }) => {
   const t = useTheme();
+  const reducedMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const [endsAt, setEndsAt] = useState<number | null>(getSleepTimerEndAt);
   const [now, setNow] = useState(Date.now());
@@ -78,7 +81,7 @@ export const SleepTimerSheet: React.FC<Props> = ({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={reducedMotion ? 'none' : 'slide'}
       onRequestClose={onClose}>
       <View style={styles.overlay}>
         <TouchableWithoutFeedback onPress={onClose}>
@@ -88,13 +91,14 @@ export const SleepTimerSheet: React.FC<Props> = ({
           <View style={styles.handle} />
           <View style={styles.header}>
             <View style={styles.titleBlock}>
-              <Text style={[styles.title, {color: t.colors.text}]}>
+              <Text style={[styles.title, {color: t.colors.primary, fontFamily:'serif'}]}>
                 定时暂停
               </Text>
               <Text style={[styles.subtitle, {color: t.colors.textSub}]}>
                 倒计时结束后暂停当前歌曲
               </Text>
             </View>
+            <ListeningCat />
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel="关闭定时暂停设置"
@@ -196,8 +200,8 @@ const styles = StyleSheet.create({
   sheet: {
     paddingTop: 8,
     paddingHorizontal: 20,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
   },
   handle: {
     alignSelf: 'center',

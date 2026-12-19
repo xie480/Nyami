@@ -1,3 +1,4 @@
+import {useReducedMotion} from '../hooks/useReducedMotion';
 import {PixelScene} from '../components/PixelScene';
 import React, { useEffect, useState, useCallback, useRef, memo } from 'react';
 import {
@@ -145,6 +146,7 @@ function showQueueStartError(error: unknown, fallback: string) {
 
 export const VideosScreen = ({ route, navigation }: any) => {
   const t = useTheme();
+  const reducedMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const {width, height, fontScale} = useWindowDimensions();
   const compactLayout = width < 360 || fontScale > 1.25;
@@ -485,8 +487,8 @@ export const VideosScreen = ({ route, navigation }: any) => {
     },
     modalContent: {
       backgroundColor: t.colors.surfaceRaised,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
+      borderTopLeftRadius: 12,
+      borderTopRightRadius: 12,
       flexGrow: 0,
       maxHeight: '80%',
     },
@@ -659,7 +661,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
       {/* Bottom Action Modal */}
       <Modal
         visible={modalVisible}
-        animationType="slide"
+        animationType={reducedMotion ? 'none' : 'slide'}
         transparent
         onRequestClose={() => setModalVisible(false)}
       >
@@ -688,7 +690,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
       {/* 排序弹窗 */}
       <Modal
         visible={sortModalVisible}
-        animationType="slide"
+        animationType={reducedMotion ? 'none' : 'slide'}
         transparent
         onRequestClose={() => setSortModalVisible(false)}
       >

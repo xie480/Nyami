@@ -1,3 +1,5 @@
+import {useReducedMotion} from '../hooks/useReducedMotion';
+import {ListeningCat} from './PixelScene';
 /**
  * B 站登录弹窗，提供网页登录二维码和账号密码两种入口。
  * Cookie 与刷新令牌只在 B 站页面上下文和本地 Keychain 之间流转。
@@ -324,6 +326,7 @@ function buildCookieRefreshScript(
 
 export const LoginModal = () => {
   const theme = useTheme();
+  const reducedMotion = useReducedMotion();
   const {width} = useWindowDimensions();
   const qrSize = Math.max(140, Math.min(204, width - 112));
   const webViewRef = useRef<WebView>(null);
@@ -797,17 +800,8 @@ export const LoginModal = () => {
       paddingVertical: 12,
     },
     headerIdentity: {flex: 1, flexDirection: 'row', alignItems: 'center'},
-    brandBadge: {
-      width: 44,
-      height: 44,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: 15,
-      backgroundColor: theme.colors.primary,
-    },
-    brandBadgeText: {color: theme.colors.onPrimary, fontSize: 25, fontWeight: '800'},
     headerCopy: {flex: 1, marginLeft: 12},
-    title: {color: theme.colors.text, fontSize: 19, fontWeight: '700'},
+    title: {fontFamily:'serif', color: theme.colors.primary, fontSize: 21, fontWeight: '700'},
     subtitle: {marginTop: 4, color: theme.colors.textSub, fontSize: 13, lineHeight: 19},
     close: {
       width: 48,
@@ -1068,7 +1062,7 @@ export const LoginModal = () => {
   return (
     <Modal
       visible={loginModalVisible || !!refreshTask}
-      animationType="slide"
+      animationType={reducedMotion ? 'none' : 'slide'}
       onRequestClose={closeLogin}>
       <SafeAreaView style={styles.root}>
         {refreshTask ? (
@@ -1088,11 +1082,9 @@ export const LoginModal = () => {
           <>
             <View style={styles.header}>
               <View style={styles.headerIdentity}>
-                <View style={styles.brandBadge}>
-                  <Text style={styles.brandBadgeText}>B</Text>
-                </View>
+                <ListeningCat />
                 <View style={styles.headerCopy}>
-                  <Text style={styles.title}>登录 Nyami</Text>
+                  <Text style={styles.title}>登录 B 站</Text>
                   <Text style={styles.subtitle}>安全连接哔哩哔哩账号</Text>
                 </View>
               </View>
