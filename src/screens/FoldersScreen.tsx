@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import {useFocusEffect} from '@react-navigation/native';
 import {
   View,
   FlatList,
@@ -299,18 +300,23 @@ export const FoldersScreen = ({ navigation }: any) => {
     loadGlobalIndexCache().then(() => setGlobalIndexReady(true));
   }, []);
 
-  useEffect(() => {
-    const onBackPress = () => {
-      if (searchActive || searchQuery.length > 0) {
-        setSearchQuery('');
-        setSearchActive(false);
-        return true;
-      }
-      return false;
-    };
-    const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
-    return () => subscription.remove();
-  }, [searchActive, searchQuery]);
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        if (searchActive || searchQuery.length > 0) {
+          setSearchQuery('');
+          setSearchActive(false);
+          return true;
+        }
+        return false;
+      };
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress,
+      );
+      return () => subscription.remove();
+    }, [searchActive, searchQuery]),
+  );
 
   useEffect(() => {
     StatusBar.setBarStyle(t.isDark ? 'light-content' : 'dark-content');
@@ -632,6 +638,7 @@ export const FoldersScreen = ({ navigation }: any) => {
                   favoriteSearch: uid
                     ? {uid, keyword: searchQuery.trim(), mode: favoriteSearchMode}
                     : undefined,
+                  includeVideoParts: true,
                 };
                 const isCurrentSelection = () =>
                   usePlayerStore.getState().playContext === playbackContext &&

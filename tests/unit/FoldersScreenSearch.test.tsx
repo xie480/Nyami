@@ -3,12 +3,17 @@ import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import renderer, {act, ReactTestRenderer} from 'react-test-renderer';
 import {
   Alert,
+  BackHandler,
   FlatList,
   Platform,
   StatusBar,
   TextInput,
   ToastAndroid,
 } from 'react-native';
+
+jest.mock('@react-navigation/native', () => ({
+  useFocusEffect: jest.fn(),
+}));
 
 jest.mock('react-native/Libraries/Settings/Settings', () => ({
   get: jest.fn(),
@@ -128,6 +133,7 @@ import {
 } from '../../src/services/trackPlayer';
 import {usePlayerStore} from '../../src/store/playerStore';
 import {useAuthStore} from '../../src/store/authStore';
+import {useFocusEffect} from '@react-navigation/native';
 import type {FavoriteVideo} from '../../src/types/domain';
 import {getFavoriteSearchRefreshKey} from '../../src/utils/playbackRefreshKey';
 
@@ -198,6 +204,33 @@ describe('favorite search screen', () => {
     });
   };
 
+  it('registers and cleans up the search back handler with the focus effect', () => {
+    const focusEffect = jest.mocked(useFocusEffect).mock.calls.slice(-1)[0]?.[0];
+    expect(focusEffect).toBeDefined();
+
+    const remove = jest.fn();
+    const addBackHandler = jest
+      .spyOn(BackHandler, 'addEventListener')
+      .mockReturnValue({remove} as ReturnType<typeof BackHandler.addEventListener>);
+    let stopListening: (() => void) | undefined;
+    act(() => {
+      stopListening = focusEffect?.() ?? undefined;
+    });
+
+    expect(addBackHandler).toHaveBeenCalledWith(
+      'hardwareBackPress',
+      expect.any(Function),
+    );
+    const onBackPress = addBackHandler.mock.calls[0][1];
+    act(() => {
+      expect(onBackPress()).toBe(true);
+    });
+    expect(screen.root.findAllByType(TextInput)).toHaveLength(0);
+
+    act(() => stopListening?.());
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the query while switching between title and author results', () => {
     expect(screen.root.findByType(FlatList).props.data).toEqual(keywordVideos);
     expect(
@@ -252,6 +285,7 @@ describe('favorite search screen', () => {
           keyword: 'SEARCH NEEDLE',
           mode: 'keyword',
         },
+        includeVideoParts: true,
       },
     );
     expect(loadQueue).toHaveBeenCalledWith(keywordVideos, lastVideo.bvid);
@@ -283,6 +317,7 @@ describe('favorite search screen', () => {
           keyword: 'SEARCH NEEDLE',
           mode: 'author',
         },
+        includeVideoParts: true,
       },
     );
     expect(loadQueue).toHaveBeenCalledWith([authorVideo], authorVideo.bvid);
