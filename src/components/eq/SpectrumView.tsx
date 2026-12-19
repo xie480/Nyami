@@ -1,3 +1,4 @@
+import {useReducedMotion} from '../../hooks/useReducedMotion';
 /**
  * SpectrumView - Native OpenGL 频谱可视化组件
  *
@@ -58,9 +59,14 @@ function isSpectrumIdle(data: number[]): boolean {
  */
 const IdleOverlay: React.FC<{ style?: ViewStyle }> = ({ style }) => {
   const t = useTheme();
+  const reduced = useReducedMotion();
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
+    if (reduced) {
+      pulseAnim.setValue(1);
+      return;
+    }
     const pulse = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, {
@@ -77,7 +83,7 @@ const IdleOverlay: React.FC<{ style?: ViewStyle }> = ({ style }) => {
     );
     pulse.start();
     return () => pulse.stop();
-  }, [pulseAnim]);
+  }, [pulseAnim, reduced]);
 
   return (
     <View

@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 13,
     paddingVertical: 11,
-    borderRadius: 15,
+    borderRadius: 4,
     borderWidth: 1,
     width: 164,
     minHeight: 86,

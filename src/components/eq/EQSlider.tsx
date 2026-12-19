@@ -109,11 +109,7 @@ export const EQSlider: React.FC<EQSliderProps> = ({
 
   // ========== 归一化值 ==========
   const fraction = useMemo(() => (value + 12) / 24, [value]);
-  const neonColor = value > 0
-    ? t.colors.primary
-    : value < 0
-      ? '#6C8CFF'
-      : t.colors.textHint;
+  const sliderColor = t.colors.primary;
 
   // thumb 的基准位置随最新 prop value 更新，拖动偏移叠加在该位置上。
 
@@ -266,7 +262,8 @@ export const EQSlider: React.FC<EQSliderProps> = ({
     outputRange: [0.3, 0.8],
   });
 
-  const thumbSize = 24;
+  const thumbWidth = 22;
+  const thumbHeight = 12;
 
   return (
     <View
@@ -311,7 +308,7 @@ export const EQSlider: React.FC<EQSliderProps> = ({
               height: `${(Math.abs(value) / 24) * 100}%` as any,
               top: value < 0 ? '50%' : undefined,
               bottom: value >= 0 ? '50%' : undefined,
-              backgroundColor: neonColor,
+              backgroundColor: sliderColor,
               borderRadius: 2,
             },
           ]}
@@ -330,7 +327,7 @@ export const EQSlider: React.FC<EQSliderProps> = ({
               width: 20,
               height: 20,
               borderRadius: 10,
-              backgroundColor: neonColor,
+              backgroundColor: sliderColor,
               opacity: glowOpacity,
               bottom: `${fraction * 100}%` as any,
               marginBottom: -10,
@@ -344,27 +341,27 @@ export const EQSlider: React.FC<EQSliderProps> = ({
           style={[
             styles.thumb,
             {
-              width: thumbSize,
-              height: thumbSize,
-              borderRadius: thumbSize / 2,
-              backgroundColor: neonColor,
-              borderColor: neonColor,
+              width: thumbWidth,
+              height: thumbHeight,
+              borderRadius: 1,
+              backgroundColor: sliderColor,
+              borderColor: sliderColor,
               // 基础位置由 bottom 决定（基于 prop value）
               bottom: `${fraction * 100}%` as any,
-              marginBottom: -thumbSize / 2,
+              marginBottom: -thumbHeight / 2,
               // 拖动偏移由 translateY 驱动（原生线程，60fps）
               transform: [
                 { translateY: animTranslateY },
                 { scale: scaleAnim },
               ],
-              shadowColor: neonColor,
-              shadowOffset: { width: 0, height: 0 },
-              shadowOpacity: 0.6,
-              shadowRadius: 8,
-              elevation: 12,
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 2,
             },
           ]}
-        />
+        >
+          <View style={{width: 12, height: 1, backgroundColor: t.colors.onPrimary}} />
+        </Animated.View>
       </View>
 
       {/* 数值显示 */}

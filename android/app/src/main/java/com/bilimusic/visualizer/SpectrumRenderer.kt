@@ -16,8 +16,7 @@ import kotlin.concurrent.Volatile
  * 核心优化：
  * 1. **非对称动画平滑**：上升快速跟踪瞬态，下降带重力加速度衰减，
  *    产生自然"弹跳"物理感，消除生硬跳变。
- * 2. **垂直渐变渲染**：每个柱状条从底到顶颜色渐变 + 透明度衰减，
- *    底部饱和明亮，顶部透明消散，营造通透层次感。
+ * 2. 从琥珀到朱红显示分段电平，保留真实频谱的高度和峰值。
  * 3. **顶部视觉安全区**：限制最大高度占比，为峰值预留"呼吸"空间，
  *    消除平顶/满量程驻留现象。
  * 4. **升级 OpenGL Shader**：Vertex Shader 传递顶点渐变因子，
@@ -188,35 +187,13 @@ class SpectrumRenderer : GLSurfaceView.Renderer {
             val glowIntensity = 0.55f + 0.45f * sin(breathPhase + i * 0.25f).coerceIn(0f, 1f)
 
             // ======================
-            // 5. 颜色计算：蓝紫霓虹渐变
-            // ======================
-            // 底部颜色：饱和明亮，随能量变化色相 (蓝→紫)
-            val hue = 245f - smoothData[i] * 50f // 245(蓝紫) ~ 195(紫青)
-            val bottomR = (sin((hue + 100f) * PI / 180f) * 0.5f + 0.35f).toFloat()
-            val bottomG = (sin((hue + 220f) * PI / 180f) * 0.5f + 0.25f).toFloat()
-            val bottomB = 0.95f
-            val bottomA = (0.75f + smoothData[i] * 0.25f).coerceIn(0f, 1f)
-
-            // 顶部颜色：浅色透明，趋于消散
-            val topR = bottomR * 0.5f
-            val topG = bottomG * 0.6f
-            val topB = 0.85f
-            // 顶部透明度随能量和高度衰减：能量越低越透明，且顶部本身就要淡出
-            val topA = (0.15f + smoothData[i] * 0.25f).coerceIn(0f, 0.4f)
-
-            // 发光强度叠加
-            val glowMod = glowIntensity * (0.7f + 0.3f * smoothData[i])
+            // 琥珀到朱红的电平灯保留 FFT 高度，低能量时仍能辨认刻度。
+            val glowMod = 0.70f + 0.30f * glowIntensity
             val bottomColor = floatArrayOf(
-                (bottomR * glowMod).coerceIn(0f, 1f),
-                (bottomG * glowMod).coerceIn(0f, 1f),
-                (bottomB * glowMod).coerceIn(0f, 1f),
-                bottomA
+                glowMod, 0.82f * glowMod, 0.40f * glowMod, 1f
             )
             val topColor = floatArrayOf(
-                (topR * glowMod).coerceIn(0f, 1f),
-                (topG * glowMod).coerceIn(0f, 1f),
-                (topB * glowMod).coerceIn(0f, 1f),
-                topA
+                1f, 0.28f, 0.19f, 1f
             )
 
             // 绘制圆角柱状条（带垂直渐变）
@@ -255,8 +232,8 @@ class SpectrumRenderer : GLSurfaceView.Renderer {
         vertexBuffer.position(0)
 
         // 波形线使用一致的半透亮青色
-        GLES20.glUniform4f(bottomColorHandle, 0.3f, 0.7f, 1.0f, 0.5f)
-        GLES20.glUniform4f(topColorHandle, 0.3f, 0.7f, 1.0f, 0.5f)
+        GLES20.glUniform4f(bottomColorHandle, 1.0f, 0.63f, 0.36f, 0.42f)
+        GLES20.glUniform4f(topColorHandle, 1.0f, 0.63f, 0.36f, 0.42f)
 
         GLES20.glVertexAttribPointer(
             positionHandle, 3, GLES20.GL_FLOAT, false, STRIDE, vertexBuffer
@@ -326,7 +303,7 @@ class SpectrumRenderer : GLSurfaceView.Renderer {
             val energy = (leftVal + rightVal) / 2f
             val r = (0.4f + energy * 0.6f)
             val g = (0.3f + energy * 0.5f)
-            val b = 0.8f + energy * 0.2f
+            val b = 0.18f + energy * 0.16f
             val alpha = 0.5f + energy * 0.5f
 
             GLES20.glUniform4f(bottomColorHandle, r, g, b, alpha)
@@ -436,7 +413,7 @@ class SpectrumRenderer : GLSurfaceView.Renderer {
          *
          * 接收 uBottomColor 和 uTopColor，根据 vGradT 在两者间线性插值。
          * vGradT = 0 → uBottomColor (底部，饱和明亮)
-         * vGradT = 1 → uTopColor (顶部，透明消散)
+         * vGradT = 1 → uTopColor。仅分段不透明柱体，保留半透明波形和声道轮廓。
          */
         private const val FRAGMENT_SHADER = """
             precision mediump float;
@@ -444,6 +421,9 @@ class SpectrumRenderer : GLSurfaceView.Renderer {
             uniform vec4 uTopColor;
             varying float vGradT;
             void main() {
+                const float cellHeight = 10.0;
+                const float gapHeight = 2.0;
+                if (uBottomColor.a == 1.0 && mod(gl_FragCoord.y, cellHeight) < gapHeight) discard;
                 gl_FragColor = mix(uBottomColor, uTopColor, vGradT);
             }
         """

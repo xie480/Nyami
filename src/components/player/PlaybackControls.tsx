@@ -1,3 +1,4 @@
+import {useTheme} from '../../theme';
 import React from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -79,6 +80,7 @@ export const PlaybackControls: React.FC<Props> = ({
   modeDisabled = false,
   compact = false,
 }) => {
+  const {glass} = useTheme();
   const playScale = useSharedValue(1);
   const playStyle = useAnimatedStyle(() => ({
     transform: [{scale: playScale.value}],
@@ -119,7 +121,11 @@ export const PlaybackControls: React.FC<Props> = ({
         }}
         style={[styles.playOuter, compact && styles.compactPlay, playStyle]}>
         <LinearGradient
-          colors={[theme.primaryAccent, theme.secondaryAccent]}
+          colors={
+            glass
+              ? [theme.primaryAccent, theme.secondaryAccent]
+              : [theme.foreground, theme.foreground]
+          }
           start={{x: 0, y: 0}}
           end={{x: 1, y: 1}}
           style={styles.playGradient}>

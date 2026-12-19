@@ -84,10 +84,11 @@ const styles = StyleSheet.create({
   compactRow: {minHeight: 58},
   compactTitle: {fontSize: 20, lineHeight: 25},
   title: {
-    fontSize: 23,
+    fontFamily: 'serif',
+    fontSize: 28,
     fontWeight: '700',
     letterSpacing: 0.1,
-    lineHeight: 29,
+    lineHeight: 36,
   },
   artist: {fontSize: 14, fontWeight: '500', marginTop: 3},
   favorite: {

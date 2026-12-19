@@ -1,7 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
-import {BlurView} from '@react-native-community/blur';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import {AlbumTheme} from '../../utils/albumTheme';
 import {
@@ -84,13 +83,6 @@ export const PlayerActionPanel: React.FC<Props> = ({
 
   return (
     <View style={[styles.panel, compact && styles.compactPanel]}>
-      <BlurView
-        style={StyleSheet.absoluteFill}
-        blurType="light"
-        blurAmount={12}
-        reducedTransparencyFallbackColor="rgba(255,255,255,0.14)"
-      />
-      <View style={styles.tone} pointerEvents="none" />
       <Action
         label="播放列表"
         icon="playlist-music"
@@ -125,17 +117,8 @@ const styles = StyleSheet.create({
     minHeight: 88,
     flexDirection: 'row',
     alignItems: 'center',
-    overflow: 'hidden',
-    borderRadius: 28,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.38)',
-    backgroundColor: 'rgba(255,255,255,0.12)',
   },
-  tone: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-  },
-  compactPanel: {minHeight: 72, borderRadius: 24},
+  compactPanel: {minHeight: 72},
   action: {
     minWidth: 64,
     minHeight: 64,

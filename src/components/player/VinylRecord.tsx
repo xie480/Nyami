@@ -146,7 +146,18 @@ export const VinylRecord: React.FC<Props> = ({
           styles.record,
           {width: recordSize, height: recordSize, borderRadius: recordSize / 2},
         ]}>
-        <View style={[styles.artworkFrame, {borderRadius: recordSize / 2}]}>
+        {/* 同心刻纹随唱片整体转动，封面只占中央标签区域。 */}
+        {[0.03, 0.055, 0.09, 0.13, 0.16, 0.2, 0.24].map(inset => (
+          <View
+            key={inset}
+            style={[styles.groove, {margin: recordSize * inset}]}
+          />
+        ))}
+        <View
+          style={[
+            styles.artworkFrame,
+            {borderRadius: recordSize / 2, margin: recordSize * 0.26},
+          ]}>
           <RNAnimated.View
             style={[styles.artworkClip, {borderRadius: recordSize / 2}]}>
             {coverLayers.previous ? (
@@ -201,15 +212,22 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   record: {
-    padding: 7,
-    backgroundColor: 'rgba(255,255,255,0.21)',
-    borderColor: 'rgba(255,255,255,0.78)',
+    backgroundColor: '#111014',
+    borderColor: '#35303A',
     borderWidth: 1.5,
     shadowColor: '#0A0D12',
     shadowOffset: {width: 0, height: 18},
     shadowOpacity: 0.24,
     shadowRadius: 24,
     elevation: 14,
+  },
+  groove: {
+    ...StyleSheet.absoluteFillObject,
+    borderWidth: 1,
+    borderRadius: 999,
+    borderColor: '#28262C',
+    borderRightColor: '#49454A',
+    borderLeftColor: '#3E3941',
   },
   artworkFrame: {
     flex: 1,
@@ -228,14 +246,14 @@ const styles = StyleSheet.create({
   },
   hub: {
     position: 'absolute',
-    width: 25,
-    height: 25,
+    width: 10,
+    height: 10,
     borderRadius: 13,
     left: '50%',
     top: '50%',
-    marginLeft: -12.5,
-    marginTop: -12.5,
-    backgroundColor: 'rgba(246,244,236,0.76)',
+    marginLeft: -5,
+    marginTop: -5,
+    backgroundColor: '#111014',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.9)',
     shadowColor: '#FFFFFF',

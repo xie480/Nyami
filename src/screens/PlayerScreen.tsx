@@ -1,3 +1,5 @@
+import LinearGradient from 'react-native-linear-gradient';
+import {PixelScene} from '../components/PixelScene';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Alert,
@@ -278,10 +280,26 @@ export const PlayerScreen = () => {
 
   const artworkUri =
     typeof track?.artwork === 'string' ? track.artwork : undefined;
-  const albumTheme = useAlbumTheme(
+  const coverTheme = useAlbumTheme(
     artworkUri,
     t.colors.primary,
     isMotionActive,
+  );
+  // 纸色模式叠加真实封面色调，固定前景色避免亮封面让暮色场景上的控件变黑。
+  const albumTheme = useMemo(
+    () =>
+      t.glass
+        ? coverTheme
+        : {
+            ...coverTheme,
+            primaryAccent: '#FF684E',
+            secondaryAccent: '#FF9474',
+            foreground: '#FFF3E0',
+            secondaryForeground: '#EFE1CF',
+            playForeground: '#151622',
+            effectiveBackgroundColor: '#101222',
+          },
+    [coverTheme, t.glass],
   );
   const statusBarStyle =
     albumTheme.foreground === '#17191E' ? 'dark-content' : 'light-content';
@@ -304,7 +322,7 @@ export const PlayerScreen = () => {
   const compact = availableHeight < 660 || fontScale > 1.25;
   // Measure the space left by real controls and scaled text instead of estimating it.
   const recordSize = Math.max(0, Math.min(
-    screenWidth * 0.74,
+      screenWidth * 0.63,
     recordSlotHeight - AUDIO_REACTIVE_RING_LAYOUT_GROWTH,
   ));
   const seekDuration = progressDuration || duration;
@@ -390,12 +408,31 @@ export const PlayerScreen = () => {
         translucent
         backgroundColor="transparent"
       />
-      <AlbumBackground
-        artworkUri={artworkUri}
-        theme={albumTheme}
-        isVisible={isMotionActive}
-        blurAmount={playerArtworkBlurAmount}
-      />
+      {!t.glass && <PixelScene scene="sunset" active={isPlaying} />}
+      <View
+        style={[StyleSheet.absoluteFill, !t.glass && styles.coverTint]}
+        pointerEvents="none">
+        <AlbumBackground
+          artworkUri={artworkUri}
+          theme={coverTheme}
+          isVisible={isMotionActive}
+          blurAmount={playerArtworkBlurAmount}
+        />
+      </View>
+      {!t.glass && (
+        <LinearGradient
+          pointerEvents="none"
+          colors={[
+            '#10122266',
+            '#10122200',
+            '#10122200',
+            '#101222EB',
+            '#101222',
+          ]}
+          locations={[0, 0.2, 0.53, 0.72, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
 
       <View
         style={[
@@ -416,6 +453,9 @@ export const PlayerScreen = () => {
             style={styles.headerButton}
           />
           <View style={styles.headerCopy}>
+            <Text style={[styles.wordmark, {color: albumTheme.foreground}]}>
+              NYAMI
+            </Text>
             <Text
               style={[
                 styles.headerEyebrow,
@@ -427,7 +467,11 @@ export const PlayerScreen = () => {
           <View style={styles.headerButton} />
         </View>
 
-        <View style={styles.recordSlot} onLayout={event => setRecordSlotHeight(event.nativeEvent.layout.height)}>
+        <View
+          style={[styles.recordSlot, !compact && styles.raisedRecord]}
+          onLayout={event =>
+            setRecordSlotHeight(event.nativeEvent.layout.height)
+          }>
           {recordSize >= 64 && <VinylRecord
             artworkUri={artworkUri}
             size={recordSize}
@@ -563,6 +607,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerCopy: {alignItems: 'center', justifyContent: 'center'},
+  coverTint: {opacity: 0.12},
+  wordmark: {fontFamily: 'serif', fontSize: 19, letterSpacing: 6},
+  raisedRecord: {justifyContent: 'flex-start'},
   headerEyebrow: {fontSize: 11, fontWeight: '700', letterSpacing: 2},
   recordSlot: {
     flex: 1,

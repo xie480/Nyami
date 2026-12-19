@@ -242,7 +242,7 @@ export const AudioReactiveRing: React.FC<Props> = React.memo(
             fill="none"
             stroke="url(#album-spectrum-gradient)"
             strokeWidth={2.4}
-            strokeLinecap="round"
+            strokeLinecap="butt"
           />
         </Svg>
       </Animated.View>
