@@ -2,10 +2,10 @@ import 'react-native-gesture-handler';
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useAuthStore } from './store/authStore';
 import { useSettingsStore } from './store/settingsStore';
-import { NavigationContainer, DefaultTheme, DarkTheme, useNavigationContainerRef } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppState, View, useColorScheme, Alert, Platform, ToastAndroid, BackHandler, PermissionsAndroid } from 'react-native';
+import { AppState, View, Alert, Platform, ToastAndroid, BackHandler, PermissionsAndroid } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider, useTheme } from './theme';
 import LoggerService from './services/LoggerService';
@@ -34,14 +34,14 @@ import { useUIStore } from './store/uiStore';
 import { LoginModal } from './components/LoginModal';
 import { storage } from './core/storage';
 import { queueIndexSyncWithRetry } from './store/syncStore';
-import { GlassBackground } from './components/GlassBackground';
+import {useReducedMotion} from './hooks/useReducedMotion';
 import { BottomNavigationBar } from './components/BottomNavigationBar';
 import { startProgressPolling, stopProgressPolling } from './store/progressStore';
 import { DiscoverScreen } from './screens/DiscoverScreen';
 import { SearchScreen } from './screens/SearchScreen';
 import { PlaylistRecommendationsScreen } from './screens/PlaylistRecommendationsScreen';
 import { SongRecommendationsScreen } from './screens/SongRecommendationsScreen';
-import {lightColors, darkColors} from './theme/colors';
+import {lightColors} from './theme/colors';
 
 const Stack = createNativeStackNavigator();
 
@@ -53,10 +53,6 @@ const GlobalPlaylistPanel = React.memo(function GlobalPlaylistPanel() {
 });
 
 // 页面直接切换，避免 Stack 转场带来的延迟和额外合成开销。
-const BOTTOM_TAB_SCREEN_OPTIONS = {
-  animation: 'none' as const,
-  gestureEnabled: false,
-};
 
 const withBackground = (Component: React.ComponentType<any>) => {
   return function ScreenWithBackground(props: any) {
@@ -106,10 +102,12 @@ const SafeAreaWrapper: React.FC<{ children: React.ReactNode; baseBgColor: string
 };
 
 export default function App() {
-  const systemScheme = useColorScheme();
-  const themeMode = useSettingsStore((s) => s.themeMode);
-  const isDark = themeMode === 'system' ? systemScheme === 'dark' : (themeMode === 'dark' || themeMode === 'glass-dark');
-  const baseBgColor = isDark ? darkColors.background : lightColors.background;
+  const reduced = useReducedMotion();
+  const baseBgColor = lightColors.background;
+  const tabOptions = useMemo(() => ({
+    animation: reduced ? 'none' as const : 'fade' as const,
+    gestureEnabled: false,
+  }), [reduced]);
   
   const toastRef = useRef<ToastNotificationRef>(null);
   const startupIndexRefreshUidsRef = useRef<Set<string>>(new Set());
@@ -124,19 +122,16 @@ export default function App() {
   const initAuth = useAuthStore((s) => s.initAuth);
   const authReady = useAuthStore((s) => s.authReady);
   const navTheme = useMemo(() => ({
-    ...(isDark ? DarkTheme : DefaultTheme),
-    colors: {
-      ...(isDark ? DarkTheme.colors : DefaultTheme.colors),
-      background: 'transparent',
-    },
-  }), [isDark]);
+    ...DefaultTheme,
+    colors: {...DefaultTheme.colors, background: lightColors.background, primary: lightColors.primary},
+  }), []);
   const stackScreenOptions = useMemo(() => ({
     headerShown: false,
     contentStyle: { backgroundColor: 'transparent' },
-    animation: 'none' as const,
+    animation: reduced ? 'none' as const : 'slide_from_right' as const,
     // 页面不可见时冻结，减少后台页面持续渲染。
     freezeOnBlur: true,
-  }), []);
+  }), [reduced]);
   // Initialize player, network status listener, back handler, and Logger
   useEffect(() => {
     if (Platform.OS === 'android' && Platform.Version >= 33) {
@@ -252,7 +247,6 @@ export default function App() {
       <SafeAreaProvider>
         <ThemeProvider>
           <SafeAreaWrapper baseBgColor={baseBgColor}>
-            <GlassBackground />
             <View style={{flex: 1}}>
               <NavigationContainer
                 ref={navigationRef}
@@ -267,7 +261,7 @@ export default function App() {
                   <Stack.Screen
                     name="Discover"
                     component={DiscoverScreenWithBg}
-                    options={BOTTOM_TAB_SCREEN_OPTIONS}
+                    options={tabOptions}
                   />
                   <Stack.Screen name="Search" component={SearchScreenWithBg} />
                   <Stack.Screen name="PlaylistRecommendations" component={PlaylistRecommendationsScreenWithBg} />
@@ -275,18 +269,18 @@ export default function App() {
                   <Stack.Screen
                     name="Folders"
                     component={FoldersScreenWithBg}
-                    options={BOTTOM_TAB_SCREEN_OPTIONS}
+                    options={tabOptions}
                   />
                   <Stack.Screen name="Videos" component={VideosScreenWithBg} />
                   <Stack.Screen
                     name="Player"
                     component={PlayerScreenWithBg}
-                    options={{ presentation: 'modal', animation: 'none' }}
+                    options={{ presentation: 'modal', animation: reduced ? 'none' : 'slide_from_bottom' }}
                   />
                   <Stack.Screen
                     name="Settings"
                     component={SettingsScreenWithBg}
-                    options={BOTTOM_TAB_SCREEN_OPTIONS}
+                    options={tabOptions}
                   />
                   <Stack.Screen name="SoundLab" component={SoundLabScreenWithBg} />
                   <Stack.Screen name="VisibleFolders" component={VisibleFoldersScreenWithBg} />
@@ -295,7 +289,7 @@ export default function App() {
                   <Stack.Screen
                     name="TagRecommendations"
                     component={TagRecommendationsScreenWithBg}
-                    options={BOTTOM_TAB_SCREEN_OPTIONS}
+                    options={tabOptions}
                   />
                 </Stack.Navigator>
               </NavigationContainer>

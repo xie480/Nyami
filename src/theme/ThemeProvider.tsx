@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useMemo, ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
 import { lightColors, darkColors, Colors } from './colors';
 import { fontSize, fontWeight } from './typography';
 import { spacing, radius } from './spacing';
@@ -19,18 +18,13 @@ export interface Theme {
 const ThemeContext = createContext<Theme | null>(null);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const systemScheme = useColorScheme();
   const themeMode = useSettingsStore((s) => s.themeMode);
 
   const isGlassLight = themeMode === 'glass-light';
   const isGlassDark = themeMode === 'glass-dark';
   const isGlass = isGlassLight || isGlassDark;
 
-  const resolvedDark = themeMode === 'system'
-    ? systemScheme === 'dark'
-    : themeMode === 'dark' || themeMode === 'glass-dark';
-
-  const isDark = resolvedDark;
+  const isDark = themeMode === 'dark' || isGlassDark;
 
   // 在玻璃模式下构建特殊的色彩方案：
   // - background 设为透明，让底层 GlassBackground 组件的光球和渐变透出

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { View, StatusBar, Image, Dimensions, Linking, Alert, Platform, ToastAndroid, TextInput, TouchableOpacity, InteractionManager } from 'react-native';
+import { View, StatusBar, Image, Linking, Alert, Platform, ToastAndroid, TextInput, TouchableOpacity, InteractionManager } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   Text, ScrollView, StyleSheet,
@@ -11,10 +11,8 @@ import { Switch } from '../components/Switch';
 import { Button } from '../components/Button';
 import LoggerService from '../services/LoggerService';
 import { useSettingsStore } from '../store/settingsStore';
-import type { ThemeMode } from '../store/settingsStore';
 // Removed useUserStore - authentication now handled by authStore
 import { useSyncStore } from '../store/syncStore';
-import { Slider } from '../components/Slider';
 import { audioCache } from '../services/audioCache';
 import { favoriteService } from '../services';
 import { useAuthStore } from '../store/authStore';
@@ -23,8 +21,6 @@ import { formatBytes } from '../utils/format';
 import { useTheme } from '../theme';
 import { useImportedPlaylistStore } from '../store/importedPlaylistStore';
 import type { Quality } from '../types/domain';
-import ImageCropPicker from 'react-native-image-crop-picker';
-import RNFS from 'react-native-fs';
 import { config } from '../config';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -42,14 +38,6 @@ const QUALITY_OPTIONS: Array<{
   { key: 'high', title: '高音质', subtitle: '192 kbps' },
   { key: 'medium', title: '标准', subtitle: '132 kbps' },
   { key: 'low', title: '省流', subtitle: '64 kbps' },
-];
-
-const THEME_OPTIONS: Array<{ key: ThemeMode; title: string }> = [
-  { key: 'system', title: '跟随系统' },
-  {key: 'light', title: '像素唱片馆 · 暖纸白'},
-  {key: 'dark', title: '像素唱片馆 · 夜色'},
-  { key: 'glass-light', title: '磨砂玻璃（明亮）' },
-  { key: 'glass-dark', title: '磨砂玻璃（暗黑）' },
 ];
 
 const EMPTY_VISIBLE_SOURCE_KEYS: string[] = [];
@@ -91,16 +79,15 @@ const GlobalIndexSettingsSection = React.memo(({
     : 0;
   const s = useMemo(() => StyleSheet.create({
     section: {
-      fontSize: t.fontSize.base,
-      fontWeight: '700',
-      color: t.colors.textSub,
+      fontFamily: 'serif', fontSize: t.fontSize.lg, fontWeight: '700', color: t.colors.primary,
+      paddingLeft: 10, borderLeftWidth: 3, borderLeftColor: t.colors.primary,
       marginTop: t.spacing.xl,
       marginBottom: t.spacing.sm,
       marginHorizontal: t.spacing.lg,
     },
     group: {
       marginHorizontal: t.spacing.lg,
-            borderRadius: t.radius.lg,
+      borderRadius: 4,
       overflow: 'hidden',
       backgroundColor: t.colors.surface,
       borderWidth: StyleSheet.hairlineWidth,
@@ -210,7 +197,7 @@ const GlobalIndexSettingsSection = React.memo(({
                 marginHorizontal: t.spacing.lg,
                 marginBottom: t.spacing.md,
                 padding: t.spacing.md,
-                borderRadius: t.radius.lg,
+      borderRadius: 4,
                 backgroundColor: t.colors.surfaceHigh,
               }}>
             <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
@@ -254,15 +241,14 @@ export const SettingsScreen = ({ navigation }: any) => {
   const t = useTheme();
   const {
     quality, autoCacheOnWifi, wifiOnly, hiddenFolderIds,
-    expandMultiPart, themeMode, customBackgroundImage, glassBlurAmount,
+    expandMultiPart,
     mixWithOthers,
     recommendationDurationFilterEnabled, recommendationDurationLimitMinutes,
     recommendationTagBlacklist, cachePersonalizedRecommendations,
     homeRefreshMode, homeRefreshIntervalHours,
     autoRefreshFavoritesOnLaunch,
     setQuality, setAutoCacheOnWifi,
-    setWifiOnly, setExpandMultiPart, setThemeMode,
-    setCustomBackgroundImage, setGlassBlurAmount,
+    setWifiOnly, setExpandMultiPart,
     setMixWithOthers,
     setRecommendationDurationFilterEnabled, setRecommendationDurationLimitMinutes,
     setRecommendationTagBlacklist, setCachePersonalizedRecommendations,
@@ -274,9 +260,6 @@ export const SettingsScreen = ({ navigation }: any) => {
     wifiOnly: state.wifiOnly,
     hiddenFolderIds: state.hiddenFolderIds,
     expandMultiPart: state.expandMultiPart,
-    themeMode: state.themeMode,
-    customBackgroundImage: state.customBackgroundImage,
-    glassBlurAmount: state.glassBlurAmount,
     mixWithOthers: state.mixWithOthers,
     recommendationDurationFilterEnabled: state.recommendationDurationFilterEnabled,
     recommendationDurationLimitMinutes: state.recommendationDurationLimitMinutes,
@@ -289,9 +272,6 @@ export const SettingsScreen = ({ navigation }: any) => {
     setAutoCacheOnWifi: state.setAutoCacheOnWifi,
     setWifiOnly: state.setWifiOnly,
     setExpandMultiPart: state.setExpandMultiPart,
-    setThemeMode: state.setThemeMode,
-    setCustomBackgroundImage: state.setCustomBackgroundImage,
-    setGlassBlurAmount: state.setGlassBlurAmount,
     setMixWithOthers: state.setMixWithOthers,
     setRecommendationDurationFilterEnabled: state.setRecommendationDurationFilterEnabled,
     setRecommendationDurationLimitMinutes: state.setRecommendationDurationLimitMinutes,
@@ -303,7 +283,6 @@ export const SettingsScreen = ({ navigation }: any) => {
   })));
   // UID management moved to authStore (userId, userInfo)
 
-  const isGlass = themeMode === 'glass-light' || themeMode === 'glass-dark';
 
   const [cacheSize, setCacheSize] = useState(0);
   const [cacheCount, setCacheCount] = useState(0);
@@ -397,62 +376,6 @@ export const SettingsScreen = ({ navigation }: any) => {
     return () => task.cancel();
   }, [refresh]);
 
-  const handlePickBackground = useCallback(async () => {
-    try {
-      const { width, height } = Dimensions.get('window');
-      // 使用最大公约数简化宽高比，避免裁剪尺寸过大
-      const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
-      const divisor = gcd(Math.round(width), Math.round(height));
-      const baseW = Math.round(width / divisor);
-      const baseH = Math.round(height / divisor);
-      // 放大 100 倍以确保精度，同时避免像素值过大
-      const cropWidth = baseW * 100;
-      const cropHeight = baseH * 100;
-      const image = await ImageCropPicker.openPicker({
-        mediaType: 'photo',
-        cropping: true,
-        width: cropWidth,
-        height: cropHeight,
-        cropperCircleOverlay: false,
-        freeStyleCropEnabled: false,
-        compressImageQuality: 1,
-      });
-      if (!image.path) return;
-      const destDir = `${RNFS.DocumentDirectoryPath}/backgrounds`;
-      const exists = await RNFS.exists(destDir);
-      if (!exists) {
-        await RNFS.mkdir(destDir);
-      } else {
-        const files = await RNFS.readDir(destDir);
-        for (const file of files) {
-          if (file.name.startsWith('custom_bg_')) {
-            await RNFS.unlink(file.path).catch(() => {});
-          }
-        }
-      }
-      const ext = (image.path.split('.').pop() ?? 'jpg').toLowerCase();
-      const destPath = `${destDir}/custom_bg_${Date.now()}.${ext}`;
-      await RNFS.copyFile(image.path, destPath);
-      setCustomBackgroundImage(`file://${destPath}`);
-    } catch (e: any) {
-      if (e?.code === 'E_PICKER_CANCELLED' || e?.message === 'User cancelled image selection') {
-        // 用户取消，什么都不做
-      } else {
-        showDialog('错误', '背景图导入失败，请重试');
-      }
-    }
-  }, [setCustomBackgroundImage, showDialog]);
-
-  const handleClearBackground = useCallback(() => {
-    showDialog('重置背景图', '确定要恢复默认背景吗？', [
-      { text: '取消', style: 'cancel' },
-      {
-        text: '重置', style: 'destructive',
-        onPress: () => setCustomBackgroundImage(null),
-      },
-    ]);
-  }, [setCustomBackgroundImage, showDialog]);
-
   const onClear = () => {
     showDialog('确认清空', '将删除所有已缓存的音频文件', [
       { text: '取消', style: 'cancel' },
@@ -466,13 +389,14 @@ export const SettingsScreen = ({ navigation }: any) => {
   const s = useMemo(() => StyleSheet.create({
     container: { flex: 1, backgroundColor: t.colors.background },
     section: {
-      fontSize: t.fontSize.base, fontWeight: '700', color: t.colors.text,
+      fontFamily: 'serif', fontSize: t.fontSize.lg, fontWeight: '700', color: t.colors.primary,
+      paddingLeft: 10, borderLeftWidth: 3, borderLeftColor: t.colors.primary,
       marginTop: t.spacing.xl, marginBottom: t.spacing.sm,
       marginHorizontal: t.spacing.lg,
     },
     group: {
       marginHorizontal: t.spacing.lg,
-          borderRadius: t.radius.lg,
+      borderRadius: 4,
           overflow: 'hidden',
       backgroundColor: t.colors.surface,
       borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.divider,
@@ -498,24 +422,9 @@ export const SettingsScreen = ({ navigation }: any) => {
           minHeight: 48,
           justifyContent: 'center',
           paddingHorizontal: 16,
-          borderRadius: t.radius.lg,
+      borderRadius: 4,
           backgroundColor: t.colors.primaryLight,
         },
-    themeGrid: {marginHorizontal: t.spacing.lg, flexDirection: 'row', flexWrap: 'wrap', gap: 10},
-        themeOption: {
-          width: '48%',
-          flexGrow: 1,
-          minHeight: 82,
-          borderWidth: 1,
-          borderRadius: t.radius.lg,
-          padding: 14,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-        },
-    themeCopy: {flex: 1, minWidth: 0},
-    themeTitle: {fontSize: 14, fontWeight: '600', lineHeight: 21},
-    themeCaption: {fontSize: 12, lineHeight: 18, color: t.colors.textSub, marginTop: 3},
     sectionHint: {marginHorizontal: t.spacing.lg, color: t.colors.textSub, fontSize: 13, lineHeight: 20, marginTop: 8},
   }), [t]);
 
@@ -528,7 +437,7 @@ export const SettingsScreen = ({ navigation }: any) => {
       <View style={[s.group, s.cookieBox]}>
         {loggedIn && userInfo ? (
           <View style={s.accountRow}>
-              <Image accessible={false} source={{ uri: userInfo.avatar }} style={{ width: 52, height: 52, borderRadius: 18 }} />
+              <Image accessible={false} source={{ uri: userInfo.avatar }} style={{ width: 52, height: 52, borderRadius: 26 }} />
               <View style={s.accountCopy}>
                 <Text style={s.accountTitle} numberOfLines={2}>{userInfo.name}</Text>
                 <Text style={s.accountHint}>UID: {userInfo.uid}</Text>
@@ -550,76 +459,6 @@ export const SettingsScreen = ({ navigation }: any) => {
 
         
       </View>
-        <Text style={s.section}>外观与界面</Text>
-        {isGlass && (
-          <>
-            <View style={s.group}>
-              <ListItem
-                title="自定义背景图"
-                subtitle={customBackgroundImage ? '已设置 · 点击更换' : '导入个性化背景图片'}
-                icon="image-outline"
-                onPress={handlePickBackground}
-                right={
-                  customBackgroundImage ? (
-                    <Button title="重置" variant="text" onPress={handleClearBackground} />
-                  ) : (
-                    <Text style={{ color: t.colors.primary, fontSize: 18 }}>+</Text>
-                  )
-                }
-              />
-            </View>
-            <View style={{ height: t.spacing.lg }} />
-          </>
-        )}
-        <View style={s.themeGrid}>
-          {THEME_OPTIONS.map(opt => {
-            const selected = themeMode === opt.key;
-            const glass = opt.key.startsWith('glass');
-            const dark = opt.key.endsWith('dark');
-            return (
-              <TouchableOpacity
-                key={opt.key}
-                accessibilityRole="radio"
-                accessibilityState={{checked: selected}}
-                accessibilityLabel={`${opt.title}主题`}
-                activeOpacity={0.75}
-                onPress={() => setThemeMode(opt.key)}
-                style={[s.themeOption, {backgroundColor: selected ? t.colors.primaryLight : t.colors.surface, borderColor: selected ? t.colors.primary : t.colors.divider}, opt.key === 'system' && {width: '100%'}]}>
-                <Icon name={opt.key === 'system' ? 'theme-light-dark' : glass ? 'blur' : dark ? 'weather-night' : 'white-balance-sunny'} size={22} color={selected ? t.colors.primary : t.colors.textSub} />
-                <View style={s.themeCopy}>
-                  <Text style={[s.themeTitle, {color: selected ? t.colors.primary : t.colors.text}]}>{opt.title}</Text>
-                  <Text style={s.themeCaption}>{opt.key === 'system' ? '随设备自动切换明暗' : glass ? '通透层次 · 可自定义背景' : dark ? '低光环境更舒适' : '清晰明亮的日常聆听'}</Text>
-                </View>
-                {selected && <Icon name="check-circle" size={18} color={t.colors.primary} />}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {isGlass && (
-          <>
-            <View style={{ height: t.spacing.lg }} />
-            <View style={s.group}>
-              <View style={{ padding: t.spacing.lg }}>
-                <Text style={{ fontSize: t.fontSize.sm, color: t.colors.text, marginBottom: t.spacing.sm }}>
-                  背景模糊度：{glassBlurAmount}
-                </Text>
-                <Slider
-                  value={glassBlurAmount}
-                  minimumValue={0}
-                  maximumValue={100}
-                  accessibilityLabel="磨砂玻璃背景模糊度"
-                  step={1}
-                  onValueChange={setGlassBlurAmount}
-                  minimumTrackColor={t.colors.primary}
-                  maximumTrackColor={t.colors.divider}
-                  thumbColor={t.colors.primary}
-                />
-              </View>
-            </View>
-          </>
-        )}
-
         <GlobalIndexSettingsSection
           userId={userId}
           hiddenFolderIds={hiddenFolderIds}
@@ -762,7 +601,7 @@ export const SettingsScreen = ({ navigation }: any) => {
                     marginTop: t.spacing.xs,
                     backgroundColor: t.colors.surfaceHigh,
                     borderColor: 'transparent',
-                    borderRadius: t.radius.lg,
+      borderRadius: 4,
                   },
                 ]}
               />

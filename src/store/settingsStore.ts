@@ -4,7 +4,7 @@ import { storage } from '../core/storage';
 import { config } from '../config';
 import type { Quality } from '../types/domain';
 
-export type ThemeMode = 'system' | 'light' | 'dark' | 'glass-light' | 'glass-dark';
+export type ThemeMode = 'light' | 'dark' | 'glass-light' | 'glass-dark';
 export type HomeRefreshMode = 'automatic' | 'manual';
 
 export const PLAYER_ARTWORK_BLUR = {
@@ -27,7 +27,7 @@ interface Settings {
   wifiOnly: boolean;
   hiddenFolderIds: number[];
   expandMultiPart: boolean;
-  themeMode: ThemeMode;
+  readonly themeMode: ThemeMode;
   customBackgroundImage: string | null;
   glassBlurAmount: number;
   playerArtworkBlurAmount: number;
@@ -48,9 +48,6 @@ interface SettingsState extends Settings {
   setWifiOnly: (v: boolean) => void;
   setHiddenFolderIds: (ids: number[]) => void;
   setExpandMultiPart: (v: boolean) => void;
-  setThemeMode: (mode: ThemeMode) => void;
-  setCustomBackgroundImage: (uri: string | null) => void;
-  setGlassBlurAmount: (v: number) => void;
   setPlayerArtworkBlurAmount: (v: number) => void;
   setMixWithOthers: (v: boolean) => void;
   setNoCacheFolderIds: (ids: number[]) => void;
@@ -88,7 +85,7 @@ export const useSettingsStore = create<SettingsState>()(
       expandMultiPart: true,
       themeMode: 'light',
       customBackgroundImage: null,
-      glassBlurAmount: 28,
+      glassBlurAmount: 0,
       playerArtworkBlurAmount: PLAYER_ARTWORK_BLUR.default,
       mixWithOthers: false,
       noCacheFolderIds: [],
@@ -104,9 +101,6 @@ export const useSettingsStore = create<SettingsState>()(
       setWifiOnly: (v) => set({ wifiOnly: v }),
       setHiddenFolderIds: (ids) => set({ hiddenFolderIds: ids }),
       setExpandMultiPart: (v) => set({ expandMultiPart: v }),
-      setThemeMode: (mode) => set({ themeMode: mode }),
-      setCustomBackgroundImage: (uri) => set({ customBackgroundImage: uri }),
-      setGlassBlurAmount: (v) => set({ glassBlurAmount: v }),
       setPlayerArtworkBlurAmount: (v) => {
         if (!Number.isFinite(v)) {
           return;
@@ -148,6 +142,14 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'settingsStore',
+      // 只恢复当前仍支持的偏好，避免旧版主题随 MMKV 回流。
+      merge: (saved, current) => ({
+        ...current,
+        ...(saved as Partial<SettingsState>),
+        themeMode: 'light',
+        customBackgroundImage: null,
+        glassBlurAmount: 0,
+      }),
       storage: createJSONStorage(() => mmkvStorage),
     },
   ),
