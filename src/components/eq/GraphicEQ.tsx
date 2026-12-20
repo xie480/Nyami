@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../theme';
 import { useEQStore, BAND_FREQUENCIES } from '../../store/eqStore';
 import { EQSlider } from './EQSlider';
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   },
   sliderRow: {
     alignItems: 'flex-end',
-    gap: 8,
+    gap: 0,
     paddingLeft: 4,
     paddingRight: 4,
   },
@@ -62,6 +62,8 @@ const styles = StyleSheet.create({
  */
 export const GraphicEQ: React.FC = React.memo(() => {
   const t = useTheme();
+  const {width,fontScale}=useWindowDimensions();
+  const bandWidth=Math.max(30*fontScale,Math.floor((width-48)/BAND_FREQUENCIES.length));
   const graphicBands = useEQStore(s => s.graphicBands);
   const setGraphicBand = useEQStore(s => s.setGraphicBand);
   const enabled = useEQStore(s => s.enabled);
@@ -73,17 +75,7 @@ export const GraphicEQ: React.FC = React.memo(() => {
   );
 
   return (
-    <View style={styles.container}>
-      {/* dB 标尺指示 */}
-      <View style={styles.scaleRow}>
-        <Text style={[styles.scaleLabel, { color: t.colors.textHint }]}>+12</Text>
-        <View style={[styles.scaleLine, { backgroundColor: t.colors.divider }]} />
-        <Text style={[styles.scaleLabel, { color: t.colors.textHint }]}>0</Text>
-        <View style={[styles.scaleLine, { backgroundColor: t.colors.divider }]} />
-        <Text style={[styles.scaleLabel, { color: t.colors.textHint }]}>-12</Text>
-      </View>
-
-      {/* 10 个频段的滑块 */}
+    <View style={{flexDirection:'row',marginTop:14}}><View style={{height:164,justifyContent:'space-between',width:24}}>{['+12','+6','0','−6','−12'].map(label=><Text key={label} style={{fontSize:10,color:t.colors.textSub}}>{label}</Text>)}</View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -96,8 +88,8 @@ export const GraphicEQ: React.FC = React.memo(() => {
               value={graphicBands[index]}
               onValueChange={(val) => handleValueChange(index, val)}
               disabled={!enabled}
-              width={48}
-              height={170}
+              width={bandWidth}
+              height={182}
             />
           </View>
         ))}

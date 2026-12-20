@@ -181,7 +181,7 @@ describe('favorite search screen', () => {
       screen = renderer.create(<FoldersScreen navigation={navigation} />);
     });
     act(() => {
-      screen.root.findByProps({name: 'magnify', size: 27}).props.onPress();
+      screen.root.findByProps({name: 'magnify', accessibilityLabel: '搜索所有收藏内容'}).props.onPress();
     });
     act(() => {
       screen.root.findByType(TextInput).props.onChangeText('  SEARCH NEEDLE  ');

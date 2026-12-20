@@ -129,7 +129,10 @@ function decodeTags(entry: VideoTagCacheEntry | undefined): VideoTag[] {
 
 interface TagProfileAccumulator {
   cacheByVideoId: Map<string, VideoTagCacheEntry>;
-  counts: Map<string, {tagId: number; tagName: string; videoCount: number}>;
+  counts: Map<
+    string,
+    {tagId: number; tagName: string; videoCount: number; coverUrl?: string}
+  >;
   resolvedVideoCount: number;
   taggedVideoCount: number;
 }
@@ -166,6 +169,7 @@ function addVideoToTagProfile(
         tagId: tag.tagId,
         tagName: tag.tagName,
         videoCount: 1,
+        coverUrl: video.cover,
       });
     }
   }

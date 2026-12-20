@@ -1,3 +1,4 @@
+import {PrintArt} from './PrintArt';
 import {usePixelPhase} from '../hooks/usePixelPhase';
 import React, {useEffect, useRef} from 'react';
 import {
@@ -109,13 +110,13 @@ export function SectionCover({page}: {page: keyof typeof sections}) {
   const [index, title, scene] = sections[page];
   const {colors} = useTheme();
   return (
-    <View style={{marginVertical: 12}}>
+    <View style={{marginVertical: 0}}>
       <Text style={[styles.index, {color: colors.primary}]}>{index}</Text>
       <Text
         accessibilityRole="header"
         style={[
           styles.title,
-          {fontSize: 28, color: colors.text, marginBottom: 12},
+          {fontSize: 28, color: colors.text, marginTop: 0, marginBottom: 4},
         ]}>
         {title}
       </Text>
@@ -124,6 +125,13 @@ export function SectionCover({page}: {page: keyof typeof sections}) {
       </View>
     </View>
   );
+}
+
+/** 搜索结果数量旁的小猫，仅在刷新或加载下一页时跑动。 */
+export function RunningCat({active}:{active:boolean}){
+ const reduced=useReducedMotion();
+ const phase=usePixelPhase(active&&!reduced);
+ return <SearchCat phase={phase}/>;
 }
 
 /** 搜索时沿铁路线追逐音符，结束后保留静止的小猫。 */
@@ -312,7 +320,8 @@ export function JournalHeading({
   const t = useTheme();
   const {width, fontScale} = useWindowDimensions();
   const [index, title] = chapters[scene];
-  const hero = scene === 'coast';
+  if (scene==='coast')return <View style={{width:'100%'}}><View style={{flexDirection:'row',minHeight:60}}><View style={{flex:1,paddingLeft:13,justifyContent:'center'}}><Text style={[styles.index,{color:t.colors.text}]}>{index}</Text><Text accessibilityRole='header' adjustsFontSizeToFit numberOfLines={1} style={[styles.title,{fontSize:33,color:t.colors.text,marginTop:0}]}>{title}</Text></View><View style={{width:'46.94%',aspectRatio:169/60}}><PrintArt scene='sun'/></View></View><View style={{width:'100%',aspectRatio:360/147,marginTop:-1}}><PrintArt scene='pier'/></View></View>;
+  const hero = false;
   // 放大字体时将文案移出画面，避开右侧红日和下方房檐。
   const stacked = hero && width / fontScale < 375;
   const compact = scene === 'train';

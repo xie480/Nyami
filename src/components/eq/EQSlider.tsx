@@ -262,8 +262,8 @@ export const EQSlider: React.FC<EQSliderProps> = ({
     outputRange: [0.3, 0.8],
   });
 
-  const thumbWidth = 22;
-  const thumbHeight = 12;
+  const thumbWidth = 17;
+  const thumbHeight = 8;
 
   return (
     <View
@@ -279,17 +279,14 @@ export const EQSlider: React.FC<EQSliderProps> = ({
           onValueChange(Math.max(GAIN_MIN, Math.min(GAIN_MAX, value + delta)));
         }
       }}
-      style={[styles.container, { width: Math.max(48, width), height }]}>
-      {/* 频段标签 */}
-      <Text style={[styles.label, { color: t.colors.textSub }]}>{label}</Text>
-
+      style={[styles.container, { width,height,paddingTop:6 }]}>
       {/* 滑块轨道 */}
       <View
         ref={trackRef}
         style={[
           styles.track,
           {
-            width: 48,
+            width,
             flex: 1,
             backgroundColor: 'transparent',
             borderRadius: 2,
@@ -298,13 +295,13 @@ export const EQSlider: React.FC<EQSliderProps> = ({
         onLayout={onLayout}
         {...panResponder.panHandlers}
       >
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, {width: 4, left: 22, borderRadius: 2, backgroundColor: t.colors.divider}]} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, {width: 1.5, left: width/2-.75, borderRadius: 2, backgroundColor: t.colors.divider}]} />
         {/* 填充轨道（从底部向上，基于 prop value） */}
         <View
           style={[
             styles.trackFill,
             {
-              width: 4,
+              width: 1.5,
               height: `${(Math.abs(value) / 24) * 100}%` as any,
               top: value < 0 ? '50%' : undefined,
               bottom: value >= 0 ? '50%' : undefined,
@@ -364,10 +361,7 @@ export const EQSlider: React.FC<EQSliderProps> = ({
         </Animated.View>
       </View>
 
-      {/* 数值显示 */}
-      <Text style={[styles.value, { color: t.colors.textHint }]}>
-        {value > 0 ? `+${value}` : value}
-      </Text>
+      <Text style={[styles.value,{color:t.colors.textSub,fontSize:10,marginTop:10}]}>{label}</Text>
     </View>
   );
 };
@@ -395,7 +389,7 @@ const styles = StyleSheet.create({
   zeroLine: {
     position: 'absolute',
     top: '50%',
-    left: 19,
+    alignSelf:'center',
     width: 10,
     height: 1,
     opacity: 0.65,

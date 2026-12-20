@@ -13,6 +13,7 @@ interface Props {
   showArrow?: boolean;
 }
 
+/** 通用设置列表行：复用纸色行样式，同时保留不小于 48dp 的触控高度。 */
 export const ListItem: React.FC<Props> = ({
   title, subtitle, icon, iconBg, right, onPress, showArrow,
 }) => {
@@ -22,29 +23,29 @@ export const ListItem: React.FC<Props> = ({
   const s = StyleSheet.create({
     container: {
       flexDirection: 'row',
-      minHeight: 64,
+      minHeight: 48,
       alignItems: 'center',
-      paddingVertical: t.spacing.md,
-      paddingHorizontal: t.spacing.lg,
-      backgroundColor: t.colors.surface,
+      paddingVertical: t.spacing.xs,
+      paddingHorizontal: t.spacing.md,
+      backgroundColor: t.colors.background,
     },
     iconBox: {
-      width: 40, height: 40, borderRadius: t.radius.md,
+      width: 24, height: 24, borderRadius: 0,
       alignItems: 'center', justifyContent: 'center',
       marginRight: t.spacing.md,
-      backgroundColor: iconBg || t.colors.primaryLight,
+      backgroundColor: iconBg ?? 'transparent',
     },
     content: { flex: 1, minWidth: 0 },
-    title: { fontSize: t.fontSize.md, color: t.colors.text, fontWeight: '500' },
-    subtitle: { fontSize: t.fontSize.sm, color: t.colors.textSub, marginTop: 4, lineHeight: 20 },
-    right: { marginLeft: t.spacing.sm },
+    title: { fontSize: t.fontSize.base, color: t.colors.text, fontWeight: '500' },
+    subtitle: { fontSize: t.fontSize.xs, color: t.colors.textSub, marginTop: 2, lineHeight: 16 },
+    right: { marginLeft: t.spacing.xs },
   });
 
   return (
     <Container {...(onPress ? {activeOpacity: 0.7, onPress, accessibilityRole: 'button'} : {})} style={s.container}>
       {icon && (
         <View style={s.iconBox}>
-          <Icon accessible={false} name={icon} size={22} color={t.colors.primary} />
+          <Icon accessible={false} name={icon} size={20} color={t.colors.text} />
         </View>
       )}
       <View style={s.content}>

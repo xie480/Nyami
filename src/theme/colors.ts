@@ -6,17 +6,17 @@ export const lightColors = {
   primaryDark: '#9F3828',
   primaryLight: '#F3DED7',
 
-  background: '#F7F4EE',
+  background: '#F7F2EB',
   surface: '#FFFEFB',
   surfaceHigh: '#F0EBE3',
   surfaceRaised: '#FFFEFB',
   surfacePressed: '#F3DED7',
   overlay: 'rgba(18, 14, 32, 0.48)',
 
-  text: '#24221F',
+  text: '#211D1A',
   textSub: '#5C554E',
   textHint: '#72685F',
-  divider: '#D9D0C5',
+  divider: '#C8BCAD',
 
   success: '#087452',
   warning: '#895600',

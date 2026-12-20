@@ -109,6 +109,8 @@ export interface TagPreference {
   tagName: string;
   videoCount: number;
   score: number;
+  /** 贡献该标签的首条收藏封面，用于本地画像列表。 */
+  coverUrl?: string;
 }
 
 /** 从当前已同步收藏数据计算出的本地兴趣画像。 */

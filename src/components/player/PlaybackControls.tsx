@@ -136,7 +136,7 @@ export const PlaybackControls: React.FC<Props> = ({
             ) : (
               <MaterialCommunityIcons
                 name={isPlaying ? 'pause' : 'play'}
-                size={38}
+                size={30}
                 color={theme.playForeground}
                 style={!isPlaying ? styles.playIcon : undefined}
               />
@@ -172,8 +172,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 13,
-    marginBottom: 13,
+    marginTop: 6,
+    marginBottom: 7,
   },
   sideButton: {
     width: 48,
@@ -183,10 +183,10 @@ const styles = StyleSheet.create({
   },
   disabled: {opacity: 0.48},
   compactRow: {marginTop: 8, marginBottom: 8},
-  compactPlay: {width: 72, height: 72, borderRadius: 36},
+  compactPlay: {width: 54, height: 54, borderRadius: 36},
   playOuter: {
-    width: 84,
-    height: 84,
+    width: 58,
+    height: 58,
     padding: 3,
     borderRadius: 42,
     shadowColor: '#FFFFFF',

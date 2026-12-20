@@ -80,7 +80,7 @@ export const SubscribePlaylistButton = ({
   };
 
   const backgroundColor = subscribed ? t.colors.surfaceHigh : t.colors.primary;
-  const foregroundColor = subscribed ? t.colors.textSub : t.colors.onPrimary;
+  const foregroundColor = subscribed ? t.colors.textSub : compact?t.colors.primary:t.colors.onPrimary;
 
   return (
     <TouchableOpacity
@@ -88,25 +88,25 @@ export const SubscribePlaylistButton = ({
       accessibilityLabel={subscribed ? `${source.title} 已订阅并加入收藏夹` : `订阅 ${source.title} 并同步到收藏夹`}
       accessibilityState={{disabled: !uid || subscribed || submitting}}
       disabled={!uid || subscribed || submitting}
-      onPress={() => void onSubscribe()}
+      hitSlop={{top:8,bottom:8,left:3,right:3}} onPress={() => void onSubscribe()}
       activeOpacity={0.78}
       style={{
-        minHeight: 48,
+        minHeight: compact?22:38,
         alignSelf: 'flex-start',
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        paddingHorizontal: compact ? 10 : 14,
-        borderRadius: 19,
-        backgroundColor,
+        paddingHorizontal: compact ? 4 : 12,
+        borderRadius: 3, borderWidth:compact?0.7:0,borderColor:t.colors.primary,
+        backgroundColor:compact?'transparent':backgroundColor,
         opacity: submitting ? 0.78 : 1,
       }}>
       {submitting ? (
         <PixelPulse color={foregroundColor} />
       ) : (
-        <Icon name={subscribed ? 'check' : 'plus'} size={compact ? 15 : 17} color={foregroundColor} />
+        <Icon name={subscribed ? 'check' : 'plus'} size={compact ? 11 : 17} color={foregroundColor} />
       )}
-      <Text style={{fontSize: compact ? t.fontSize.xs : t.fontSize.sm, color: foregroundColor, fontWeight: '700', marginLeft: 5}}>
+      <Text style={{fontSize: compact ? 10 : t.fontSize.sm, color: foregroundColor, fontWeight: '700', marginLeft: 2}}>
         {subscribed ? '已订阅' : '订阅'}
       </Text>
     </TouchableOpacity>

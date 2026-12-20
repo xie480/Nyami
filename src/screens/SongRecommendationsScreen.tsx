@@ -1,6 +1,6 @@
 import {PixelPulse, PixelStatus} from '../components/PixelStatus';
 import {State, usePlaybackState} from 'react-native-track-player';
-import {JournalHeading} from '../components/PixelScene';
+import {PrintArt} from '../components/PrintArt';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   Alert,
@@ -175,8 +175,8 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          paddingVertical: t.spacing.md,
-          borderBottomWidth: 1,
+          paddingVertical: 4,
+          borderBottomWidth: 0.5,
           borderColor: t.colors.divider,
           backgroundColor:
             item.bvid === currentBvid ? t.colors.primaryLight : 'transparent',
@@ -188,9 +188,9 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
         <FastImage
           source={{uri: item.cover}}
           style={{
-            width: 72,
-            height: 52,
-            borderRadius: 5,
+            width: 66,
+            height: 46,
+            borderRadius: 1,
             backgroundColor: t.colors.surfaceHigh,
           }}
           resizeMode={FastImage.resizeMode.cover}
@@ -198,12 +198,12 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
         <View style={{flex: 1, minWidth: 0, marginHorizontal: t.spacing.md}}>
           <Text
             style={{
-              fontSize: t.fontSize.base,
-              lineHeight: 23,
+              fontFamily:'serif',fontSize: 14,
+              lineHeight: 19,
               fontWeight: '600',
               color: t.colors.text,
             }}
-            numberOfLines={2}>
+            numberOfLines={1}>
             {item.title}
           </Text>
           <Text
@@ -225,7 +225,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
               ? 'equalizer'
               : 'play-circle-outline'
           }
-          size={26}
+          size={21}
           color={t.colors.primary}
         />
       </TouchableOpacity>
@@ -234,16 +234,9 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
   );
 
   const listHeader = (
-    <View style={{paddingTop: t.spacing.lg, paddingBottom: t.spacing.xl}}>
-      <JournalHeading scene="tape" active={playing || refreshing} />
-      <Text
-        accessibilityLiveRegion="polite"
-        style={{
-          fontSize: t.fontSize.sm,
-          lineHeight: 21,
-          color: t.colors.textSub,
-          marginTop: t.spacing.md,
-        }}>
+    <View style={{paddingBottom:8,borderBottomWidth:0.6,borderColor:t.colors.divider}}>
+<View style={{height:108}}><View style={{position:'absolute',right:0,bottom:0,width:'49.7%',height:93}}><PrintArt scene='cassette'/></View><Text style={{fontFamily:'serif',fontSize:7,letterSpacing:3.5,color:t.colors.text,marginTop:5}}>NYAMI MUSIC JOURNAL</Text><Text accessibilityRole='header' numberOfLines={1} adjustsFontSizeToFit style={{width:'50%',fontFamily:'serif',fontSize:42,fontWeight:'700',color:t.colors.text}}>私人选曲</Text><Text style={{fontFamily:'serif',fontSize:10,letterSpacing:2.5,color:t.colors.primary}}>02 / FOR YOU ───</Text>
+<Text accessibilityLiveRegion='polite' style={{fontSize:10,color:t.colors.textSub,marginTop:3,width:'49%'}}>
         {refreshing
           ? '正在为你更新推荐…'
           : feed.updatedAt
@@ -253,6 +246,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
             })}`
           : '下拉刷新，获取音乐推荐'}
       </Text>
+</View><View style={{aspectRatio:348/101}}><PrintArt scene='village'/></View>
       {feed.failedSearchCount > 0 && (
         <Text
           style={{
@@ -303,7 +297,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
             gap: t.spacing.md,
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginTop: t.spacing.lg,
+            marginTop: 9,
           }}>
           <TouchableOpacity
             accessibilityRole="button"
@@ -311,9 +305,9 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
             activeOpacity={0.7}
             onPress={() => startPlayback(songs[0])}
             style={{
-              minHeight: 48,
-              paddingHorizontal: t.spacing.lg,
-              paddingVertical: t.spacing.md,
+              minHeight: 32,
+              paddingHorizontal: 12,
+              paddingVertical: 3,
               flexDirection: 'row',
               alignItems: 'center',
               gap: t.spacing.sm,
@@ -449,7 +443,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
         ListHeaderComponent={listHeader}
         ListFooterComponent={listFooter}
         contentContainerStyle={{
-          paddingHorizontal: t.spacing.xl,
+          paddingHorizontal: 8,
           paddingBottom: 24,
           flexGrow: songs.length === 0 ? 1 : undefined,
         }}

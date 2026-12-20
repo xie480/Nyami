@@ -7,6 +7,7 @@ import {useTheme} from '../theme';
 
 interface Props {
   title: string;
+  masthead?: boolean;
   showBack?: boolean;
   left?: React.ReactNode;
   right?: React.ReactNode;
@@ -15,6 +16,7 @@ interface Props {
 
 export const Header: React.FC<Props> = ({
   title,
+  masthead,
   showBack,
   left,
   right,
@@ -28,7 +30,12 @@ export const Header: React.FC<Props> = ({
   const sideWidth = Math.max(48, leftWidth, rightWidth);
   const top =
     Platform.OS === 'android'
-      ? Math.max(insets.top, StatusBar.currentHeight ?? 0)
+      ? Math.max(
+          0,
+          Math.max(insets.top, StatusBar.currentHeight ?? 0) -
+            t.spacing.lg -
+            t.spacing.sm,
+        )
       : insets.top;
 
   return (
@@ -45,10 +52,10 @@ export const Header: React.FC<Props> = ({
       }}>
       <View
         style={{
-          minHeight: 60,
+          minHeight: 44,
           flexDirection: 'row',
           alignItems: 'center',
-          paddingHorizontal: t.spacing.sm,
+          paddingHorizontal: 0,
         }}>
         <View style={{width: sideWidth, alignItems: 'flex-start'}}>
           <View
@@ -57,15 +64,15 @@ export const Header: React.FC<Props> = ({
             {left ??
               (showBack ? (
                 <IconButton
-                  name="chevron-left"
-                  size={28}
+                  name="arrow-left"
+                  size={21}
                   accessibilityLabel="返回上一页"
                   onPress={() => nav.goBack()}
                 />
               ) : null)}
           </View>
         </View>
-        <Text
+        {masthead ? <View style={{flex:1,alignItems:"center"}}><Text style={{fontFamily:"serif",fontWeight:"700",letterSpacing:4,color:t.colors.primary}}>NYAMI</Text><Text style={{fontFamily:"serif",fontSize:6,letterSpacing:2,color:t.colors.text}}>BILIBILI MUSIC PLAYER</Text></View> : <Text
           accessibilityRole="header"
           style={{
             flex: 1,
@@ -75,11 +82,11 @@ export const Header: React.FC<Props> = ({
             fontWeight: '600',
             color: t.colors.text,
             textAlign: 'center',
-            paddingVertical: 12,
+            paddingVertical: 3,
           }}
           numberOfLines={1}>
           {title}
-        </Text>
+        </Text>}
         <View style={{width: sideWidth, alignItems: 'flex-end'}}>
           <View
             style={styles.actions}

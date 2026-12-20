@@ -21,12 +21,12 @@ export const Button: React.FC<Props> = ({
 
   const styles = StyleSheet.create({
     base: {
-      minHeight: 48,
-      borderRadius: t.radius.lg,
+      minHeight: 38,
+      borderRadius: 4,
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: t.spacing.lg,
-      paddingVertical: t.spacing.md,
+      paddingVertical: 5,
     },
     primary: { backgroundColor: t.colors.primary },
     secondary: {
@@ -55,7 +55,7 @@ export const Button: React.FC<Props> = ({
 
   return (
     <TouchableOpacity
-      activeOpacity={0.85}
+      activeOpacity={0.85} hitSlop={{top:4,bottom:4,left:2,right:2}}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}

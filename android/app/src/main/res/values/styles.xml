@@ -3,7 +3,7 @@
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <!-- 保持原生启动窗口与 React Native 的纸色底一致。 -->
-        <item name="android:windowBackground">#F7F4EE</item>
+        <item name="android:windowBackground">#F7F2EB</item>
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     </style>

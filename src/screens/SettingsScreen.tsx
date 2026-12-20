@@ -5,7 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import {
   Text, ScrollView, StyleSheet,
 } from 'react-native';
-import { Header } from '../components/Header';
+import { Masthead } from '../components/Masthead';
 import { Dialog } from '../components/Dialog';
 import { ListItem } from '../components/ListItem';
 import { Switch } from '../components/Switch';
@@ -20,6 +20,7 @@ import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
 import { formatBytes } from '../utils/format';
 import { useTheme } from '../theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useImportedPlaylistStore } from '../store/importedPlaylistStore';
 import type { Quality } from '../types/domain';
 import { config } from '../config';
@@ -47,6 +48,8 @@ interface GlobalIndexSettingsSectionProps {
   userId: string | null;
   hiddenFolderIds: number[];
   visibleSourceKeys: string[];
+  autoRefreshFavoritesOnLaunch: boolean;
+  setAutoRefreshFavoritesOnLaunch: (enabled: boolean) => void;
   navigation: any;
   showDialog: (title: string, message: string, actions?: any[]) => void;
 }
@@ -55,6 +58,8 @@ const GlobalIndexSettingsSection = React.memo(({
   userId,
   hiddenFolderIds,
   visibleSourceKeys,
+  autoRefreshFavoritesOnLaunch,
+  setAutoRefreshFavoritesOnLaunch,
   navigation,
   showDialog,
 }: GlobalIndexSettingsSectionProps) => {
@@ -82,22 +87,17 @@ const GlobalIndexSettingsSection = React.memo(({
     section: {
       fontFamily: 'serif', fontSize: t.fontSize.lg, fontWeight: '700', color: t.colors.primary,
       paddingLeft: 10, borderLeftWidth: 3, borderLeftColor: t.colors.primary,
-      marginTop: t.spacing.xl,
-      marginBottom: t.spacing.sm,
+      marginTop: t.spacing.sm,
+      marginBottom: 0,
       marginHorizontal: t.spacing.lg,
     },
     group: {
-      marginHorizontal: t.spacing.lg,
-      borderRadius: 4,
-      overflow: 'hidden',
-      backgroundColor: t.colors.surface,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: t.colors.divider,
+      backgroundColor: 'transparent',
     },
     separator: {
       height: 0.5,
       backgroundColor: t.colors.divider,
-      marginLeft: t.spacing.lg,
+      marginLeft: 52,
     },
   }), [t]);
 
@@ -143,48 +143,67 @@ const GlobalIndexSettingsSection = React.memo(({
 
   return (
     <>
-      <Text style={s.section}>全局索引</Text>
+      <Text style={s.section}>收藏同步</Text>
       <View style={s.group}>
         <ListItem
-          title="主页播放列表偏好"
-          subtitle="选择主页显示的自有收藏夹、他人收藏夹和订阅合集"
-          onPress={() => navigation.navigate('VisibleFolders')}
-          showArrow
-        />
-        <View style={s.separator} />
-        <ListItem
-          title="同步全局索引"
+          title="收藏同步"
           subtitle={
             syncStatus === 'syncing'
               ? progressData
                 ? `${progressData.completedTasks}/${progressData.totalTasks} 任务, ${progressData.processedVideos}/${progressData.totalVideos} 视频`
                 : '正在获取收藏夹列表...'
               : syncStatus === 'error'
-              ? '同步失败，详情见下方'
+              ? '同步失败，点击重试'
               : syncStatus === 'done'
               ? !!progressData && progressData.totalTasks > 0 && progressData.skippedTasks === progressData.totalTasks
                 ? `索引已是最新 (${globalIndexCount ?? '…'} 个视频)`
                 : `同步完成 (${globalIndexCount ?? '…'}/${progressData?.totalVideos ?? globalIndexCount ?? '…'} 个视频)`
-              : globalIndexCount === null
-              ? '正在读取全局索引...'
-              : `当前已索引 ${globalIndexCount} 个视频`
+              : '将收藏夹同步至云端，跨设备共享'
           }
-          onPress={syncStatus === 'syncing' ? undefined : onSyncGlobalIndex}
+          icon="cloud-sync-outline"
+          right={
+            <View style={{flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm}}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="开始同步收藏夹索引"
+                disabled={syncStatus === 'syncing'}
+                onPress={onSyncGlobalIndex}
+                hitSlop={8}>
+                <Text style={{fontSize: t.fontSize.sm, color: t.colors.primary}}>同步</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="查看同步详情"
+                onPress={() => navigation.navigate('SyncDetails')}
+                hitSlop={8}>
+                <Text style={{fontSize: t.fontSize.sm, color: t.colors.text}}>详情  →</Text>
+              </TouchableOpacity>
+            </View>
+          }
         />
-        <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8, paddingHorizontal: t.spacing.lg, paddingBottom: t.spacing.md}}>
-              <Button title="查看同步详情" variant="text" onPress={() => navigation.navigate('SyncDetails')} />
-              {syncStatus === 'syncing' ? (
-                <Button title="取消" variant="text" onPress={abortSync} />
-              ) : syncStatus === 'error' ? (
-                <Button title="重试" variant="text" onPress={onSyncGlobalIndex} />
-              ) : syncStatus === 'done' ? (
-                <Text style={{color: t.colors.success, fontSize: t.fontSize.base, marginLeft: t.spacing.sm}}>
-                  {!!progressData && progressData.totalTasks > 0 && progressData.skippedTasks === progressData.totalTasks ? '已是最新' : '已完成'}
-                </Text>
-              ) : (
-                <Button title="开始同步" variant="secondary" onPress={onSyncGlobalIndex} />
-              )}
-        </View>
+        {syncStatus === 'syncing' && (
+          <View style={{alignItems: 'flex-end', paddingHorizontal: t.spacing.lg, paddingBottom: t.spacing.xs}}>
+            <Button title="取消同步" variant="text" onPress={abortSync} />
+          </View>
+        )}
+        {syncStatus === 'error' && (
+          <View style={{alignItems: 'flex-end', paddingHorizontal: t.spacing.lg, paddingBottom: t.spacing.xs}}>
+            <Button title="重试" variant="text" onPress={onSyncGlobalIndex} />
+          </View>
+        )}
+        <View style={s.separator} />
+        <ListItem
+          title="启动时拉取收藏夹最新视频"
+          subtitle="应用启动时自动检查并同步更新"
+          icon="download-outline"
+          right={
+            <Switch
+              accessibilityLabel="启动时拉取收藏夹最新视频"
+              value={autoRefreshFavoritesOnLaunch}
+              onValueChange={setAutoRefreshFavoritesOnLaunch}
+            />
+          }
+        />
         {syncStatus === 'error' && syncError && (
           <View style={{paddingHorizontal: t.spacing.lg, paddingVertical: t.spacing.md}}>
             <Text style={{color: t.colors.error, fontSize: t.fontSize.sm}} numberOfLines={3}>
@@ -240,6 +259,7 @@ const GlobalIndexSettingsSection = React.memo(({
 
 export const SettingsScreen = ({ navigation }: any) => {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
   const {
     quality, autoCacheOnWifi, wifiOnly, hiddenFolderIds,
     expandMultiPart,
@@ -288,6 +308,7 @@ export const SettingsScreen = ({ navigation }: any) => {
   const [cacheSize, setCacheSize] = useState(0);
   const [cacheCount, setCacheCount] = useState(0);
   const [durationLimitInput, setDurationLimitInput] = useState(String(recommendationDurationLimitMinutes));
+  const [durationEditorOpen, setDurationEditorOpen] = useState(false);
   const [blacklistImportInput, setBlacklistImportInput] = useState('');
 
   const [dialogConfig, setDialogConfig] = useState<{
@@ -392,18 +413,13 @@ export const SettingsScreen = ({ navigation }: any) => {
     section: {
       fontFamily: 'serif', fontSize: t.fontSize.lg, fontWeight: '700', color: t.colors.primary,
       paddingLeft: 10, borderLeftWidth: 3, borderLeftColor: t.colors.primary,
-      marginTop: t.spacing.xl, marginBottom: t.spacing.sm,
+      marginTop: t.spacing.sm, marginBottom: 0,
       marginHorizontal: t.spacing.lg,
     },
     group: {
-      marginHorizontal: t.spacing.lg,
-      borderRadius: 4,
-          overflow: 'hidden',
-      backgroundColor: t.colors.surface,
-      borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.divider,
+      backgroundColor: 'transparent',
     },
-    sep: { height: 0.5, backgroundColor: t.colors.divider, marginLeft: t.spacing.lg },
-    cookieBox: { padding: t.spacing.lg, backgroundColor: t.colors.surface },
+    sep: { height: 0.5, backgroundColor: t.colors.divider, marginLeft: 52 },
     input: {
       borderWidth: 1, borderColor: t.colors.divider, borderRadius: t.radius.md,
       paddingHorizontal: t.spacing.md, paddingVertical: t.spacing.sm,
@@ -415,37 +431,39 @@ export const SettingsScreen = ({ navigation }: any) => {
       fontSize: t.fontSize.base, textAlign: 'right',
     },
     danger: { color: t.colors.error, fontSize: t.fontSize.base },
-    accountRow: {flexDirection: 'row', alignItems: 'center', gap: 12},
+    accountRow: {flexDirection: 'row', alignItems: 'center', gap: 8},
     accountCopy: {flex: 1, minWidth: 0},
-    accountTitle: {fontSize: 18, color: t.colors.text, fontWeight: '700'},
-    accountHint: {fontSize: 13, lineHeight: 20, color: t.colors.textSub, marginTop: 4},
+    accountTitle: {fontSize: 16, color: t.colors.text, fontWeight: '700'},
+    accountHint: {fontSize: 12, lineHeight: 16, color: t.colors.textSub, marginTop: 2},
         accountAction: {
-          minHeight: 48,
-          justifyContent: 'center',
-          paddingHorizontal: 16,
-      borderRadius: 4,
-          backgroundColor: t.colors.primaryLight,
-        },
+      minHeight: 34,
+      justifyContent: 'center',
+      paddingHorizontal: 8,
+      borderWidth: 1,
+      borderColor: t.colors.primary,
+      borderRadius: 3,
+    },
     sectionHint: {marginHorizontal: t.spacing.lg, color: t.colors.textSub, fontSize: 13, lineHeight: 20, marginTop: 8},
   }), [t]);
 
   return (
     <View style={s.container}>
       <StatusBar barStyle={t.isDark ? 'light-content' : 'dark-content'} translucent backgroundColor="transparent" />
-      <Header title="NYAMI" showBack noBorder />
+      <View style={{paddingTop: Math.max(0, Math.max(insets.top, StatusBar.currentHeight ?? 0) - t.spacing.lg)}}>
+        <Masthead onProfile={() => navigation.navigate('TagRecommendations')} />
+      </View>
       <ScrollView style={{flex: 1}} contentContainerStyle={{paddingBottom: 28}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <View style={{marginHorizontal:t.spacing.lg}}><SectionCover page="Settings" /></View>
-      <Text style={s.section}>账户</Text>
-      <View style={[s.group, s.cookieBox]}>
+      <View style={{marginHorizontal: t.spacing.lg, paddingVertical: t.spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: t.colors.divider}}>
         {loggedIn && userInfo ? (
           <View style={s.accountRow}>
               <Image accessible={false} source={{ uri: userInfo.avatar }} style={{ width: 52, height: 52, borderRadius: 26 }} />
               <View style={s.accountCopy}>
                 <Text style={s.accountTitle} numberOfLines={2}>{userInfo.name}</Text>
-                <Text style={s.accountHint}>UID: {userInfo.uid}</Text>
+                <Text style={s.accountHint}>NYAMI 账号</Text>
               </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="退出当前 B 站账号" onPress={handleLogout} style={s.accountAction}>
-              <Text style={{color: t.colors.primary, fontSize: 13, fontWeight: '600'}}>退出</Text>
+              <Text style={{color: t.colors.primary, fontSize: 13, fontWeight: '600'}}>退出登录</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -465,27 +483,13 @@ export const SettingsScreen = ({ navigation }: any) => {
           userId={userId}
           hiddenFolderIds={hiddenFolderIds}
           visibleSourceKeys={visibleSourceKeys}
+          autoRefreshFavoritesOnLaunch={autoRefreshFavoritesOnLaunch}
+          setAutoRefreshFavoritesOnLaunch={setAutoRefreshFavoritesOnLaunch}
           navigation={navigation}
           showDialog={showDialog}
         />
 
-        <Text style={s.section}>启动与同步</Text>
-        <View style={s.group}>
-          <ListItem
-            title="启动时拉取收藏夹最新视频"
-            subtitle="重新启动应用时增量检查主页可见目录；仍可手动同步"
-            icon="sync"
-            right={
-              <Switch
-                accessibilityLabel="启动时拉取收藏夹最新视频"
-                value={autoRefreshFavoritesOnLaunch}
-                onValueChange={setAutoRefreshFavoritesOnLaunch}
-              />
-            }
-          />
-        </View>
-
-        <Text style={s.section}>首页刷新</Text>
+        <Text style={s.section}>推荐偏好</Text>
         <View style={s.group}>
           <ListItem
             title="自动刷新首页推荐"
@@ -505,134 +509,185 @@ export const SettingsScreen = ({ navigation }: any) => {
               />
             }
           />
-          <View style={s.sep} />
-          <View style={{paddingHorizontal: t.spacing.lg, paddingVertical: t.spacing.md}}>
-            <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub, marginBottom: t.spacing.sm}}>
-              自动刷新间隔
-            </Text>
-            <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm}}>
-              {config.recommendations.homeRefreshIntervalOptionsHours.map(hours => {
-                const selected = homeRefreshIntervalHours === hours;
-                return (
-                  <TouchableOpacity
-                    key={hours}
-                    accessibilityRole="button"
-                    accessibilityLabel={'首页自动刷新间隔 ' + hours + ' 小时'}
-                    accessibilityState={{selected}}
-                    onPress={() => setHomeRefreshIntervalHours(hours)}
-                    style={{
-                      borderWidth: 1,
-                      borderColor: selected ? t.colors.primary : t.colors.divider,
-                      backgroundColor: selected ? t.colors.primary : t.colors.surfaceHigh,
-                      borderRadius: t.radius.full,
-                      minHeight: 48,
-                      justifyContent: 'center',
-                      paddingHorizontal: t.spacing.md,
-                      paddingVertical: t.spacing.sm,
-                    }}>
-                    <Text style={{
-                      fontSize: t.fontSize.sm,
-                      fontWeight: selected ? '700' : '500',
-                      color: selected ? t.colors.onPrimary : t.colors.textSub,
-                    }}>
-                      {hours} 小时
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
+          {homeRefreshMode === 'automatic' && (
+            <>
+              <View style={s.sep} />
+              <View style={{paddingHorizontal: t.spacing.lg, paddingVertical: t.spacing.md}}>
+                <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub, marginBottom: t.spacing.sm}}>
+                  自动刷新间隔
+                </Text>
+                <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm}}>
+                  {config.recommendations.homeRefreshIntervalOptionsHours.map(hours => {
+                    const selected = homeRefreshIntervalHours === hours;
+                    return (
+                      <TouchableOpacity
+                        key={hours}
+                        accessibilityRole="button"
+                        accessibilityLabel={'首页自动刷新间隔 ' + hours + ' 小时'}
+                        accessibilityState={{selected}}
+                        onPress={() => setHomeRefreshIntervalHours(hours)}
+                        style={{
+                          borderWidth: 1,
+                          borderColor: selected ? t.colors.primary : t.colors.divider,
+                          backgroundColor: selected ? t.colors.primary : t.colors.surfaceHigh,
+                          borderRadius: t.radius.full,
+                          minHeight: 44,
+                          justifyContent: 'center',
+                          paddingHorizontal: t.spacing.md,
+                          paddingVertical: t.spacing.sm,
+                        }}>
+                        <Text style={{
+                          fontSize: t.fontSize.sm,
+                          fontWeight: selected ? '700' : '500',
+                          color: selected ? t.colors.onPrimary : t.colors.textSub,
+                        }}>
+                          {hours} 小时
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            </>
+          )}
         </View>
 
-        <Text style={s.section}>推荐</Text>
         <View style={s.group}>
           <ListItem
             title="推荐视频时长筛选"
-            subtitle={recommendationDurationFilterEnabled ? `仅推荐 ${recommendationDurationLimitMinutes} 分钟以内的视频` : '启用后可设置推荐视频的最长时长'}
+            subtitle={recommendationDurationFilterEnabled ? `仅推荐 ${recommendationDurationLimitMinutes} 分钟以内的视频` : '不限时长'}
             icon="clock-outline"
-            right={<Switch accessibilityLabel="推荐视频时长筛选" value={recommendationDurationFilterEnabled} onValueChange={setRecommendationDurationFilterEnabled} />}
-          />
-          <View style={{height: 0.5, backgroundColor: t.colors.divider, marginLeft: 72}} />
-          <View style={{paddingHorizontal: t.spacing.lg, paddingVertical: t.spacing.md, opacity: recommendationDurationFilterEnabled ? 1 : 0.55}}>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>最长时长</Text>
-              <TextInput
-                accessibilityLabel="推荐视频最长时长，分钟"
-                value={durationLimitInput}
-                onChangeText={setDurationLimitInput}
-                onEndEditing={commitDurationLimit}
-                keyboardType="number-pad"
-                maxLength={4}
-                editable={recommendationDurationFilterEnabled}
-                style={{
-                  width: 72,
-                  minHeight: 48,
-                  textAlign: 'center',
-                  marginHorizontal: t.spacing.sm,
-                  paddingHorizontal: t.spacing.sm,
-                  color: t.colors.text,
-                  backgroundColor: t.colors.surfaceHigh,
-                  borderRadius: t.radius.full,
+            right={
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="设置推荐视频时长筛选"
+                accessibilityState={{expanded: durationEditorOpen}}
+                onPress={() => {
+                  if (!recommendationDurationFilterEnabled) {
+                    setRecommendationDurationFilterEnabled(true);
+                  }
+                  setDurationEditorOpen(open => !open);
                 }}
-              />
-              <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>分钟</Text>
-            </View>
-          </View>
-          <View style={s.sep} />
-          <View>
-            <ListItem
-              title="推荐关键词屏蔽"
-              subtitle="屏蔽视频标签中包含这些关键词的推荐"
-              icon="tag-outline"
-              right={<Text style={{fontSize: t.fontSize.sm, color: t.colors.primary}}>{recommendationTagBlacklist.length} 个关键词</Text>}
-            />
-            <View style={{paddingHorizontal: t.spacing.lg, paddingBottom: t.spacing.md}}>
-              <TextInput
-                accessibilityLabel="要屏蔽的推荐标签关键词"
-                accessibilityHint="支持换行、逗号、顿号或分号分隔，输入后点击导入关键词"
-                value={blacklistImportInput}
-                onChangeText={setBlacklistImportInput}
-                placeholder="支持换行、逗号、顿号或分号分隔"
-                placeholderTextColor={t.colors.textHint}
-                multiline
-                textAlignVertical="top"
-                style={[
-                  s.input,
-                  {
-                    minHeight: 72,
-                    marginTop: t.spacing.xs,
-                    backgroundColor: t.colors.surfaceHigh,
-                    borderColor: 'transparent',
-      borderRadius: 4,
-                  },
-                ]}
-              />
-              <Button
-                title="导入关键词"
-                variant="text"
-                onPress={importRecommendationTagBlacklist}
-                style={{alignSelf: 'flex-end', marginTop: t.spacing.xs, paddingHorizontal: t.spacing.md}}
-              />
-              {recommendationTagBlacklist.length > 0 ? (
-                <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.xs, marginTop: t.spacing.xs}}>
-                  {recommendationTagBlacklist.map(keyword => (
-                    <TouchableOpacity
-                      key={keyword.toLocaleLowerCase()}
-                      accessibilityRole="button"
-                      accessibilityLabel={`移除黑名单关键词 ${keyword}`}
-                      onPress={() => setRecommendationTagBlacklist(recommendationTagBlacklist.filter(item => item !== keyword))}
-                      style={{flexDirection: 'row', alignItems: 'center', minHeight: 48, maxWidth: '100%', paddingHorizontal: t.spacing.md, paddingVertical: t.spacing.sm, borderRadius: t.radius.full, backgroundColor: t.colors.primaryLight}}>
-                      <Text style={{fontSize: t.fontSize.sm, flexShrink: 1, color: t.colors.primary}}>{keyword}</Text>
-                      <Icon name="close" size={16} color={t.colors.primary} style={{marginLeft: 8}} />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              ) : (
-                <Text style={{fontSize: t.fontSize.xs, color: t.colors.textHint, marginTop: t.spacing.xs}}>
-                  当前没有屏蔽关键词
+                hitSlop={8}>
+                <Text style={{fontSize: t.fontSize.sm, color: t.colors.text}}>
+                  {recommendationDurationFilterEnabled ? `${recommendationDurationLimitMinutes} 分钟` : '不限时长'}  ⌄
                 </Text>
-              )}
-            </View>
+              </TouchableOpacity>
+            }
+          />
+          {recommendationDurationFilterEnabled && durationEditorOpen && (
+            <>
+              <View style={s.sep} />
+              <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: t.spacing.sm, paddingHorizontal: t.spacing.lg, paddingVertical: t.spacing.xs}}>
+                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                  <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>最长时长</Text>
+                  <TextInput
+                    accessibilityLabel="推荐视频最长时长，分钟"
+                    value={durationLimitInput}
+                    onChangeText={setDurationLimitInput}
+                    onEndEditing={commitDurationLimit}
+                    keyboardType="number-pad"
+                    maxLength={4}
+                    style={{
+                      width: 72,
+                      minHeight: 44,
+                      textAlign: 'center',
+                      marginHorizontal: t.spacing.sm,
+                      paddingHorizontal: t.spacing.sm,
+                      color: t.colors.text,
+                      backgroundColor: t.colors.surfaceHigh,
+                      borderRadius: t.radius.full,
+                    }}
+                  />
+                  <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>分钟</Text>
+                </View>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setRecommendationDurationFilterEnabled(false);
+                    setDurationEditorOpen(false);
+                  }}
+                  hitSlop={8}>
+                  <Text style={{fontSize: t.fontSize.sm, color: t.colors.primary}}>不限</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          )}
+        </View>
+
+        <Text style={s.section}>播放与缓存</Text>
+        <View style={s.group}>
+          <ListItem
+            title="主页显示内容"
+            subtitle="设置首页的内容范围与展示方式"
+            icon="home-outline"
+            onPress={() => navigation.navigate('VisibleFolders')}
+            showArrow
+          />
+          <View style={s.sep} />
+          <ListItem
+            title="无缓存收藏夹"
+            subtitle="不在本地缓存收藏夹中的视频内容，节省存储空间"
+            icon="database-outline"
+            onPress={() => navigation.navigate('NoCacheFolders')}
+            showArrow
+          />
+        </View>
+
+        <Text style={s.section}>更多推荐设置</Text>
+        <View style={s.group}>
+          <ListItem
+            title="推荐关键词屏蔽"
+            subtitle="屏蔽视频标签中包含这些关键词的推荐"
+            icon="tag-outline"
+            right={<Text style={{fontSize: t.fontSize.sm, color: t.colors.primary}}>{recommendationTagBlacklist.length} 个关键词</Text>}
+          />
+          <View style={{paddingHorizontal: t.spacing.lg, paddingBottom: t.spacing.md}}>
+            <TextInput
+              accessibilityLabel="要屏蔽的推荐标签关键词"
+              accessibilityHint="支持换行、逗号、顿号或分号分隔，输入后点击导入关键词"
+              value={blacklistImportInput}
+              onChangeText={setBlacklistImportInput}
+              placeholder="支持换行、逗号、顿号或分号分隔"
+              placeholderTextColor={t.colors.textHint}
+              multiline
+              textAlignVertical="top"
+              style={[
+                s.input,
+                {
+                  minHeight: 72,
+                  marginTop: t.spacing.xs,
+                  backgroundColor: t.colors.surfaceHigh,
+                  borderColor: 'transparent',
+                  borderRadius: 4,
+                },
+              ]}
+            />
+            <Button
+              title="导入关键词"
+              variant="text"
+              onPress={importRecommendationTagBlacklist}
+              style={{alignSelf: 'flex-end', marginTop: t.spacing.xs, paddingHorizontal: t.spacing.md}}
+            />
+            {recommendationTagBlacklist.length > 0 ? (
+              <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.xs, marginTop: t.spacing.xs}}>
+                {recommendationTagBlacklist.map(keyword => (
+                  <TouchableOpacity
+                    key={keyword.toLocaleLowerCase()}
+                    accessibilityRole="button"
+                    accessibilityLabel={`移除黑名单关键词 ${keyword}`}
+                    onPress={() => setRecommendationTagBlacklist(recommendationTagBlacklist.filter(item => item !== keyword))}
+                    style={{flexDirection: 'row', alignItems: 'center', minHeight: 48, maxWidth: '100%', paddingHorizontal: t.spacing.md, paddingVertical: t.spacing.sm, borderRadius: t.radius.full, backgroundColor: t.colors.primaryLight}}>
+                    <Text style={{fontSize: t.fontSize.sm, flexShrink: 1, color: t.colors.primary}}>{keyword}</Text>
+                    <Icon name="close" size={16} color={t.colors.primary} style={{marginLeft: 8}} />
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : (
+              <Text style={{fontSize: t.fontSize.xs, color: t.colors.textHint, marginTop: t.spacing.xs}}>
+                当前没有屏蔽关键词
+              </Text>
+            )}
           </View>
           <View style={s.sep} />
           <ListItem
@@ -726,13 +781,6 @@ export const SettingsScreen = ({ navigation }: any) => {
                 {cacheCount}首 / {formatBytes(cacheSize)}
               </Text>
             }
-          />
-          <View style={s.sep} />
-          <ListItem
-            title="无缓存收藏夹"
-            subtitle="选中的收藏夹将不会自动缓存"
-            onPress={() => navigation.navigate('NoCacheFolders')}
-            showArrow
           />
           <View style={s.sep} />
           <ListItem

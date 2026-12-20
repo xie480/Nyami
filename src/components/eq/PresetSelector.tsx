@@ -78,7 +78,7 @@ const PresetChip: React.FC<PresetChipProps> = ({
         accessibilityRole="button"
         accessibilityLabel={`${preset.name}，${preset.description}`}
         accessibilityState={{selected: isActive}}
-        activeOpacity={0.7}
+        activeOpacity={0.7} hitSlop={{top:6,bottom:6,left:2,right:2}}
         onPress={onPress}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
@@ -86,30 +86,23 @@ const PresetChip: React.FC<PresetChipProps> = ({
           styles.chip,
           isActive
             ? {
-                backgroundColor: colors.primaryLight,
+                backgroundColor: colors.primary,
                 borderColor: colors.primary,
               }
             : {
-                backgroundColor: colors.surfaceHigh,
+                backgroundColor: colors.background,
                 borderColor: colors.divider,
               },
         ]}>
         <Text
           style={[
             styles.chipName,
-            {color: isActive ? colors.primary : colors.text},
+            {color: isActive ? colors.onPrimary : colors.text},
           ]}
           >
           {preset.name}
         </Text>
-        <Text
-          style={[
-            styles.chipDesc,
-            {color: isActive ? colors.textSub : colors.textHint},
-          ]}
-          >
-          {preset.description}
-        </Text>
+
       </TouchableOpacity>
     </Animated.View>
   );
@@ -117,7 +110,7 @@ const PresetChip: React.FC<PresetChipProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 8,
+    paddingVertical: 0,
   },
   scrollContent: {
     paddingHorizontal: 0,
@@ -125,19 +118,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   chip: {
-    paddingHorizontal: 13,
-    paddingVertical: 11,
+    paddingHorizontal: 4,
+    paddingVertical: 3,
     borderRadius: 4,
     borderWidth: 1,
-    width: 164,
-    minHeight: 86,
-    alignItems: 'flex-start',
+    minWidth: 55,
+    minHeight: 25,
+    alignItems: 'center',
     justifyContent: 'center',
   },
   chipName: {
-    fontSize: 15,
+    fontSize: 12,
     fontWeight: '600',
-    marginBottom: 2,
+    marginBottom: 0,
   },
   chipDesc: {
     fontSize: 12,

@@ -1,4 +1,4 @@
-import {JournalHeading} from '../components/PixelScene';
+import {PrintArt} from '../components/PrintArt';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Alert,
@@ -101,7 +101,7 @@ function readPersistedTagProfileSnapshot(
   visibleSourceKeys: string[],
 ): PersistedTagProfileSnapshot | null {
   const snapshot = storage.getJSON<PersistedTagProfileSnapshot>(
-    `tagProfileSnapshot:v1:${uid}`,
+    `tagProfileSnapshot:v2:${uid}`,
   );
   if (
     snapshot?.uid !== uid ||
@@ -123,7 +123,7 @@ function persistTagProfileSnapshot(
   tagCacheRevision: number,
   profile: TagProfile,
 ): void {
-  storage.setJSON(`tagProfileSnapshot:v1:${uid}`, {
+  storage.setJSON(`tagProfileSnapshot:v2:${uid}`, {
     uid,
     scopeKey: getTagProfileScopeKey(uid, hiddenFolderIds, visibleSourceKeys),
     indexFingerprint,
@@ -139,6 +139,7 @@ function getTagProfileSnapshotKey(
   visibleSourceKeys: string[],
 ): string {
   return JSON.stringify([
+    'cover-art-v2',
     uid,
     indexRevision,
     [...new Set(hiddenFolderIds)].sort((left, right) => left - right),
@@ -674,7 +675,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
         backgroundColor="transparent"
       />
       <Header
-        title="用户画像"
+          title="用户画像" masthead
         showBack
         noBorder
         right={
@@ -690,91 +691,17 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
         <Loading text="正在读取本地收藏与标签缓存" />
       ) : (
         <ScrollView
-          style={{flex: 1, width: '100%', maxWidth: 880, alignSelf: 'center'}}
+          style={{flex: 1, width: '100%', maxWidth: 880, alignSelf: 'center', marginTop: -t.spacing.lg}}
           contentContainerStyle={{
-            paddingHorizontal: t.spacing.xl,
-            paddingTop: t.spacing.lg,
+paddingHorizontal:9,
             paddingBottom: 24,
           }}
           showsVerticalScrollIndicator={false}>
-          <JournalHeading scene="stars" />
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: t.spacing.sm,
-              marginTop: t.spacing.xl,
-              marginBottom: t.spacing.lg,
-            }}>
-            {[
-              {label: '收藏视频', value: displayedFavoriteCount},
-              {label: '已读取视频', value: profile?.resolvedVideoCount ?? 0},
-              {label: '含有效标签', value: profile?.taggedVideoCount ?? 0},
-            ].map(item => (
-              <View
-                key={item.label}
-                style={{
-                  flex: 1,
-                  minWidth: 80,
-                  padding: t.spacing.md,
-                  borderRadius: 5,
-                  backgroundColor: surface,
-                  borderWidth: 1,
-                  borderColor: border,
-                }}>
-                <Text
-                  style={{
-                    fontSize: t.fontSize.xxl,
-                    fontWeight: '700',
-                    color: t.colors.text,
-                  }}>
-                  {item.value}
-                </Text>
-                <Text
-                  style={{
-                    fontSize: t.fontSize.xs,
-                    lineHeight: 20,
-                    color: t.colors.textSub,
-                    marginTop: t.spacing.xs,
-                  }}>
-                  {item.label}
-                </Text>
-              </View>
-            ))}
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'flex-start',
-              gap: t.spacing.sm,
-              marginBottom: t.spacing.xl,
-            }}>
-            <Icon
-              accessible={false}
-              name="shield-check-outline"
-              size={20}
-              color={t.colors.textSub}
-            />
-            <Text
-              style={{
-                flex: 1,
-                color: t.colors.textSub,
-                fontSize: t.fontSize.sm,
-                lineHeight: 22,
-              }}>
-              画像在本机计算；查询仅发送视频 BVID
-              和兴趣标签。已完成的标签缓存会保留。
-            </Text>
-          </View>
-
-          <View
-            style={{
-              flexDirection: 'row',
-              padding: t.spacing.xs,
-              gap: t.spacing.xs,
-              borderRadius: 5,
-              backgroundColor: t.colors.surfaceHigh,
-            }}>
+<View style={{flexDirection:'row',alignItems:'center',paddingBottom:6,borderBottomWidth:.6,borderColor:t.colors.divider}}>
+<View style={{flex:1,borderLeftWidth:4,borderColor:t.colors.primary,paddingLeft:9}}><Text accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{fontFamily:'serif',fontWeight:'700',fontSize:31,color:t.colors.text}}>用户画像</Text><Text numberOfLines={1} adjustsFontSizeToFit style={{fontFamily:'serif',letterSpacing:2,fontSize:9,color:t.colors.text}}>03 / LISTENING DNA</Text></View>
+<View style={{width:'53%',aspectRatio:181/64}}><PrintArt scene="fuji"/></View></View>
+<View style={{flexDirection:'row',alignItems:'center',marginTop:5}}><View style={{flex:1,paddingLeft:4}}><Text style={{fontFamily:'serif',fontWeight:'700',fontSize:21,color:t.colors.text}}>我的听歌偏好</Text><Text style={{fontSize:11,color:t.colors.textSub,marginTop:5}}>已同步 <Text style={{color:t.colors.primary,fontSize:14,fontWeight:'700'}}>{displayedFavoriteCount}</Text> 个收藏视频。</Text></View><View style={{width:'44%',aspectRatio:151/71}}><PrintArt scene="scope"/></View></View>
+<View style={{flexDirection:'row',borderBottomWidth:.6,borderColor:t.colors.divider}}>
             {(
               [
                 {key: 'radar', title: '兴趣雷达'},
@@ -790,17 +717,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
                   activeOpacity={0.7}
                   onPress={() => setProfileView(tab.key)}
                   style={{
-                    flex: 1,
-                    minHeight: 48,
-                    padding: t.spacing.sm,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: 5,
-                    borderWidth: 1,
-                    borderColor: selected ? border : 'transparent',
-                    backgroundColor: selected
-                      ? t.colors.surface
-                      : 'transparent',
+minWidth:92,minHeight:34,alignItems:'center',justifyContent:'center',borderBottomWidth:2,borderColor:selected?t.colors.primary:'transparent',
                   }}>
                   <Text
                     style={{
@@ -816,33 +733,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
           </View>
 
           {profile && (
-            <View
-              style={{
-                marginTop: t.spacing.lg,
-                padding: t.spacing.lg,
-                borderRadius: 5,
-                backgroundColor: surface,
-                borderWidth: 1,
-                borderColor: border,
-              }}>
-              <Text
-                accessibilityRole="header"
-                style={{
-                  color: t.colors.text,
-                  fontSize: t.fontSize.lg,
-                  fontWeight: '700',
-                }}>
-                {profileView === 'radar' ? '经常听见的兴趣' : '从收藏到推荐'}
-              </Text>
-              <Text
-                style={{
-                  color: t.colors.textSub,
-                  fontSize: t.fontSize.sm,
-                  lineHeight: 21,
-                  marginTop: t.spacing.sm,
-                }}>
-                根据收藏视频的标签出现频次，整理你的音乐偏好。
-              </Text>
+<View>
               {profile.preferences.length > 0 ? (
                 profileView === 'radar' ? (
                   <TagProfileRadar preferences={profile.preferences} />
@@ -850,6 +741,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
                   <TagProfilePipeline profile={profile} />
                 )
               ) : (
+
                 <View
                   style={{alignItems: 'center', paddingVertical: t.spacing.xl}}>
                   <Icon

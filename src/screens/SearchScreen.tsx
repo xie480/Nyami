@@ -1,6 +1,6 @@
 import {PixelPulse, PixelStatus} from '../components/PixelStatus';
 import {useReducedMotion} from '../hooks/useReducedMotion';
-import {JournalHeading} from '../components/PixelScene';
+import {RunningCat} from '../components/PixelScene';
 import React, {
   useCallback,
   useDeferredValue,
@@ -29,8 +29,9 @@ import {useFocusEffect} from '@react-navigation/native';
 import {useNetworkRecoveryRefresh} from '../hooks/useNetworkRecoveryRefresh';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FavoriteFolderPickerSheet} from '../components/FavoriteFolderPickerSheet';
-import {GlassView} from '../components/GlassView';
-import {Header} from '../components/Header';
+import {Masthead} from '../components/Masthead';
+import {PrintArt} from '../components/PrintArt';
+import {Keyboard} from 'react-native';
 import {IconButton} from '../components/IconButton';
 import {
   favoriteService,
@@ -683,7 +684,7 @@ export const SearchScreen = ({navigation}: any) => {
     onlineLoading ||
     (mode === 'favorites' && (favoriteLoading || query !== deferredQuery));
 
-  const compact = width < 380 || fontScale > 1.2;
+  const compact = width < 338 || fontScale > 1.2;
   const switchSearchMode = (nextMode: SearchMode) => {
     if (nextMode === mode) {
       return;
@@ -711,7 +712,7 @@ export const SearchScreen = ({navigation}: any) => {
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          paddingVertical: t.spacing.md,
+          paddingVertical: 6,
           backgroundColor: t.glass ? glassBackground : undefined,
           borderBottomWidth: 1,
           borderColor: glassBorder,
@@ -737,8 +738,8 @@ export const SearchScreen = ({navigation}: any) => {
           }>
           <View
             style={{
-              width: compact ? 80 : 104,
-              height: compact ? 76 : 80,
+              width: compact ? '41%' : '52%',
+              height: compact ? 63 : 68,
               borderRadius: 5,
               overflow: 'hidden',
               backgroundColor: t.colors.surfaceHigh,
@@ -763,48 +764,38 @@ export const SearchScreen = ({navigation}: any) => {
               </Text>
             </View>
           </View>
-          <View style={{flex: 1, minWidth: 0, marginLeft: t.spacing.md}}>
+          <View style={{flex: 1, minWidth: 0, marginLeft: 9}}>
             <Text
               style={{
-                fontSize: t.fontSize.base,
+                fontFamily:'serif',fontSize:13,
                 fontWeight: '600',
                 color: t.colors.text,
-                lineHeight: 23,
+                lineHeight: 18,
               }}
               numberOfLines={2}>
               {item.title}
             </Text>
             <Text
               style={{
-                fontSize: t.fontSize.sm,
+                fontSize: 10,
                 color: t.colors.textSub,
                 marginTop: t.spacing.xs,
               }}
               numberOfLines={1}>
               {author}
             </Text>
-            {isOnline && (item as OnlineVideoSearchResult).tags.length > 0 && (
-              <Text
-                style={{
-                  fontSize: t.fontSize.xs,
-                  color: t.colors.textSub,
-                  marginTop: t.spacing.xs,
-                }}
-                numberOfLines={1}>
-                {(item as OnlineVideoSearchResult).tags.slice(0, 2).join(' · ')}
-              </Text>
-            )}
+
           </View>
         </TouchableOpacity>
         {isOnline && (
           <IconButton
             name={isFavorite ? 'heart' : 'heart-outline'}
-            size={23}
+            size={17}
             color={isFavorite ? t.colors.primary : t.colors.textSub}
             accessibilityLabel={`${isFavorite ? '已收藏，管理' : '收藏'} ${
               item.title
             }`}
-            style={{marginLeft: t.spacing.xs}}
+            style={{position:'absolute',right:0,bottom:4,minWidth:30,minHeight:30,padding:3}}
             onPress={() => {
               setSelectedVideo(item as OnlineVideoSearchResult);
               setFavoritePickerVisible(true);
@@ -815,222 +806,20 @@ export const SearchScreen = ({navigation}: any) => {
     );
   };
 
-  const listHeader = (
-    <View>
-      {mode === 'bilibili' ? (
-        <View style={{marginTop: t.spacing.lg, marginBottom: t.spacing.lg}}>
-          <Text
-            style={{
-              fontSize: t.fontSize.sm,
-              color: t.colors.text,
-              fontWeight: '600',
-              marginBottom: t.spacing.sm,
-            }}>
-            筛选条件
-          </Text>
-          <View
-            style={{
-              minHeight: 52,
-              flexDirection: 'row',
-              alignItems: 'center',
-              paddingHorizontal: t.spacing.md,
-              borderWidth: 1,
-              borderColor: glassBorder,
-              borderRadius: 5,
-              backgroundColor: glassBackground,
-            }}>
-            <Icon
-              accessible={false}
-              name="tag-outline"
-              size={20}
-              color={t.colors.textSub}
-            />
-            <TextInput
-              value={tagFilter}
-              onChangeText={setTagFilter}
-              accessibilityLabel="按兴趣标签筛选"
-              placeholder="兴趣标签，例如：日语、治愈"
-              placeholderTextColor={t.colors.textHint}
-              onSubmitEditing={() => runOnlineSearch(1)}
-              returnKeyType="search"
-              style={{
-                flex: 1,
-                minWidth: 0,
-                minHeight: 48,
-                marginLeft: t.spacing.sm,
-                color: t.colors.text,
-                fontSize: t.fontSize.sm,
-                paddingVertical: t.spacing.md,
-              }}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              gap: t.spacing.sm,
-              marginTop: t.spacing.sm,
-            }}>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={`时长筛选，${
-                recommendationDurationFilterEnabled
-                  ? `不超过 ${recommendationDurationLimitMinutes} 分钟`
-                  : '不限时长'
-              }`}
-              accessibilityState={{
-                selected: recommendationDurationFilterEnabled,
-              }}
-              activeOpacity={0.7}
-              onPress={() =>
-                setRecommendationDurationFilterEnabled(
-                  !recommendationDurationFilterEnabled,
-                )
-              }
-              style={{
-                minHeight: 48,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: t.spacing.xs,
-                paddingHorizontal: t.spacing.md,
-                borderRadius: 5,
-                borderWidth: 1,
-                borderColor: recommendationDurationFilterEnabled
-                  ? t.colors.primary
-                  : glassBorder,
-                backgroundColor: recommendationDurationFilterEnabled
-                  ? t.colors.primaryLight
-                  : glassBackground,
-              }}>
-              <Icon
-                accessible={false}
-                name="clock-outline"
-                size={18}
-                color={
-                  recommendationDurationFilterEnabled
-                    ? t.colors.primary
-                    : t.colors.textSub
-                }
-              />
-              <Text
-                style={{
-                  fontSize: t.fontSize.sm,
-                  color: recommendationDurationFilterEnabled
-                    ? t.colors.primary
-                    : t.colors.textSub,
-                }}>
-                {recommendationDurationFilterEnabled
-                  ? `≤ ${recommendationDurationLimitMinutes} 分钟`
-                  : '不限时长'}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="选择搜索结果排序"
-              activeOpacity={0.7}
-              onPress={() => setSortVisible(true)}
-              style={{
-                minHeight: 48,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: t.spacing.xs,
-                paddingHorizontal: t.spacing.md,
-                borderRadius: 5,
-                borderWidth: 1,
-                borderColor: glassBorder,
-                backgroundColor: glassBackground,
-              }}>
-              <Icon
-                accessible={false}
-                name="sort"
-                size={18}
-                color={t.colors.textSub}
-              />
-              <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>
-                {SORT_OPTIONS.find(option => option.key === sort)?.title}
-              </Text>
-              <Icon
-                accessible={false}
-                name="chevron-down"
-                size={18}
-                color={t.colors.textSub}
-              />
-            </TouchableOpacity>
-          </View>
-          <Text
-            style={{
-              fontSize: t.fontSize.xs,
-              lineHeight: 20,
-              color: t.colors.textSub,
-              marginTop: t.spacing.sm,
-            }}>
-            标签与时长会进一步筛选 B 站返回的结果
-          </Text>
-        </View>
-      ) : (
-        <View style={{marginTop: t.spacing.lg, marginBottom: t.spacing.lg}}>
-          <Text
-            style={{
-              fontSize: t.fontSize.sm,
-              color: t.colors.text,
-              fontWeight: '600',
-              marginBottom: t.spacing.sm,
-            }}>
-            搜索方式
-          </Text>
-          <View style={{flexDirection: 'row', gap: t.spacing.sm}}>
-            {(
-              [
-                {key: 'keyword', title: '按标题'},
-                {key: 'author', title: '按作者'},
-              ] as const
-            ).map(option => {
-              const selected = favoriteSearchMode === option.key;
-              return (
-                <TouchableOpacity
-                  key={option.key}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${option.title}搜索收藏视频`}
-                  accessibilityState={{selected}}
-                  activeOpacity={0.7}
-                  onPress={() => setFavoriteSearchMode(option.key)}
-                  style={{
-                    flex: 1,
-                    minHeight: 48,
-                    padding: t.spacing.sm,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: 5,
-                    borderWidth: 1,
-                    borderColor: selected ? t.colors.primary : glassBorder,
-                    backgroundColor: selected
-                      ? t.colors.primaryLight
-                      : glassBackground,
-                  }}>
-                  <Text
-                    style={{
-                      fontSize: t.fontSize.sm,
-                      color: selected ? t.colors.primary : t.colors.textSub,
-                      fontWeight: selected ? '600' : '400',
-                    }}>
-                    {option.title}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-          <Text
-            style={{
-              fontSize: t.fontSize.xs,
-              lineHeight: 20,
-              color: t.colors.textSub,
-              marginTop: t.spacing.sm,
-            }}>
-            搜索本机已同步的全部自有收藏夹及外部来源
-          </Text>
-        </View>
-      )}
+const [showTags,setShowTags]=useState(false);
+const c=t.colors;
+const row={flexDirection:'row',alignItems:'center'} as const;
+const tabText={fontFamily:'serif',fontSize:12,color:c.text} as const;
+const chip={...row,paddingHorizontal:8,minHeight:26,borderWidth:.6,borderRadius:4,borderColor:c.textSub,gap:4};
+const listHeader=(<View>
+<View style={[row,{justifyContent:'space-between',minHeight:44,borderBottomWidth:.6,borderColor:c.divider}]}>
+{mode==='bilibili'?<>
+<TouchableOpacity style={[row,{gap:5,minHeight:40}]} accessibilityLabel="筛选兴趣标签" onPress={()=>setShowTags(!showTags)}><Icon name="tune-variant" size={16} color={c.text}/><Text style={[tabText,{color:tagFilter?c.primary:c.text}]}>筛选</Text></TouchableOpacity>
+<TouchableOpacity hitSlop={6} style={chip} onPress={()=>setRecommendationDurationFilterEnabled(!recommendationDurationFilterEnabled)}><Text style={tabText}>{recommendationDurationFilterEnabled?'时长 ≤ '+recommendationDurationLimitMinutes+'分钟':'不限时长'}</Text><Icon name={recommendationDurationFilterEnabled?'chevron-down':'chevron-up'} size={14} color={c.text}/></TouchableOpacity>
+<TouchableOpacity hitSlop={6} style={chip} accessibilityLabel="选择搜索结果排序" onPress={()=>setSortVisible(true)}><Text style={tabText}>{SORT_OPTIONS.find(option=>option.key===sort)?.title}</Text><Icon name="chevron-down" size={14} color={c.text}/></TouchableOpacity>
+</>:([['keyword','按标题'],['author','按作者']] as const).map(([key,title])=><TouchableOpacity key={key} onPress={()=>setFavoriteSearchMode(key)} style={[chip,{justifyContent:'center',width:'48%',borderColor:key===favoriteSearchMode?c.primary:c.divider}]}><Text style={[tabText,{color:key===favoriteSearchMode?c.primary:c.text}]}>{title}</Text></TouchableOpacity>)}
+</View>
+{mode==='bilibili'&&showTags&&<TextInput value={tagFilter} onChangeText={setTagFilter} accessibilityLabel="按兴趣标签筛选" placeholder="兴趣标签，例如：日语、治愈" placeholderTextColor={c.textHint} returnKeyType="search" onSubmitEditing={()=>runOnlineSearch(1)} style={{height:36,fontSize:13,padding:4,color:c.text,borderBottomWidth:.6,borderColor:c.divider}}/>}
       {error && (
         <View
           accessibilityLiveRegion="polite"
@@ -1063,15 +852,7 @@ export const SearchScreen = ({navigation}: any) => {
         </View>
       )}
       {(results.length > 0 || didSearch) && (
-        <Text
-          accessibilityLiveRegion="polite"
-          style={{
-            fontSize: t.fontSize.sm,
-            color: t.colors.textSub,
-            marginBottom: t.spacing.md,
-          }}>
-          搜索结果 · {results.length} 个视频
-        </Text>
+<View style={[row,{height:37,borderBottomWidth:.6,borderColor:c.divider,marginBottom:4}]}><Text accessibilityLiveRegion="polite" style={tabText}><Text style={{color:c.primary,fontSize:16}}>{results.length}</Text> 个结果</Text><View style={{width:74,height:30}}><RunningCat active={isLoadingResults}/></View></View>
       )}
     </View>
   );
@@ -1087,184 +868,18 @@ export const SearchScreen = ({navigation}: any) => {
         translucent
         backgroundColor="transparent"
       />
-      <Header
-        title={mode === 'bilibili' ? 'B站全站搜索' : '收藏夹搜索'}
-        showBack
-        noBorder
-      />
-      <View
-        style={{
-          flex: 1,
-          width: '100%',
-          maxWidth: 880,
-          alignSelf: 'center',
-          paddingHorizontal: t.spacing.xl,
-          paddingTop: t.spacing.sm,
-        }}>
-        <JournalHeading scene="train" active={isLoadingResults} />
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: t.spacing.xs,
-            padding: t.spacing.xs,
-            borderRadius: 5,
-            backgroundColor: t.colors.surfaceHigh,
-            marginBottom: t.spacing.lg,
-          }}>
-          {(
-            [
-              {key: 'bilibili', title: 'B 站全站', icon: 'web'},
-              {key: 'favorites', title: '我的收藏', icon: 'heart-outline'},
-            ] as const
-          ).map(option => {
-            const selected = mode === option.key;
-            return (
-              <TouchableOpacity
-                key={option.key}
-                accessibilityRole="button"
-                accessibilityState={{selected}}
-                activeOpacity={0.7}
-                onPress={() => switchSearchMode(option.key)}
-                style={{
-                  flex: 1,
-                  minHeight: 48,
-                  padding: t.spacing.sm,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: t.spacing.sm,
-                  borderRadius: 5,
-                  backgroundColor: selected ? t.colors.surface : 'transparent',
-                  borderWidth: 1,
-                  borderColor: selected ? glassBorder : 'transparent',
-                }}>
-                <Icon
-                  accessible={false}
-                  name={option.icon}
-                  size={20}
-                  color={selected ? t.colors.primary : t.colors.textSub}
-                />
-                <Text
-                  style={{
-                    fontSize: t.fontSize.base,
-                    fontWeight: selected ? '700' : '500',
-                    color: selected ? t.colors.text : t.colors.textSub,
-                    flexShrink: 1,
-                    textAlign: 'center',
-                  }}>
-                  {option.title}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-        <Text
-          style={{
-            fontSize: t.fontSize.sm,
-            color: t.colors.text,
-            fontWeight: '600',
-            marginBottom: t.spacing.sm,
-          }}>
-          {mode === 'bilibili'
-            ? '搜索关键词'
-            : favoriteSearchMode === 'keyword'
-            ? '收藏视频标题'
-            : '收藏视频作者'}
-        </Text>
-        <GlassView
-          borderRadius={18}
-          backgroundColor={glassBackground}
-          borderColor={glassBorder}
-          noShadow
-          noBlur
-          minimal>
-          <View
-            style={{
-              minHeight: 56,
-              flexDirection: 'row',
-              alignItems: 'center',
-              paddingLeft: t.spacing.md,
-              paddingRight: t.spacing.xs,
-            }}>
-            <Icon
-              accessible={false}
-              name="magnify"
-              size={22}
-              color={t.colors.textSub}
-            />
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              onSubmitEditing={() => mode === 'bilibili' && runOnlineSearch(1)}
-              returnKeyType="search"
-              accessibilityLabel={
-                mode === 'bilibili'
-                  ? 'B 站搜索关键词'
-                  : favoriteSearchMode === 'keyword'
-                  ? '收藏视频标题关键词'
-                  : '收藏视频作者'
-              }
-              placeholder={
-                mode === 'bilibili'
-                  ? '搜索视频、音乐、UP 主'
-                  : favoriteSearchMode === 'keyword'
-                  ? '输入视频标题'
-                  : '输入 UP 主名称'
-              }
-              placeholderTextColor={t.colors.textHint}
-              style={{
-                flex: 1,
-                minWidth: 0,
-                marginHorizontal: t.spacing.sm,
-                paddingVertical: t.spacing.md,
-                color: t.colors.text,
-                fontSize: t.fontSize.base,
-              }}
-            />
-            {query.length > 0 && (
-              <IconButton
-                name="close-circle"
-                size={20}
-                color={t.colors.textSub}
-                accessibilityLabel="清空搜索关键词"
-                onPress={() => setQuery('')}
-              />
-            )}
-            {mode === 'bilibili' && (
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel="开始搜索"
-                accessibilityState={{
-                  disabled: onlineLoading,
-                  busy: onlineLoading,
-                }}
-                activeOpacity={0.7}
-                onPress={() => runOnlineSearch(1)}
-                disabled={onlineLoading}
-                style={{
-                  minHeight: 48,
-                  minWidth: 48,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingHorizontal: t.spacing.sm,
-                  opacity: onlineLoading ? 0.5 : 1,
-                }}>
-                {onlineLoading ? (
-                  <PixelPulse color={t.colors.primary} />
-                ) : (
-                  <Text
-                    style={{
-                      fontSize: t.fontSize.base,
-                      color: t.colors.primary,
-                      fontWeight: '700',
-                    }}>
-                    搜索
-                  </Text>
-                )}
-              </TouchableOpacity>
-            )}
-          </View>
-        </GlassView>
+<View style={{paddingTop:Math.max(0,Math.max(insets.top,StatusBar.currentHeight??0)-t.spacing.lg)}}><Masthead onProfile={()=>navigation.navigate('TagRecommendations')}/></View>
+<View style={{flex:1,width:'100%',maxWidth:760,alignSelf:'center',paddingHorizontal:13}}>
+<View style={[row,{height:26}]}><Text style={{fontSize:9,fontFamily:'serif',letterSpacing:2,color:c.text}}>01 / DISCOVER</Text><View style={{flex:1,height:25}}><PrintArt scene="sakura"/></View></View>
+<View style={[row,{height:42,gap:10}]}>
+<IconButton name="arrow-left" onPress={()=>navigation.goBack()} style={{minWidth:24,padding:0,minHeight:38}} size={20}/>
+{(['bilibili','favorites'] as const).map((type,i)=><TouchableOpacity key={type} accessibilityRole="tab" accessibilityState={{selected:mode===type}} hitSlop={6} onPress={()=>switchSearchMode(type)}><Text style={{fontFamily:'serif',fontSize:type===mode?18:13,fontWeight:type===mode?'700':'400',color:type===mode?c.text:c.textSub}}>{i?' /  收藏夹搜索':'B站全站搜索'}</Text></TouchableOpacity>)}</View>
+<View style={[row,{borderWidth:.7,borderColor:c.textSub,borderRadius:5,height:34,paddingLeft:8,paddingRight:3,gap:6}]}>
+<Icon name="magnify" size={18} color={c.text}/>
+<TextInput value={query} onChangeText={setQuery} onSubmitEditing={()=>mode==='bilibili'&&runOnlineSearch(1)} returnKeyType="search" accessibilityLabel={mode==='bilibili'?'B 站搜索关键词':'搜索收藏'} placeholder={mode==='bilibili'?'搜索视频、音乐、UP 主':favoriteSearchMode==='keyword'?'输入视频标题':'输入 UP 主名称'} placeholderTextColor={c.textHint} style={{flex:1,padding:0,color:c.text,fontSize:13}}/>
+{!!query&&<IconButton name="close-circle" size={15} style={{minWidth:30,minHeight:28,padding:0}} onPress={()=>setQuery('')} accessibilityLabel="清空搜索关键词"/>}
+{mode==='bilibili'&&<TouchableOpacity accessibilityRole="button" disabled={onlineLoading} hitSlop={5} onPress={()=>{Keyboard.dismiss();void runOnlineSearch(1)}} style={{height:26,width:49,alignItems:'center',justifyContent:'center',backgroundColor:c.primary,borderRadius:4}}>{onlineLoading?<PixelPulse color={c.onPrimary}/>:<Text style={{color:c.onPrimary,fontSize:12}}>搜索</Text>}</TouchableOpacity>}
+</View>
         <FlatList
           style={{flex: 1}}
           data={results}

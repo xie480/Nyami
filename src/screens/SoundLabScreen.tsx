@@ -1,4 +1,4 @@
-import {JournalHeading} from '../components/PixelScene';
+import {PrintArt} from '../components/PrintArt';
 import React, {memo, useState} from 'react';
 import {
   ScrollView,
@@ -9,7 +9,6 @@ import {
   View,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {Header} from '../components/Header';
 import {Slider} from '../components/Slider';
 import {Switch} from '../components/Switch';
@@ -31,8 +30,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
+    paddingHorizontal: 8,
+    paddingTop: 6,
     paddingBottom: 36,
   },
   heroCard: {
@@ -124,10 +123,10 @@ const styles = StyleSheet.create({
   },
   spectrumView: {
     width: '100%',
-    height: 132,
+    height: 96,
     backgroundColor: '#211D1B',
-    marginTop: 12,
-    borderRadius: 5,
+    marginTop: 0,
+    borderRadius: 0,
     overflow: 'hidden',
   },
   editorCard: {
@@ -142,11 +141,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 13,
   },
+  control:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:39,borderBottomWidth:.5,borderColor:'#C8BCAD'},
   modeRow: {
     flexDirection: 'row',
     marginTop: 13,
-    marginHorizontal: 16,
-    padding: 4,
+    marginHorizontal: 2,
+    gap:8, padding:0,
     borderRadius: 5,
   },
   modeButton: {
@@ -154,8 +154,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    minHeight: 48,
-    borderRadius: 5,
+    minHeight: 29,
+    borderRadius: 3,
   },
   modeText: {
     fontSize: 13,
@@ -345,27 +345,27 @@ export const SoundLabScreen = () => {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        <View
-          style={[
-            styles.heroCard,
-            {backgroundColor: t.colors.surface, borderColor: t.colors.divider},
-          ]}>
-          <JournalHeading scene="stereo" active={enabled} />
-          <View
-            style={[styles.heroDivider, {backgroundColor: t.colors.divider}]}
+<View style={{flexDirection:'row',alignItems:'center',borderBottomWidth:0.6,borderColor:t.colors.divider,paddingBottom:6}}><View style={{flex:1}}><Text style={{fontFamily:'serif',fontSize:9,letterSpacing:2,color:t.colors.text}}>08 / SOUND LAB</Text><Text style={{fontFamily:'serif',fontWeight:'700',fontSize:24,color:t.colors.primary,marginTop:6}}>精细调音。</Text><View style={{width:22,height:3,backgroundColor:t.colors.primary,marginTop:7}}/></View><View style={{width:'58%',aspectRatio:200/74}}><PrintArt scene='amplifier'/></View></View>
+<View style={styles.control}><Text style={[styles.sectionTitle,{color:t.colors.text}]}>均衡器总开关</Text><Switch accessibilityLabel='均衡器总开关' value={enabled} onValueChange={setEnabled}/></View>
+<View style={styles.control}><Text style={[styles.sectionTitle,{color:t.colors.text,marginRight:12}]}>声音预设</Text><View style={{flex:1}}><PresetSelector/></View></View>
+<View style={styles.control}><Text style={[styles.sectionTitle,{color:t.colors.text}]}>实时频谱</Text><Text style={{color:enabled?'#45742C':t.colors.textHint,fontSize:10,letterSpacing:1}}>●  {enabled?'EQ ON':'EQ OFF'}</Text></View>
+          <SpectrumView
+            style={styles.spectrumView}
+            spectrumData={spectrum}
+            catEarLeft={catEarLeft}
+            catEarRight={catEarRight}
           />
-          <View style={styles.heroControl}>
-            <View style={styles.heroControlCopy}>
-              <Text style={[styles.heroControlTitle, {color: t.colors.text}]}>
-                均衡器总开关
-              </Text>
-              <Text
-                style={[styles.heroControlHint, {color: t.colors.textHint}]}>
-                {enabled ? '音效正在应用到当前播放' : '关闭后恢复原始声音'}
-              </Text>
-            </View>
-            <Switch accessibilityLabel="均衡器总开关" value={enabled} onValueChange={setEnabled} />
-          </View>
+<View><View style={styles.modeRow}>{MODE_OPTIONS.map(option=><TouchableOpacity key={option.key} accessibilityRole='tab' accessibilityState={{selected:mode===option.key}} onPress={()=>setMode(option.key)} hitSlop={5} style={[styles.modeButton,{borderWidth:.6,borderColor:t.colors.textSub,backgroundColor:mode===option.key?t.colors.primary:'transparent'}]}><Text style={{fontSize:13,fontWeight:'600',color:mode===option.key?t.colors.onPrimary:t.colors.text}}>{option.label}</Text></TouchableOpacity>)}</View>
+          {mode === 'graphic' ? (
+            <GraphicEQSection enabled={enabled} />
+          ) : (
+            <PEQSection
+              enabled={enabled}
+              selectedFilterId={selectedFilterId}
+              onSelectFilter={setSelectedFilterId}
+            />
+          )}
+</View><View style={{marginHorizontal:6}}>
           <View style={[styles.heroControl, {marginTop: 18}]}>
             <View style={styles.heroControlCopy}>
               <Text style={[styles.heroControlTitle, {color: t.colors.text}]}>
@@ -396,157 +396,7 @@ export const SoundLabScreen = () => {
             step={0.5}
             thumbColor={t.colors.primary}
             value={loudnessTargetDb}
-          />
-        </View>
-
-        <View
-          style={[
-            styles.sectionCard,
-            {backgroundColor: t.colors.surface, borderColor: t.colors.divider},
-          ]}>
-          <View style={styles.sectionHeadingRow}>
-            <View style={{flex: 1, minWidth: 0, marginRight: 8}}>
-              <Text style={[styles.sectionTitle, {color: t.colors.text}]}>
-                声音预设
-              </Text>
-              <Text
-                style={[styles.sectionSubtitle, {color: t.colors.textHint}]}>
-                {activePreset?.description ?? '选择一组适合当前聆听的声音曲线'}
-              </Text>
-            </View>
-            {activePresetId !== 'flat' && (
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel="恢复原音预设"
-                onPress={resetToFlat}
-                style={[
-                  styles.resetButton,
-                  {backgroundColor: t.colors.primaryLight},
-                ]}>
-                <Icon name="restore" size={14} color={t.colors.primary} />
-                <Text style={[styles.resetText, {color: t.colors.primary}]}>
-                  原音
-                </Text>
-              </TouchableOpacity>
-            )}
-          </View>
-          <PresetSelector />
-        </View>
-
-        <View
-          style={[
-            styles.sectionCard,
-            {backgroundColor: t.colors.surface, borderColor: t.colors.divider},
-          ]}>
-          <View style={styles.spectrumHeader}>
-            <View style={{flex: 1, minWidth: 0, marginRight: 8}}>
-              <Text style={[styles.sectionTitle, {color: t.colors.text}]}>
-                实时频谱
-              </Text>
-              <Text
-                style={[styles.sectionSubtitle, {color: t.colors.textHint}]}>
-                播放音乐时观察不同频段的能量变化
-              </Text>
-            </View>
-            <View
-              style={[
-                styles.liveBadge,
-                {
-                  backgroundColor: enabled
-                    ? t.colors.primaryLight
-                    : t.colors.surfaceHigh,
-                },
-              ]}>
-              <View
-                style={[
-                  styles.liveDot,
-                  {
-                    backgroundColor: enabled
-                      ? t.colors.success
-                      : t.colors.textHint,
-                  },
-                ]}
-              />
-              <Text
-                style={[
-                  styles.liveText,
-                  {color: enabled ? t.colors.primary : t.colors.textHint},
-                ]}>
-                {enabled ? 'EQ ON' : 'EQ OFF'}
-              </Text>
-            </View>
-          </View>
-          <SpectrumView
-            style={styles.spectrumView}
-            spectrumData={spectrum}
-            catEarLeft={catEarLeft}
-            catEarRight={catEarRight}
-          />
-        </View>
-
-        <View
-          style={[
-            styles.editorCard,
-            {backgroundColor: t.colors.surface, borderColor: t.colors.divider},
-          ]}>
-          <View style={styles.editorHeader}>
-            <View style={styles.sectionHeadingRow}>
-              <Text style={[styles.sectionTitle, {color: t.colors.text}]}>
-                均衡器调节
-              </Text>
-              <Text style={{fontSize: 12, color: t.colors.textHint}}>
-                {enabled ? '已启用' : '已关闭'}
-              </Text>
-            </View>
-            <Text style={[styles.sectionSubtitle, {color: t.colors.textHint}]}>
-              {enabled ? (mode === 'graphic' ? '上下拖动各频段调整音色；向右滑动查看更多频段。' : '点选滤波器后调整频率、增益和带宽。') : '先打开上方均衡器总开关，即可调节并试听效果。'}
-            </Text>
-          </View>
-
-          <View
-            style={[styles.modeRow, {backgroundColor: t.colors.surfaceHigh}]}>
-            {MODE_OPTIONS.map(option => {
-              const active = mode === option.key;
-              return (
-                <TouchableOpacity
-                  key={option.key}
-                  accessibilityRole="tab"
-                  accessibilityLabel={option.label}
-                  accessibilityState={{selected: active}}
-                  activeOpacity={0.8}
-                  onPress={() => setMode(option.key)}
-                  style={[
-                    styles.modeButton,
-                    active && {backgroundColor: t.colors.surface},
-                  ]}>
-                  <Icon
-                    name={option.icon}
-                    size={15}
-                    color={active ? t.colors.primary : t.colors.textHint}
-                  />
-                  <Text
-                    style={[
-                      styles.modeText,
-                      {color: active ? t.colors.primary : t.colors.textSub},
-                    ]}>
-                    {option.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          {mode === 'graphic' ? (
-            <GraphicEQSection enabled={enabled} />
-          ) : (
-            <PEQSection
-              enabled={enabled}
-              selectedFilterId={selectedFilterId}
-              onSelectFilter={setSelectedFilterId}
-            />
-          )}
-        </View>
-      </ScrollView>
+          /><View style={styles.control}><Text style={{color:t.colors.textSub}}>{activePreset?.description}</Text><TouchableOpacity onPress={resetToFlat} style={{padding:10}}><Text style={{color:t.colors.primary}}>恢复原音</Text></TouchableOpacity></View></View></ScrollView>
     </View>
   );
 };
@@ -564,7 +414,7 @@ const GraphicEQSection = memo<GraphicEQSectionProps>(({enabled}) => {
         importantForAccessibility={enabled ? 'auto' : 'no-hide-descendants'}
         pointerEvents={enabled ? 'auto' : 'none'}
         style={{opacity: enabled ? 1 : 0.45}}>
-        <View style={{paddingHorizontal: 16}}>
+        <View style={{paddingHorizontal: 0}}>
           <GraphicEQ />
         </View>
         <BandDetail graphicBands={graphicBands} />

@@ -1,5 +1,6 @@
 import {useReducedMotion} from '../hooks/useReducedMotion';
-import {PixelScene} from '../components/PixelScene';
+import {PrintArt,SoundMark} from '../components/PrintArt';
+import {Masthead} from '../components/Masthead';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
@@ -102,13 +103,13 @@ const PlaylistCoverThumbnail = React.memo<PlaylistCoverThumbnailProps>(
       <View
         style={{
           width: '100%',
-          aspectRatio: 1,
+          aspectRatio: 1.03,
           borderRadius: t.radius.sm,
           overflow: 'hidden',
           backgroundColor: t.colors.primaryLight,
           alignItems: 'center',
           justifyContent: 'center',
-          marginBottom: t.spacing.sm,
+          marginBottom: 2,
         }}>
         {initialCover ? (
           <FastImage
@@ -373,7 +374,7 @@ export const FoldersScreen = ({ navigation }: any) => {
     container: { flex: 1, backgroundColor: t.colors.background },
     list: {
       paddingHorizontal: t.spacing.lg,
-      paddingTop: t.spacing.md,
+      paddingTop: 9,
       paddingBottom: t.spacing.xl,
     },
     cancelSearch: {minHeight: 48, minWidth: 48, marginLeft: t.spacing.sm, alignItems: 'center', justifyContent: 'center'},
@@ -420,7 +421,7 @@ export const FoldersScreen = ({ navigation }: any) => {
   };
 
   const folderTabs = !searchActive && playlistItems !== null ? (
-    <View style={{paddingHorizontal: t.spacing.lg, paddingTop: t.spacing.md}}>
+    <View style={{paddingHorizontal: 13, paddingTop: 0}}>
         <View
           style={{
             flexDirection: 'row',
@@ -442,9 +443,9 @@ export const FoldersScreen = ({ navigation }: any) => {
               onPress={() => setFolderTab(tab.key)}
                 style={{
                   flex: 1,
-                  minHeight: 48,
+                  minHeight: 32,
                   paddingHorizontal: 4,
-                  paddingVertical: t.spacing.sm,
+                  paddingVertical: 3,
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderBottomWidth: 2,
@@ -519,46 +520,25 @@ export const FoldersScreen = ({ navigation }: any) => {
           </TouchableOpacity>
         </View>
       ) : (
-        <View style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingHorizontal: t.spacing.lg,
-          paddingTop: statusBarHeight + t.spacing.sm,
-          paddingBottom: t.spacing.sm,
-        }}>
-          <View style={s.headerContent}>
-            <Text
-              style={{
-                fontFamily: 'monospace',
-                color: t.colors.primary,
-                letterSpacing: 2,
-              }}>
-              05 / LIBRARY
-            </Text>
-            <Text accessibilityRole="header" style={s.headerTitle}>收藏夹</Text>
-            <Text style={s.headerSubtitle}>
-              {playlistItems === null ? '你的音乐收藏，在这里相遇' : `${playlistItems.length} 个播放列表 · 随时听喜欢的`}
-            </Text>
-          </View>
+<View style={{paddingTop:Math.max(0,statusBarHeight-t.spacing.lg)}}><Masthead library/><View style={{flexDirection:'row',alignItems:'center',marginHorizontal:12,borderColor:t.colors.divider,borderBottomWidth:0.6,borderTopWidth:0.6}}><Text accessibilityRole='header' style={[s.headerTitle,{fontSize:33}]}>收藏夹</Text><Text style={{flex:1,marginLeft:12,paddingLeft:12,borderLeftWidth:.6,borderColor:t.colors.textSub,fontFamily:'serif',fontSize:10,letterSpacing:2,color:t.colors.text}}>{'05 /\nLIBRARY'}</Text>
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
             <IconButton
               name="magnify"
               accessibilityLabel="搜索所有收藏内容"
-              size={27}
+              size={22}
               color={t.colors.text}
               onPress={() => setSearchActive(true)}
             />
             <IconButton
               name="plus"
               accessibilityLabel="新建收藏夹"
-              size={28}
+              size={22}
               color={t.colors.text}
               style={{marginLeft: t.spacing.xs}}
               onPress={openCreateFolder}
             />
           </View>
-        </View>
+</View></View>
       )}
 
       {searchActive && (
@@ -742,40 +722,7 @@ export const FoldersScreen = ({ navigation }: any) => {
           windowSize={5}
           initialNumToRender={10}
           ListHeaderComponent={
-            <View style={{marginBottom: t.spacing.xs}}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  marginTop: t.spacing.md,
-                  paddingVertical: t.spacing.sm,
-                  borderBottomWidth: 1,
-                  borderColor: t.colors.divider,
-                }}>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel={`随机播放全部收藏，${visibleGlobalIndex.length} 个已同步视频`} activeOpacity={0.75} onPress={handleRandomPlayAll} style={{flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center'}}>
-                  <View style={{width: '23%', aspectRatio: 1}}>
-                    <PixelScene scene="deck" />
-                  </View>
-                  <View style={{flex: 1, marginLeft: t.spacing.md}}>
-                    <Text style={{fontSize: t.fontSize.md, color: t.colors.text, fontWeight: '600'}}>全局随机播放</Text>
-                    <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub, marginTop: 3}}>{visibleGlobalIndex.length} 个已同步视频</Text>
-                  </View>
-                  <Icon
-                    name="shuffle-variant"
-                    size={21}
-                    color={t.colors.primary}
-                  />
-                  {!compactLayout && (
-                    <View style={{width: '23%', aspectRatio: 1}}>
-                      <PixelScene scene="crate" />
-                    </View>
-                  )}
-                </TouchableOpacity>
-              </View>
-              <Text accessibilityRole="header" style={s.listTitle}>
-                {folderTab === 'all' ? '全部播放列表' : folderTab === 'owned' ? '我创建的收藏夹' : '我收藏的播放列表'}
-              </Text>
-            </View>
+<TouchableOpacity accessibilityRole="button" accessibilityLabel={'随机播放全部收藏，'+visibleGlobalIndex.length+' 个已同步视频'} onPress={handleRandomPlayAll} style={{width:width-18,alignSelf:"center",marginBottom:7,aspectRatio:341/114,backgroundColor:'#F7F2EB'}}><View style={{position:'absolute',left:0,width:'31.7%',height:'100%'}}><PrintArt scene="vinyl"/></View><View style={{position:'absolute',right:0,width:'34%',height:'100%'}}><PrintArt scene="shelf"/></View><View style={{position:'absolute',bottom:0,left:'31.7%',width:'34.4%',height:'30.7%'}}><PrintArt scene="books"/></View><View style={{position:'absolute',left:'31%',width:'40%',top:'11%',height:'43%',backgroundColor:'#F7F2EB',justifyContent:'center'}}><Text numberOfLines={1} adjustsFontSizeToFit style={{fontFamily:'serif',fontWeight:'700',fontSize:16,color:t.colors.text}}><Icon name="shuffle-variant" color={t.colors.primary} size={19}/> 全局随机播放</Text><Text style={{fontSize:10,marginLeft:24,color:t.colors.textSub}}>{visibleGlobalIndex.length} 个已同步视频</Text></View><View style={{position:'absolute',left:'36%',top:'56%'}}><SoundMark width={94}/></View></TouchableOpacity>
           }
           keyExtractor={(it) => it.sourceKey}
           ItemSeparatorComponent={() => (
@@ -822,7 +769,7 @@ export const FoldersScreen = ({ navigation }: any) => {
                     navigation.navigate('Videos', {source: item.source});
                   }
                 }}
-                style={{width: '48%', paddingBottom: t.spacing.sm}}>
+                style={{width: '48%', paddingBottom: 0}}>
                 <PlaylistCoverThumbnail
                   origin={item.origin}
                   folderId={item.origin === 'owned' && !item.syncState ? item.id : undefined}
@@ -830,7 +777,7 @@ export const FoldersScreen = ({ navigation }: any) => {
                   uid={uid}
                   onCoverResolved={saveFolderCover}
                 />
-                <View style={{flex: 1, minWidth: 0, minHeight: 68, justifyContent: 'center'}}>
+                <View style={{flex: 1, minWidth: 0, minHeight: 34, justifyContent: 'center'}}>
                   <Text
                     style={{
                       fontFamily: 'serif',
@@ -838,15 +785,13 @@ export const FoldersScreen = ({ navigation }: any) => {
                       color: t.colors.text,
                       fontWeight: '600',
                     }}
-                    numberOfLines={2}>
+numberOfLines={1}>
                     {item.title}
                   </Text>
-                  <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub, marginTop: 5}} numberOfLines={1}>
+<Text style={{fontSize:10,color:t.colors.textSub,marginTop:1}} numberOfLines={1}>
                     {item.syncState
                       ? item.syncState === 'retrying' ? 'B 站同步重试中' : '正在同步到 B 站'
-                      : `${item.ownerName ? `${item.ownerName} · ` : ''}${item.mediaCount} 个视频`}
-                  </Text>
-                  <Text style={{fontSize: t.fontSize.xs, color: t.colors.primary, marginTop: 4}} numberOfLines={1}>{itemKind}</Text>
+: '▶  '+item.mediaCount+' 个视频 · '+itemKind}</Text>
                 </View>
               </TouchableOpacity>
             );

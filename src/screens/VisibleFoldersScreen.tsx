@@ -184,7 +184,7 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: t.spacing.md,
+      paddingVertical: t.spacing.sm,
       gap: t.spacing.sm,
       backgroundColor: t.colors.background,
       marginTop: t.spacing.sm,
@@ -206,8 +206,8 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
     card: {
       flexDirection: 'row',
       alignItems: 'center',
-      minHeight: 76,
-      paddingVertical: t.spacing.md,
+      minHeight: 60,
+      paddingVertical: t.spacing.sm,
       paddingHorizontal: t.spacing.md,
       backgroundColor: t.colors.surface,
       borderRadius: t.radius.lg,
@@ -219,8 +219,8 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
       backgroundColor: t.colors.primaryLight,
     },
     iconBox: {
-      width: 44,
-      height: 44,
+      width: 36,
+      height: 36,
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: t.radius.md,
@@ -229,10 +229,11 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
     cardContent: {
       flex: 1,
       minWidth: 0,
-      marginLeft: t.spacing.md,
+      marginLeft: t.spacing.sm,
     },
     cardTitleRow: {
-      alignItems: 'flex-start',
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: t.spacing.xs,
     },
     cardTitle: {
@@ -259,7 +260,7 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
       marginTop: t.spacing.xs,
     },
     ownerName: {
-      width: '100%',
+      maxWidth: '72%',
       flexShrink: 1,
       color: t.colors.textSub,
       fontSize: t.fontSize.sm,
@@ -409,7 +410,7 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
                 <Text style={s.sectionCount}>{section.data.length} 个</Text>
               </View>
             )}
-            ItemSeparatorComponent={() => <View style={{ height: t.spacing.md }} />}
+            ItemSeparatorComponent={() => <View style={{ height: t.spacing.sm }} />}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(true); }} tintColor={t.colors.primary} />
             }

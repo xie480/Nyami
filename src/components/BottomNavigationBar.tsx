@@ -138,7 +138,7 @@ const BottomNavigationBarComponent: React.FC<BottomNavigationBarProps> = ({
           )}
           <View
             style={{
-              minHeight: 62 + Math.max(0, fontScale - 1) * 30,
+              minHeight: 48 + Math.max(0, fontScale - 1) * 30,
               flexDirection: 'row',
               alignItems: 'center',
               paddingHorizontal: 4,
@@ -150,9 +150,9 @@ const BottomNavigationBarComponent: React.FC<BottomNavigationBarProps> = ({
                 style={{
                   position: 'absolute',
                   left: 4,
-                  top: 0,
-                  height: 2,
-                  width: indicatorWidth,
+                  bottom: 0,
+                  height: 1,
+                  width: 22, marginLeft: (indicatorWidth - 22) / 2,
                   borderRadius: 27,
                   backgroundColor: t.colors.primary,
                   transform: [{translateX: indicatorTranslateX}],
@@ -179,20 +179,20 @@ const BottomNavigationBarComponent: React.FC<BottomNavigationBarProps> = ({
                   activeOpacity={0.75}
                   style={{
                     flex: 1,
-                    minHeight: 54 + Math.max(0, fontScale - 1) * 30,
-                    paddingVertical: 6,
+                    minHeight: 48 + Math.max(0, fontScale - 1) * 30,
+                    paddingVertical: 2,
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderRadius: 27,
                     backgroundColor: 'transparent',
                     opacity: disabled ? 0.58 : 1,
                   }}>
-                  <Icon accessible={false} name={selected ? item.icon.replace('-outline', '') : item.icon} size={22} color={tintColor} />
+                  <Icon accessible={false} name={item.icon} size={20} color={tintColor} />
                   <Text
                     numberOfLines={1}
                     style={{
                       color: tintColor,
-                      fontSize: t.fontSize.xs,
+                      fontSize: 10,
                       fontWeight: selected ? '600' : '500',
                       marginTop: 2,
                     }}>

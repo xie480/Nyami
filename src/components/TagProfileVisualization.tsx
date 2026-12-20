@@ -3,15 +3,17 @@ import {Animated} from 'react-native';
 import {useReducedMotion} from '../hooks/useReducedMotion';
 import {Text, View} from 'react-native';
 import Svg, {Circle, Line, Polygon, Text as SvgText} from 'react-native-svg';
+import FastImage from 'react-native-fast-image';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {SoundMark} from './PrintArt';
 import {useTheme} from '../theme';
 import type {TagPreference, TagProfile} from '../types/domain';
 
 const RADAR_WIDTH = 320;
-const RADAR_HEIGHT = 276;
+const RADAR_HEIGHT = 236;
 const RADAR_CENTER_X = RADAR_WIDTH / 2;
-const RADAR_CENTER_Y = 137;
-const RADAR_RADIUS = 82;
+const RADAR_CENTER_Y = 118;
+const RADAR_RADIUS = 87;
 const RADAR_RING_LEVELS = [0.25, 0.5, 0.75, 1];
 const MAX_RADAR_TAGS = 6;
 
@@ -72,7 +74,7 @@ export const TagProfileRadar = ({
   );
 
   return (
-    <View style={{alignItems: 'center', marginTop: t.spacing.sm}}>
+    <View style={{alignItems: 'center'}}>
       <Animated.View style={{width: '100%', transform: [{scale: reveal}]}}>
         <Svg
           width="100%"
@@ -153,59 +155,65 @@ export const TagProfileRadar = ({
       </Animated.View>
       <View
         style={{
-          flexDirection: 'row',
-          alignItems: 'flex-start',
           alignSelf: 'stretch',
-          marginTop: t.spacing.sm,
+          marginTop: t.spacing.xs,
         }}>
-        <Icon
-          name="chart-arc"
-          size={18}
-          color={t.colors.textSub}
-          accessible={false}
-        />
-        <Text
-          style={{
-            flex: 1,
-            color: t.colors.textSub,
-            fontSize: t.fontSize.sm,
-            lineHeight: 21,
-            marginLeft: t.spacing.sm,
-          }}>
-          展示收藏视频中出现频率最高的 {dimensions.length} 个标签
-        </Text>
-      </View>
-      <View
-        style={{
-          alignSelf: 'stretch',
-          marginTop: t.spacing.md,
-          gap: t.spacing.sm,
-        }}>
-        {dimensions.map(item => (
+        {dimensions.map((item, index) => (
           <View
             key={`${item.tagId}:${item.tagName}`}
             style={{
               flexDirection: 'row',
-              alignItems: 'flex-start',
-              gap: t.spacing.md,
+              alignItems: 'center',
+              minHeight: 56,
+              paddingVertical: t.spacing.xs,
+              gap: t.spacing.sm,
+              borderBottomWidth: 0.5,
+              borderBottomColor: t.colors.divider,
             }}>
             <Text
               style={{
-                flex: 1,
-                color: t.colors.text,
-                fontSize: t.fontSize.sm,
-                lineHeight: 21,
+                width: 37,
+                color: t.colors.primary,
+                fontFamily: 'serif',
+                fontSize: 11,
+                fontWeight: '700',
               }}>
-              {item.tagName}
+              NO.{index + 1}
             </Text>
+            {item.coverUrl ? (
+              <FastImage
+                accessible={false}
+                source={{uri: item.coverUrl}}
+                style={{width: 48, height: 48, backgroundColor: t.colors.surfaceHigh}}
+                resizeMode={FastImage.resizeMode.cover}
+              />
+            ) : (
+              <View
+                accessible={false}
+                style={{
+                  width: 48,
+                  height: 48,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: t.colors.surfaceHigh,
+                }}>
+                <Icon name="music-note" size={22} color={t.colors.primary} />
+              </View>
+            )}
             <Text
               style={{
-                color: t.colors.textSub,
-                fontSize: t.fontSize.sm,
-                lineHeight: 21,
+                flex: 1,
+                minWidth: 0,
+                color: t.colors.text,
+                fontSize: t.fontSize.base,
+                fontWeight: '600',
               }}>
-              {item.videoCount} 个视频
+              {item.tagName}{'\n'}
+              <Text style={{color: t.colors.textSub, fontSize: t.fontSize.xs, fontWeight: '400'}}>
+                {item.videoCount} 个收藏视频
+              </Text>
             </Text>
+            <SoundMark width={62} color={t.colors.primary} />
           </View>
         ))}
       </View>

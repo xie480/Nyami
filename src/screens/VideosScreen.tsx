@@ -21,7 +21,8 @@ import FastImage from 'react-native-fast-image';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { IconButton } from '../components/IconButton';
-import { Header } from '../components/Header';
+import {Masthead} from '../components/Masthead';
+import {PrintArt,SoundMark} from '../components/PrintArt';
 import { SubscribePlaylistButton } from '../components/SubscribePlaylistButton';
 import { StatusBar } from 'react-native';
 import { Loading } from '../components/Loading';
@@ -50,11 +51,11 @@ interface VideoItemProps {
   textColor: string;
   textHintColor: string;
   surfaceHighColor: string;
-  fontSizeBase: number;
-  fontSizeSm: number;
+
+
   spacingSm: number;
   spacingMd: number;
-  spacingLg: number;
+
   surfaceColor: string;
   compact: boolean;
 }
@@ -62,7 +63,7 @@ interface VideoItemProps {
 const VideoItem = memo(function VideoItem({
   item, index, onPlay, onMenu,
   textColor, textHintColor, surfaceHighColor,
-  fontSizeBase, fontSizeSm, spacingSm, spacingMd, spacingLg, surfaceColor,
+  spacingSm, spacingMd, surfaceColor,
   compact,
 }: VideoItemProps) {
   return (
@@ -70,10 +71,10 @@ const VideoItem = memo(function VideoItem({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: spacingSm,
-        paddingLeft: spacingSm,
+        paddingVertical: 5,
+        paddingLeft: 0,
         paddingRight: 0,
-        marginHorizontal: spacingLg,
+        marginHorizontal: 12,
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: surfaceHighColor,
         backgroundColor: surfaceColor,
@@ -88,7 +89,7 @@ const VideoItem = memo(function VideoItem({
       <View>
         <FastImage
           source={{uri: item.cover}}
-          style={{width: compact ? 80 : 104, height: compact ? 60 : 72, borderRadius: 5, backgroundColor: surfaceHighColor}}
+          style={{width: compact ? 78 : 92, height: 54, borderRadius: 1, backgroundColor: surfaceHighColor}}
           resizeMode={FastImage.resizeMode.cover}
         />
         <View style={{position: 'absolute', bottom: 4, right: 4, paddingHorizontal: 5, paddingVertical: 2, borderRadius: 7, backgroundColor: 'rgba(0,0,0,0.68)'}}>
@@ -98,7 +99,7 @@ const VideoItem = memo(function VideoItem({
       <View style={{ flex: 1, minWidth: 0, marginLeft: spacingMd }}>
         <Text
           style={{
-            fontSize: fontSizeBase,
+            fontSize: 14,fontFamily:'serif',
             color: textColor,
             fontWeight: '600',
             marginBottom: spacingSm / 2,
@@ -110,7 +111,7 @@ const VideoItem = memo(function VideoItem({
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text
             style={{
-              fontSize: fontSizeSm,
+              fontSize: 11,
               color: textHintColor,
               flex: 1,
             }}
@@ -121,6 +122,7 @@ const VideoItem = memo(function VideoItem({
         </View>
       </View>
       </TouchableOpacity>
+      {!compact&&<SoundMark width={38} color={textHintColor}/>}
       <IconButton
         name="dots-vertical"
         accessibilityLabel={`${item.title}的更多操作`}
@@ -452,7 +454,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
       flexDirection: 'row',
       gap: t.spacing.md,
     },
-    actionBtn: { flex: 1 },
+    actionBtn: { flex: 1,minHeight:35,borderRadius:2 },
     searchBar: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -503,41 +505,28 @@ export const VideosScreen = ({ route, navigation }: any) => {
 
   const collectionHeader = (
     <View>
-      <View style={{overflow: 'hidden', backgroundColor: t.colors.primaryDark, paddingBottom: t.spacing.xl}}>
-        <PixelScene scene="shop" />
+<View style={{aspectRatio:360/152,backgroundColor:'#34241f',overflow:'hidden'}}><View style={{height:'49.4%'}}><PrintArt scene="store"/></View><View style={{position:'absolute',bottom:0,left:0,height:'51%',width:'40%',overflow:'hidden'}}><View style={{position:'absolute',bottom:0,left:0,width:'250%',aspectRatio:360/152}}><PixelScene scene="shop"/></View></View><View style={{position:'absolute',bottom:0,right:0,height:'51%',width:'60.4%'}}><PrintArt scene="window"/></View>
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(18,12,9,0.04)', 'rgba(18,12,9,0.78)']}
+colors={['#160A0500','#160A05B0','#160A0500']} start={{x:0.4,y:0}} end={{x:0.75,y:1}}
           style={StyleSheet.absoluteFillObject}
         />
-        <View style={{paddingHorizontal: t.spacing.lg, paddingTop: compactHero ? t.spacing.md : t.spacing.xxl}}>
-          <View style={{alignSelf: 'flex-start', paddingHorizontal: t.spacing.sm, paddingVertical: 4, borderRadius: t.radius.full, backgroundColor: t.colors.primary}}>
-            <Text style={{fontSize: t.fontSize.xs, fontWeight: '600', color: t.colors.onPrimary}}>
-              {source?.kind === 'subscribedSeason' ? '订阅合集' : source ? '收藏夹' : '我创建'}
-            </Text>
-          </View>
+<View style={{position:'absolute',left:14,bottom:18,width:'56%'}}>
           <Text accessibilityRole="header" style={{fontFamily: 'serif', fontSize: compactHero ? 26 : 34, fontWeight: '700', color: '#fff', marginTop: t.spacing.sm}} numberOfLines={2}>{listTitle}</Text>
           <Text style={{fontSize: t.fontSize.sm, color: 'rgba(255,255,255,0.88)', marginTop: t.spacing.xs}} numberOfLines={1}>
-            {source?.ownerName ? `${source.ownerName} · ` : '我的收藏 · '}{totalVideoCount} 个视频
-          </Text>
-          {source?.description && !compactHero ? (
-            <Text style={{fontSize: t.fontSize.sm, color: 'rgba(255,255,255,0.88)', marginTop: t.spacing.sm}} numberOfLines={2}>
-              {source.description}
-            </Text>
-          ) : null}
+{source?.ownerName || (source?'我收藏':'我创建')} · {totalVideoCount} 个视频</Text>
         </View>
       </View>
       {/* 搜索 + 排序栏 */}
-      <View style={{paddingHorizontal: t.spacing.lg, paddingTop: t.spacing.lg, paddingBottom: t.spacing.md}}>
-        <Text style={{fontSize: t.fontSize.sm, fontWeight: '600', color: t.colors.text, marginBottom: t.spacing.sm}}>查找列表内容</Text>
+<View style={{paddingHorizontal:12,paddingTop:2}}>
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
-        <View style={[s.searchBar, { flex: 1, marginHorizontal: 0, marginVertical: 0, borderRadius: t.radius.xl }]}>
+<View style={[s.searchBar,{flex:1,marginHorizontal:0,marginVertical:0,minHeight:32,borderWidth:0.6,borderColor:t.colors.divider}]}>
           <Icon name="magnify" size={20} color={t.colors.textHint} />
           <TextInput
             accessibilityLabel={source ? '搜索合集内视频' : '搜索收藏夹内视频'}
             returnKeyType="search"
             style={{ flex: 1, marginLeft: t.spacing.sm, color: isSearchDisabled ? t.colors.textHint : t.colors.text, fontSize: t.fontSize.base, padding: 0 }}
-            placeholder={isSearchDisabled ? '同步完成后可搜索' : '输入视频标题'}
+            placeholder={isSearchDisabled ? '同步完成后可搜索' : '搜索收藏夹内视频'}
             placeholderTextColor={t.colors.textHint}
             value={searchQuery}
             onChangeText={setSearchQuery} editable={!isSearchDisabled}
@@ -564,7 +553,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
             onPress={handleRefresh}
           />
         )}
-        </View>
+<IconButton name="swap-vertical" accessibilityLabel={'排序方式，当前'+activeSortTitle} onPress={()=>setSortModalVisible(true)} size={21}/></View>
         {isSearchDisabled && (
           <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub, marginTop: t.spacing.sm}}>
             {isSyncing ? '正在同步收藏索引，请稍候再搜索' : '收藏索引尚未就绪，可先在设置中同步'}
@@ -577,7 +566,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
   return (
     <View style={s.container} {...(Platform.OS === 'android' ? { collapsable: false as any } : {})}>
       <StatusBar barStyle={t.isDark ? 'light-content' : 'dark-content'} translucent backgroundColor="transparent" />
-      <Header title="收藏内容" showBack right={source ? <SubscribePlaylistButton source={source} compact /> : undefined} />
+<View style={{paddingTop:Math.max(0,Math.max(insets.top,StatusBar.currentHeight??0)-t.spacing.lg)}}><Masthead library/><View style={{flexDirection:'row',alignItems:'center',borderTopWidth:.6,borderColor:t.colors.divider}}><IconButton name="arrow-left" size={19} onPress={()=>navigation.goBack()} style={{minHeight:36}}/><Text style={{flex:1,fontFamily:'serif',letterSpacing:3,fontSize:11,color:t.colors.text}}>06 / COLLECTION</Text>{source?<SubscribePlaylistButton source={source} compact/>:null}<IconButton name="dots-vertical" size={20} accessibilityLabel="收藏夹详情" onPress={()=>Alert.alert(listTitle,source?.description||'共 '+totalVideoCount+' 个视频')} style={{minHeight:36}}/></View></View>
         <FlatList
           style={{flex: 1}}
           data={displayedList}
@@ -595,15 +584,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
           ListHeaderComponent={
             <>
             {collectionHeader}
-            <View style={{paddingHorizontal: t.spacing.lg, paddingTop: t.spacing.sm, paddingBottom: t.spacing.xs}}>
-              <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm, alignItems: 'center', justifyContent: 'space-between', marginBottom: t.spacing.md}}>
-                <Text accessibilityLiveRegion="polite" style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>{searchQuery.trim() ? `找到 ${displayedList.length} 个视频` : `共 ${totalVideoCount} 个视频`}</Text>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel={`排序方式，当前${activeSortTitle}`} onPress={() => setSortModalVisible(true)} style={{flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: t.spacing.md, paddingVertical: t.spacing.sm, borderRadius: t.radius.full, backgroundColor: t.colors.surfaceHigh}}>
-                  <Icon name="sort" size={17} color={t.colors.textSub} />
-                  <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub, marginLeft: 4}}>{activeSortTitle}</Text>
-                  <Icon name="chevron-down" size={17} color={t.colors.textSub} />
-                </TouchableOpacity>
-              </View>
+<View style={{paddingHorizontal:12,paddingBottom:6}}>{!!searchQuery.trim()&&<Text accessibilityLiveRegion="polite" style={{fontSize:11,color:t.colors.textSub}}>找到 {displayedList.length} 个视频</Text>}
               <View style={[s.actions, compactLayout && {flexDirection: 'column'}]}>
                 <Button title="全部播放" onPress={playAll} disabled={displayedList.length === 0} style={[s.actionBtn, compactLayout && {flex: 0}]} />
                 <Button title="随机播放" variant="secondary" onPress={shuffle} disabled={displayedList.length === 0} style={[s.actionBtn, compactLayout && {flex: 0}]} />
@@ -622,11 +603,11 @@ export const VideosScreen = ({ route, navigation }: any) => {
               textHintColor={t.colors.textSub}
               surfaceHighColor={t.colors.surfaceHigh}
               surfaceColor={item.bvid === currentBvid ? t.colors.primaryLight : t.colors.background}
-              fontSizeBase={t.fontSize.base}
-              fontSizeSm={t.fontSize.sm}
+
+
               spacingSm={t.spacing.sm}
               spacingMd={t.spacing.md}
-              spacingLg={t.spacing.lg}
+
               compact={compactLayout}
             />
           )}

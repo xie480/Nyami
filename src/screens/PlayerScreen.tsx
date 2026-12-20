@@ -1,6 +1,6 @@
 import {PixelStatus} from '../components/PixelStatus';
 import LinearGradient from 'react-native-linear-gradient';
-import {PixelScene} from '../components/PixelScene';
+import {PrintArt} from '../components/PrintArt';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Alert,
@@ -366,7 +366,10 @@ export const PlayerScreen = () => {
   }, []);
 
   const onSeekEnd = useCallback((progress: number) => {
-    TrackPlayer.seekTo(progress * seekDuration);
+    void TrackPlayer.seekTo(progress * seekDuration).then(async () => {
+      const sample = await TrackPlayer.getProgress();
+      useProgressStore.getState().updateProgress(sample.position, sample.duration, sample.buffered);
+    });
   }, [seekDuration]);
 
   const onSetPlayMode = (mode: 'sequential' | 'shuffle') => {
@@ -408,7 +411,7 @@ export const PlayerScreen = () => {
         translucent
         backgroundColor="transparent"
       />
-      {!t.glass && <PixelScene scene="sunset" active={isPlaying} />}
+      {!t.glass && <View pointerEvents="none" style={{position:"absolute",width:"100%",height:"84%"}}><PrintArt scene="sunset"/></View>}
       <View
         style={[StyleSheet.absoluteFill, !t.glass && styles.coverTint]}
         pointerEvents="none">
@@ -429,7 +432,7 @@ export const PlayerScreen = () => {
             '#101222EB',
             '#101222',
           ]}
-          locations={[0, 0.2, 0.53, 0.72, 1]}
+          locations={[0, 0.2, 0.56, 0.68, 1]}
           style={StyleSheet.absoluteFill}
         />
       )}
@@ -438,8 +441,8 @@ export const PlayerScreen = () => {
         style={[
           styles.content,
           {
-            paddingTop: statusBarHeight + 2,
-            paddingBottom: Math.max(8, insets.bottom + 8),
+            paddingTop: statusBarHeight,
+            paddingBottom: Math.max(12, insets.bottom + 12),
             paddingHorizontal: Math.min(26, screenWidth * 0.062),
           },
         ]}>
@@ -453,9 +456,6 @@ export const PlayerScreen = () => {
             style={styles.headerButton}
           />
           <View style={styles.headerCopy}>
-            <Text style={[styles.wordmark, {color: albumTheme.foreground}]}>
-              NYAMI
-            </Text>
             <Text
               style={[
                 styles.headerEyebrow,
@@ -501,6 +501,8 @@ export const PlayerScreen = () => {
 
         <View style={styles.progressSection}>
           <ProgressBar
+            key={track.id}
+            playing={isPlaying && !isResolving && !isBuffering}
             progress={seekDuration > 0 ? progressPosition / seekDuration : 0}
             position={progressPosition}
             duration={seekDuration}
@@ -595,7 +597,7 @@ const styles = StyleSheet.create({
   loadingText: {fontSize: 14, marginTop: 16},
   loadingBack: {position: 'absolute', left: 20},
   header: {
-    minHeight: 48,
+    minHeight: 44,zIndex:1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -608,9 +610,8 @@ const styles = StyleSheet.create({
   },
   headerCopy: {alignItems: 'center', justifyContent: 'center'},
   coverTint: {opacity: 0.12},
-  wordmark: {fontFamily: 'serif', fontSize: 19, letterSpacing: 6},
-  raisedRecord: {justifyContent: 'flex-start'},
-  headerEyebrow: {fontSize: 11, fontWeight: '700', letterSpacing: 2},
+  raisedRecord: {justifyContent: 'flex-start',paddingTop: 0,marginTop:-34},
+  headerEyebrow: {fontSize: 9, fontWeight: '500', letterSpacing: 4},
   recordSlot: {
     flex: 1,
     minHeight: 0,
@@ -618,7 +619,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  progressSection: {marginTop: 5},
+  progressSection: {marginTop: 0},
   playbackError: {minHeight: 48, paddingHorizontal: 12, borderRadius: 12, justifyContent: 'center', alignItems: 'center'},
   playbackErrorText: {fontSize: 12, lineHeight: 18, textAlign: 'center'},
 });

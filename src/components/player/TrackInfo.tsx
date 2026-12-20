@@ -31,7 +31,7 @@ export const TrackInfo: React.FC<Props> = ({
       <Text
         accessibilityLabel={title || '未知歌曲'}
         style={[styles.title, compact && styles.compactTitle, {color: theme.foreground}]}
-        numberOfLines={2}
+        numberOfLines={1}
         ellipsizeMode="tail">
         {title || '未知歌曲'}
       </Text>
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   compactTitle: {fontSize: 20, lineHeight: 25},
   title: {
     fontFamily: 'serif',
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: '700',
     letterSpacing: 0.1,
     lineHeight: 36,
