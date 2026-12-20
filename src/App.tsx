@@ -7,7 +7,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppState, View, Alert, Platform, ToastAndroid, BackHandler, PermissionsAndroid } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { ThemeProvider, useTheme } from './theme';
+import { ThemeProvider } from './theme';
 import LoggerService from './services/LoggerService';
 import ToastNotification, { ToastNotificationRef } from './components/ToastNotification';
 import { setupPlayer } from './services/trackPlayer';
@@ -52,55 +52,7 @@ const GlobalPlaylistPanel = React.memo(function GlobalPlaylistPanel() {
   return <PlaylistPanel visible={visible} onClose={close} />;
 });
 
-// 页面直接切换，避免 Stack 转场带来的延迟和额外合成开销。
-
-const withBackground = (Component: React.ComponentType<any>) => {
-  return function ScreenWithBackground(props: any) {
-    const { colors, glass } = useTheme();
-    const bgColor = glass ? 'transparent' : colors.background;
-    return (
-      <View style={{ flex: 1, backgroundColor: bgColor }}>
-        <Component {...props} />
-      </View>
-    );
-  };
-};
-
-const HomeScreenWithBg = withBackground(HomeScreen);
-const DiscoverScreenWithBg = withBackground(DiscoverScreen);
-const SearchScreenWithBg = withBackground(SearchScreen);
-const PlaylistRecommendationsScreenWithBg = withBackground(PlaylistRecommendationsScreen);
-const SongRecommendationsScreenWithBg = withBackground(SongRecommendationsScreen);
-const FoldersScreenWithBg = withBackground(FoldersScreen);
-const VideosScreenWithBg = withBackground(VideosScreen);
-const PlayerScreenWithBg = withBackground(PlayerScreen);
-const SettingsScreenWithBg = withBackground(SettingsScreen);
-const SoundLabScreenWithBg = withBackground(SoundLabScreen);
-const VisibleFoldersScreenWithBg = withBackground(VisibleFoldersScreen);
-const NoCacheFoldersScreenWithBg = withBackground(NoCacheFoldersScreen);
-const SplashScreenWithBg = withBackground(SplashScreen);
-const SyncDetailsScreenWithBg = withBackground(SyncDetailsScreen);
-const TagRecommendationsScreenWithBg = withBackground(TagRecommendationsScreen);
-
-/**
- * 安全区域适配包装器
- */
-const SafeAreaWrapper: React.FC<{ children: React.ReactNode; baseBgColor: string }> = ({
-  children,
-  baseBgColor,
-}) => {
-  return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: baseBgColor,
-      }}
-    >
-      {children}
-    </View>
-  );
-};
-
+/** 使用原生导航统一承载纸色背景和页面转场。 */
 export default function App() {
   const reduced = useReducedMotion();
   const baseBgColor = lightColors.background;
@@ -127,11 +79,11 @@ export default function App() {
   }), []);
   const stackScreenOptions = useMemo(() => ({
     headerShown: false,
-    contentStyle: { backgroundColor: 'transparent' },
+    contentStyle: { backgroundColor: baseBgColor },
     animation: reduced ? 'none' as const : 'slide_from_right' as const,
     // 页面不可见时冻结，减少后台页面持续渲染。
     freezeOnBlur: true,
-  }), [reduced]);
+  }), [baseBgColor, reduced]);
   // Initialize player, network status listener, back handler, and Logger
   useEffect(() => {
     if (Platform.OS === 'android' && Platform.Version >= 33) {
@@ -246,7 +198,7 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <SafeAreaWrapper baseBgColor={baseBgColor}>
+          <View style={{flex: 1, backgroundColor: baseBgColor}}>
             <View style={{flex: 1}}>
               <NavigationContainer
                 ref={navigationRef}
@@ -256,46 +208,46 @@ export default function App() {
                 <Stack.Navigator
                   initialRouteName="Splash"
                   screenOptions={stackScreenOptions}>
-                  <Stack.Screen name="Splash" component={SplashScreenWithBg} />
-                  <Stack.Screen name="Home" component={HomeScreenWithBg} />
+                  <Stack.Screen name="Splash" component={SplashScreen} />
+                  <Stack.Screen name="Home" component={HomeScreen} />
                   <Stack.Screen
                     name="Discover"
-                    component={DiscoverScreenWithBg}
+                    component={DiscoverScreen}
                     options={tabOptions}
                   />
-                  <Stack.Screen name="Search" component={SearchScreenWithBg} />
-                  <Stack.Screen name="PlaylistRecommendations" component={PlaylistRecommendationsScreenWithBg} />
-                  <Stack.Screen name="SongRecommendations" component={SongRecommendationsScreenWithBg} />
+                  <Stack.Screen name="Search" component={SearchScreen} />
+                  <Stack.Screen name="PlaylistRecommendations" component={PlaylistRecommendationsScreen} />
+                  <Stack.Screen name="SongRecommendations" component={SongRecommendationsScreen} />
                   <Stack.Screen
                     name="Folders"
-                    component={FoldersScreenWithBg}
+                    component={FoldersScreen}
                     options={tabOptions}
                   />
-                  <Stack.Screen name="Videos" component={VideosScreenWithBg} />
+                  <Stack.Screen name="Videos" component={VideosScreen} />
                   <Stack.Screen
                     name="Player"
-                    component={PlayerScreenWithBg}
+                    component={PlayerScreen}
                     options={{ presentation: 'modal', animation: reduced ? 'none' : 'slide_from_bottom' }}
                   />
                   <Stack.Screen
                     name="Settings"
-                    component={SettingsScreenWithBg}
+                    component={SettingsScreen}
                     options={tabOptions}
                   />
-                  <Stack.Screen name="SoundLab" component={SoundLabScreenWithBg} />
-                  <Stack.Screen name="VisibleFolders" component={VisibleFoldersScreenWithBg} />
-                  <Stack.Screen name="NoCacheFolders" component={NoCacheFoldersScreenWithBg} />
-                  <Stack.Screen name="SyncDetails" component={SyncDetailsScreenWithBg} />
+                  <Stack.Screen name="SoundLab" component={SoundLabScreen} />
+                  <Stack.Screen name="VisibleFolders" component={VisibleFoldersScreen} />
+                  <Stack.Screen name="NoCacheFolders" component={NoCacheFoldersScreen} />
+                  <Stack.Screen name="SyncDetails" component={SyncDetailsScreen} />
                   <Stack.Screen
                     name="TagRecommendations"
-                    component={TagRecommendationsScreenWithBg}
+                    component={TagRecommendationsScreen}
                     options={tabOptions}
                   />
                 </Stack.Navigator>
               </NavigationContainer>
               <BottomNavigationBar navigation={navigationRef} />
             </View>
-          </SafeAreaWrapper>
+          </View>
           {/* 全局顶部通知组件 - 覆盖在所有页面之上 */}
           <ToastNotification ref={toastRef} />
           <GlobalPlaylistPanel />
