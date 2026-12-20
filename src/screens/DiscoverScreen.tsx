@@ -163,7 +163,6 @@ export const DiscoverScreen = ({navigation}: any) => {
     <TouchableOpacity style={[row,{flex:1,gap:10}]} onPress={()=>startPlayback(item)}>
     <FastImage source={{uri:item.cover}} style={{width:44,height:44,borderRadius:t.radius.sm,overflow:'hidden'}}/><View style={{flex:1}}><Text numberOfLines={1} style={[heading,{fontSize:14}]}>{item.title}</Text><Text numberOfLines={1} style={sub}>{item.author} · {formatDuration(item.duration)}</Text></View></TouchableOpacity>
     <IconButton name="heart-outline" size={18} onPress={()=>setPicked(item)}/>
-    <IconButton name="dots-vertical" size={18} accessibilityLabel="歌曲操作" onPress={()=>Alert.alert(item.title,item.author,[{text:'播放',onPress:()=>startPlayback(item)},{text:'收藏',onPress:()=>setPicked(item)},{text:'取消'}])}/>
     </View>)}
     {!songs.length&&<TouchableOpacity style={[row,{minHeight:58,gap:10}]} onPress={()=>navigation.navigate('TagRecommendations')}><Icon name="music-note" size={23} color={c.primary}/><Text style={[sub,{flex:1}]}>{refreshing?'正在查找歌曲…':'同步收藏并读取兴趣标签，即可生成歌曲推荐。'}</Text><Text style={[sub,{color:c.primary}]}>用户画像 →</Text></TouchableOpacity>}
     {feed.failedSearchCount>0&&<Text style={sub}>部分兴趣标签搜索失败，稍后刷新可重试。</Text>}
