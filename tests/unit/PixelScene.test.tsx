@@ -84,13 +84,15 @@ describe('像素唱片馆', () => {
     act(() => {
       screen = renderer.create(<PixelScene scene="sunset" />);
     });
-    const change = events.mock.calls.find(([event]) => event === 'change')![1];
-    change('active');
+    const changeListeners = events.mock.calls
+      .filter(([event]) => event === 'change')
+      .map(([, listener]) => listener);
+    changeListeners.forEach(change => change('active'));
     expect(loop.start).toHaveBeenCalled();
     loop.stop.mockClear();
-    change('background');
+    changeListeners.forEach(change => change('background'));
     expect(loop.stop).toHaveBeenCalled();
-    change('active');
+    changeListeners.forEach(change => change('active'));
     loop.stop.mockClear();
     act(() => screen.update(<PixelScene scene="sunset" active={false} />));
     expect(loop.stop).toHaveBeenCalled();
