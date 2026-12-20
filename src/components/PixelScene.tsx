@@ -4,7 +4,6 @@ import React, {useEffect, useRef} from 'react';
 import {
   Animated,
   Easing,
-  type DimensionValue,
   Image,
   StyleSheet,
   Text,
@@ -98,11 +97,11 @@ export function ListeningCat() {
 }
 
 const sections = {
-  Settings: ['09 / SETTINGS', '设置', 'radio'],
-  VisibleFolders: ['10 / HOME FEED', '主页选单', 'shop'],
-  NoCacheFolders: ['11 / CACHE', '缓存例外', 'train'],
-  SyncDetails: ['12 / SYNC', '收藏同步概览', 'radio'],
-  PlaylistRecommendations: ['13 / COLLECTIONS', '合集推荐', 'shop'],
+  Settings: ['SETTINGS', '设置', 'radio'],
+  VisibleFolders: ['HOME FEED', '主页选单', 'shop'],
+  NoCacheFolders: ['CACHE', '缓存例外', 'train'],
+  SyncDetails: ['SYNC', '收藏同步概览', 'radio'],
+  PlaylistRecommendations: ['COLLECTIONS', '合集推荐', 'shop'],
 } as const;
 
 /** 根据管理页名称绘制章节编号和横幅，标题保留原生字号缩放。 */
@@ -121,7 +120,7 @@ export function SectionCover({page}: {page: keyof typeof sections}) {
         {title}
       </Text>
       <View style={{aspectRatio: scene === 'radio' ? 804 / 244 : 1254 / 414}}>
-        <PixelScene scene={scene} />
+        <PixelScene scene={scene} showMusicNotes={page !== 'Settings'} />
       </View>
     </View>
   );
@@ -171,14 +170,16 @@ function SearchCat({phase}: {phase: Animated.Value}) {
 export function PixelScene({
   scene,
   active = true,
+  showMusicNotes = true,
 }: {
   scene: Scene;
   active?: boolean;
+  showMusicNotes?: boolean;
 }) {
   const focused = useIsFocused();
   const reduced = useReducedMotion();
   const moving = focused && active && !reduced;
-  const phase = usePixelPhase(moving);
+  const phase = usePixelPhase(moving && scene !== 'tape');
   const spin = phase.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '360deg'],
@@ -200,12 +201,12 @@ export function PixelScene({
   });
   return (
     <View pointerEvents="none" style={styles.layer} accessible={false}>
-      <Image
+      {scene === 'tape' ? <PrintArt scene='tape'/> : <Image
         source={art[scene]}
-        resizeMode={scene === 'tape' ? 'stretch' : 'cover'}
+        resizeMode='cover'
         style={styles.fill}
         accessible={false}
-      />
+      />}
       {scene === 'coast' && (
         <>
           <Animated.View
@@ -225,27 +226,6 @@ export function PixelScene({
         </>
       )}
       {scene === 'train' && <SearchCat phase={phase} />}
-      {/* 旋钮轴心取自对应素材的相对坐标，不对整幅插画做形变。 */}
-      {scene === 'tape' &&
-        [
-          {left: '52%', top: '40%'},
-          {left: '77%', top: '49%'},
-        ].map(({left, top}) => (
-          <Animated.View
-            key={left}
-            style={[
-              styles.reel,
-              {
-                left: left as DimensionValue,
-                top: top as DimensionValue,
-                transform: [{rotate: spin}],
-              },
-            ]}>
-            <Svg width="100%" height="100%" viewBox="0 0 10 10">
-              <Path fill="#FFF3CB" d="M4 0h2v3H4zM0 5h3v2H0zM7 5h3v2H7z" />
-            </Svg>
-          </Animated.View>
-        ))}
       {scene === 'deck' && (
         <Animated.View style={[styles.disc, {transform: [{rotate: spin}]}]}>
           <Svg width="100%" height="100%" viewBox="0 0 10 10">
@@ -270,7 +250,7 @@ export function PixelScene({
             </Svg>
           </Animated.View>
         ))}
-      {active && !reduced && (
+      {scene !== 'tape' && moving && (showMusicNotes || !music) && (
         <Animated.View
           style={[
             styles.glints,
@@ -302,11 +282,11 @@ export function PixelScene({
 }
 
 const chapters = {
-  coast: ['01 / DISCOVER', '发现好音乐'],
-  tape: ['02 / FOR YOU', '私人选曲'],
-  stars: ['03 / LISTENING DNA', '我的听歌偏好'],
-  train: ['04 / SEARCH', 'NYAMI'],
-  stereo: ['08 / SOUND LAB', '精细调音'],
+  coast: ['DISCOVER', '发现好音乐'],
+  tape: ['FOR YOU', '私人选曲'],
+  stars: ['LISTENING DNA', '我的听歌偏好'],
+  train: ['SEARCH', 'NYAMI'],
+  stereo: ['SOUND LAB', '精细调音'],
 } as const;
 
 /** 根据栏目布局标题和独立插画，动态字号可把横排标题撑高。 */
@@ -377,15 +357,6 @@ export function JournalHeading({
 const styles = StyleSheet.create({
   layer: {...StyleSheet.absoluteFillObject, overflow: 'hidden'},
   fill: {width: '100%', height: '100%'},
-  reel: {
-    position: 'absolute',
-    width: 10,
-    height: 10,
-    marginLeft: -5,
-    marginTop: -5,
-    borderRadius: 5,
-    backgroundColor: '#2D2522',
-  },
   disc: {
     position: 'absolute',
     left: '55%',
