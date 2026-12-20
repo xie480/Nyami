@@ -319,6 +319,8 @@ export async function setupPlayer() {
         Capability.Pause,
         Capability.SkipToNext,
         Capability.SkipToPrevious,
+        // Android 根据通知操作注册媒体会话，缺少 Stop 时系统停止键不会送达。
+        Capability.Stop,
       ],
       progressUpdateEventInterval: config.playback.progressUpdateIntervalSeconds,
     });
@@ -1167,12 +1169,31 @@ async function autoCache(bvid: string, cid?: number) {
   } catch {}
 }
 
+/** 恢复当前曲目。系统停止会清空原生索引，因此按本地队列重新装载。 */
 export async function resumePlayback(): Promise<void> {
   if (playbackIntent) return;
   const audioRevision = beginAudioTransition();
-  await withNativeQueueMutation(async () => {
-    await playTrackWithFadeIn(audioRevision);
-  }).catch(() => {});
+  try {
+    const {state} = await TrackPlayer.getPlaybackState();
+    if (audioRevision !== audioTransitionRevision) return;
+    if (state === State.Stopped) {
+      const player = usePlayerStore.getState();
+      if (player.queue.length === 0) return;
+      const version = await loadQueue(
+        player.queue,
+        player.currentBvid ?? undefined,
+      );
+      if (!version) {
+        throw new Error('当前播放列表无法恢复');
+      }
+      return;
+    }
+    await withNativeQueueMutation(async () => {
+      await playTrackWithFadeIn(audioRevision);
+    });
+  } catch (error) {
+    LoggerService.error('TrackPlayer', 'resumePlayback', '恢复播放失败', error);
+  }
 }
 
 let lastSkipToastTime = 0;
