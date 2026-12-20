@@ -15,6 +15,7 @@ let mockUserId: string | null;
 let mockWindowDimensions: {height: number; width: number; fontScale: number};
 
 // 队列测试只模拟列表需要的原生接口，SVG 动画由 PixelScene 专项覆盖。
+jest.mock('../../src/components/PixelStatus', () => ({PixelPulse: 'PixelPulse'}));
 jest.mock('../../src/components/PixelScene', () => ({ListeningCat: 'ListeningCat'}));
 jest.mock('react-native', () => {
   const ReactMock = require('react');

@@ -1,7 +1,7 @@
+import {PixelPulse} from '../components/PixelStatus';
 import {JournalHeading} from '../components/PixelScene';
 import React, {useCallback, useState} from 'react';
 import {
-  ActivityIndicator,
   Alert,
   RefreshControl,
   ScrollView,
@@ -494,7 +494,7 @@ export const DiscoverScreen = ({navigation}: any) => {
               opacity: !uid || refreshing ? 0.5 : 1,
             }}>
             {refreshing ? (
-              <ActivityIndicator size="small" color={t.colors.primary} />
+              <PixelPulse color={t.colors.primary} />
             ) : (
               <Icon
                 accessible={false}
@@ -634,7 +634,7 @@ export const DiscoverScreen = ({navigation}: any) => {
                 alignItems: 'center',
               }}>
               {refreshing ? (
-                <ActivityIndicator color={t.colors.primary} />
+                <PixelPulse color={t.colors.primary} />
               ) : (
                 <Icon
                   accessible={false}
@@ -791,7 +791,7 @@ export const DiscoverScreen = ({navigation}: any) => {
                 alignItems: 'center',
               }}>
               {refreshing ? (
-                <ActivityIndicator color={t.colors.primary} />
+                <PixelPulse color={t.colors.primary} />
               ) : (
                 <Icon
                   accessible={false}

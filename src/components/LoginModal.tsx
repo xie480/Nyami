@@ -1,3 +1,4 @@
+import {PixelPulse, PixelStatus} from './PixelStatus';
 import {useReducedMotion} from '../hooks/useReducedMotion';
 import {ListeningCat} from './PixelScene';
 /**
@@ -6,7 +7,6 @@ import {ListeningCat} from './PixelScene';
  */
 import React, {useEffect, useRef, useState} from 'react';
 import {
-  ActivityIndicator,
   Modal,
   Platform,
   ScrollView,
@@ -1071,7 +1071,7 @@ export const LoginModal = () => {
               <Text style={styles.title}>保持 B 站登录</Text>
             </View>
             <View style={styles.refreshPanel}>
-              <ActivityIndicator size="large" color={theme.colors.primary} />
+              <PixelStatus state="loading" size={76} />
               <Text style={styles.refreshTitle}>{refreshStatus}</Text>
               <Text style={styles.refreshHint}>
                 正在通过 B 站网页安全更新登录凭证，请稍候。
@@ -1141,10 +1141,7 @@ export const LoginModal = () => {
                       {qrUrl ? (
                         <QRCode value={qrUrl} size={qrSize} ecl="M" />
                       ) : qrBusy ? (
-                        <ActivityIndicator
-                          size="large"
-                          color={theme.colors.primary}
-                        />
+                        <PixelStatus state="loading" size={76} />
                       ) : (
                         <View style={styles.qrUnavailable}>
                           <Text style={styles.qrUnavailableMark}>!</Text>
@@ -1163,8 +1160,7 @@ export const LoginModal = () => {
                     </Text>
                     <View style={styles.statusRow} accessibilityLiveRegion="polite">
                       {qrBusy && (
-                        <ActivityIndicator
-                          size="small"
+                        <PixelPulse
                           color={theme.colors.primary}
                         />
                       )}
@@ -1223,7 +1219,7 @@ export const LoginModal = () => {
                     accessibilityRole="button">
                     <View style={styles.passwordCheckContent}>
                       {loginChecking && (
-                        <ActivityIndicator size="small" color={theme.colors.onPrimary} />
+                        <PixelPulse color={theme.colors.onPrimary} />
                       )}
                       <Text style={styles.passwordCheckText}>
                         {loginChecking
@@ -1264,10 +1260,7 @@ export const LoginModal = () => {
                   />
                   {passwordLoading && !passwordError && (
                     <View pointerEvents="none" style={styles.webViewOverlay}>
-                      <ActivityIndicator
-                        size="large"
-                        color={theme.colors.primary}
-                      />
+                      <PixelStatus state="loading" size={76} />
                       <Text style={styles.webViewLoadingText}>
                         正在安全加载 B 站登录页面…
                       </Text>
@@ -1305,8 +1298,7 @@ export const LoginModal = () => {
                     accessibilityRole="button">
                     <View style={styles.passwordCheckContent}>
                       {loginChecking && (
-                        <ActivityIndicator
-                          size="small"
+                        <PixelPulse
                           color={theme.colors.primary}
                         />
                       )}

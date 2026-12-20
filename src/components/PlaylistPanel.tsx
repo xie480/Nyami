@@ -1,7 +1,8 @@
+import {PixelPulse} from './PixelStatus';
 import {ListeningCat} from './PixelScene';
 // src/components/PlaylistPanel.tsx (refactored)
 import React, { useCallback, memo, useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity as RNTouchableOpacity, FlatList, ListRenderItemInfo, ActivityIndicator, Alert, Platform, ToastAndroid, RefreshControl, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, Modal, TouchableOpacity as RNTouchableOpacity, FlatList, ListRenderItemInfo, Alert, Platform, ToastAndroid, RefreshControl, useWindowDimensions } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../theme';
@@ -643,7 +644,7 @@ export const PlaylistPanel = ({ visible, onClose }: { visible: boolean; onClose:
     if (!loadingMore) return null;
     return (
       <View style={styles.footerLoader}>
-        <ActivityIndicator size="small" color={t.colors.primary} />
+        <PixelPulse color={t.colors.primary} />
         <Text style={[styles.footerText, { color: t.colors.textSub }]}>加载更多…</Text>
       </View>
     );
@@ -657,7 +658,7 @@ export const PlaylistPanel = ({ visible, onClose }: { visible: boolean; onClose:
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
           <Text style={[styles.headerTitle, { color: t.colors.primary, marginRight: 8 }]}>播放列表</Text>
           {queueLoading && (
-            <ActivityIndicator size="small" color={t.colors.primary} style={{ marginRight: 8 }} />
+            <PixelPulse color={t.colors.primary} style={{ marginRight: 8 }} />
           )}
           <IconButton
             name={playMode === 'shuffle' ? 'shuffle' : 'repeat'}

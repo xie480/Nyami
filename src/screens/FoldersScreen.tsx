@@ -603,7 +603,7 @@ export const FoldersScreen = ({ navigation }: any) => {
       ) : error && playlistItems === null ? (
         <ErrorView message={error} onRetry={() => load(true)} />
       ) : searchActive && normalizedSearchQuery.length === 0 ? (
-        <Empty title="搜索全收藏夹" hint={favoriteSearchMode === 'keyword' ? '输入视频标题关键词，查找本机已同步的收藏内容' : '输入 UP 主名称，查找本机已同步的收藏内容'} />
+        <Empty search="idle" title="搜索全收藏夹" hint={favoriteSearchMode === 'keyword' ? '输入视频标题关键词，查找本机已同步的收藏内容' : '输入 UP 主名称，查找本机已同步的收藏内容'} />
       ) : !isGlobalSearch && visiblePlaylistItems!.length === 0 ? (
         <Empty
           title={folderTab === 'owned' ? '还没有自己创建的收藏夹' : folderTab === 'collected' ? '还没有收藏的合集' : '没有可见的收藏夹'}
@@ -611,6 +611,7 @@ export const FoldersScreen = ({ navigation }: any) => {
         />
       ) : isGlobalSearch && filteredVideos.length === 0 ? (
         <Empty
+          search="missing"
           title="没有匹配的收藏内容"
           hint="尝试更换搜索词或切换关键词、作者模式"
         />

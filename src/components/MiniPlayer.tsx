@@ -1,10 +1,10 @@
+import {PixelStatus} from './PixelStatus';
 import React from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -141,12 +141,13 @@ const MiniPlayerComponent: React.FC<MiniPlayerProps> = ({
       </TouchableOpacity>
       <View style={s.actions}>
         {isBufferingOrResolving ? (
-          <ActivityIndicator
-            size="small"
-            color={t.colors.primary}
+          <View
+            accessibilityRole="progressbar"
+            accessibilityState={{busy: true}}
             accessibilityLabel="正在加载音频"
-            style={{width: 48}}
-          />
+            style={{width: 48, alignItems: "center"}}>
+            <PixelStatus state="audio" size={28} />
+          </View>
         ) : (
           <IconButton
             name={isPlaying ? 'pause' : 'play'}

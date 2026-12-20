@@ -1,7 +1,7 @@
+import {PixelPulse, PixelStatus} from '../components/PixelStatus';
 import {SectionCover} from '../components/PixelScene';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Platform,
@@ -515,7 +515,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
         paddingVertical: t.spacing.lg,
         gap: t.spacing.sm,
       }}>
-      <ActivityIndicator size="small" color={t.colors.primary} />
+      <PixelPulse color={t.colors.primary} />
       <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>
         正在加载更多合集…
       </Text>
@@ -612,7 +612,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
               opacity: !uid || refreshingCollections || loadingMore ? 0.5 : 1,
             }}>
             {refreshingCollections || loadingMore ? (
-              <ActivityIndicator size="small" color={t.colors.primary} />
+              <PixelPulse color={t.colors.primary} />
             ) : (
               <Icon
                 accessible={false}
@@ -663,7 +663,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
               paddingHorizontal: t.spacing.lg,
             }}>
             {refreshingCollections ? (
-              <ActivityIndicator color={t.colors.primary} />
+              <PixelStatus state="loading" size={96} />
             ) : (
               <View
                 style={{

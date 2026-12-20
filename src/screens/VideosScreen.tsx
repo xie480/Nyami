@@ -1,3 +1,4 @@
+import {PixelPulse} from '../components/PixelStatus';
 import {useReducedMotion} from '../hooks/useReducedMotion';
 import {PixelScene} from '../components/PixelScene';
 import React, { useEffect, useState, useCallback, useRef, memo } from 'react';
@@ -7,7 +8,6 @@ import {
   TouchableOpacity,
   Text,
   StyleSheet,
-  ActivityIndicator,
   Alert,
   Platform,
   ToastAndroid,
@@ -548,8 +548,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
         </View>
         {/* 增量刷新按钮：点击触发单收藏夹增量同步 */}
         {isRefreshing ? (
-          <ActivityIndicator
-            size="small"
+          <PixelPulse
             color={t.colors.primary}
             accessibilityLabel="正在刷新播放列表"
             style={{ marginLeft: t.spacing.sm, width: 48, height: 48, justifyContent: 'center', alignItems: 'center' }}
@@ -612,7 +611,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
             </View>
             </>
           }
-          ListEmptyComponent={initing || loading ? <Loading /> : error ? <ErrorView message={error} onRetry={loadMore} /> : <Empty title={searchQuery.trim() ? '没有找到匹配的视频' : '播放列表是空的'} hint={searchQuery.trim() ? '试试更短的关键词，或清空搜索查看全部内容' : '收藏视频后，刷新列表即可查看'} />}
+          ListEmptyComponent={initing || loading ? <Loading /> : error ? <ErrorView message={error} onRetry={loadMore} /> : <Empty search={searchQuery.trim() ? 'missing' : undefined} title={searchQuery.trim() ? '没有找到匹配的视频' : '播放列表是空的'} hint={searchQuery.trim() ? '试试更短的关键词，或清空搜索查看全部内容' : '收藏视频后，刷新列表即可查看'} />}
           renderItem={({ item, index }) => (
             <VideoItem
               item={item}
@@ -649,7 +648,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
           ListFooterComponent={
             hasMore && loading ? (
               <View style={s.footer}>
-                <ActivityIndicator color={t.colors.primary} />
+                <PixelPulse color={t.colors.primary} />
               </View>
             ) : !hasMore && displayedList.length > 0 ? (
               <View style={s.footer}>

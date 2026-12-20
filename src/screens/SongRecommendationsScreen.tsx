@@ -1,8 +1,8 @@
+import {PixelPulse, PixelStatus} from '../components/PixelStatus';
 import {State, usePlaybackState} from 'react-native-track-player';
 import {JournalHeading} from '../components/PixelScene';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Platform,
@@ -353,7 +353,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
         gap: t.spacing.sm,
         paddingVertical: t.spacing.lg,
       }}>
-      <ActivityIndicator size="small" color={t.colors.primary} />
+      <PixelPulse color={t.colors.primary} />
       <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>
         正在加载更多歌曲…
       </Text>
@@ -429,7 +429,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
               opacity: !uid || refreshing ? 0.5 : 1,
             }}>
             {refreshing ? (
-              <ActivityIndicator size="small" color={t.colors.primary} />
+              <PixelPulse color={t.colors.primary} />
             ) : (
               <Icon
                 accessible={false}
@@ -477,7 +477,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
               paddingHorizontal: t.spacing.lg,
             }}>
             {refreshing ? (
-              <ActivityIndicator color={t.colors.primary} />
+              <PixelStatus state="loading" size={96} />
             ) : (
               <View
                 style={{

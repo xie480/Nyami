@@ -1,5 +1,6 @@
+import {PixelPulse} from '../PixelStatus';
 import React from 'react';
-import {ActivityIndicator, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {IconButton} from '../IconButton';
 import {AlbumTheme} from '../../utils/albumTheme';
@@ -53,7 +54,7 @@ export const TrackInfo: React.FC<Props> = ({
           onPress={onFavorite}
           style={styles.savedFavorite}>
           {favoriteLoading ? (
-            <ActivityIndicator size="small" color={theme.primaryAccent} />
+            <PixelPulse color={theme.primaryAccent} />
           ) : (
             <Icon name="heart" size={21} color={theme.primaryAccent} />
           )}

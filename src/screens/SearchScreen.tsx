@@ -1,3 +1,4 @@
+import {PixelPulse, PixelStatus} from '../components/PixelStatus';
 import {useReducedMotion} from '../hooks/useReducedMotion';
 import {JournalHeading} from '../components/PixelScene';
 import React, {
@@ -9,7 +10,6 @@ import React, {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Modal,
@@ -678,6 +678,7 @@ export const SearchScreen = ({navigation}: any) => {
   const glassBorder = t.glass?.colors.glass.border ?? t.colors.divider;
   const results: Array<OnlineVideoSearchResult | FavoriteVideo> =
     mode === 'bilibili' ? sortedOnlineResults : filteredFavorites;
+  const hasSearched = mode === 'bilibili' ? didSearch : query.trim().length > 0;
   const isLoadingResults =
     onlineLoading ||
     (mode === 'favorites' && (favoriteLoading || query !== deferredQuery));
@@ -1249,7 +1250,7 @@ export const SearchScreen = ({navigation}: any) => {
                   opacity: onlineLoading ? 0.5 : 1,
                 }}>
                 {onlineLoading ? (
-                  <ActivityIndicator color={t.colors.primary} />
+                  <PixelPulse color={t.colors.primary} />
                 ) : (
                   <Text
                     style={{
@@ -1270,7 +1271,7 @@ export const SearchScreen = ({navigation}: any) => {
           ListHeaderComponent={listHeader}
           refreshControl={
             <RefreshControl
-              refreshing={mode === 'bilibili' ? onlineLoading : favoriteLoading}
+              refreshing={results.length > 0 && (mode === 'bilibili' ? onlineLoading : favoriteLoading)}
               onRefresh={() => {
                 if (mode === 'bilibili') {
                   void refreshOnlineResults();
@@ -1316,25 +1317,10 @@ export const SearchScreen = ({navigation}: any) => {
                 paddingVertical: t.spacing.xxl,
                 paddingHorizontal: t.spacing.md,
               }}>
-              {isLoadingResults ? (
-                <ActivityIndicator color={t.colors.primary} />
+              {error && !isLoadingResults ? (
+                <Icon accessible={false} name="wifi-off" size={36} color={t.colors.textSub}/>
               ) : (
-                <View
-                  style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 5,
-                    backgroundColor: t.colors.surfaceHigh,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <Icon
-                    accessible={false}
-                    name={error ? 'wifi-off' : 'magnify'}
-                    size={30}
-                    color={t.colors.textSub}
-                  />
-                </View>
+                <PixelStatus state={isLoadingResults ? 'searching' : hasSearched ? 'missing' : 'idle'} />
               )}
               <Text
                 style={{
@@ -1413,7 +1399,7 @@ export const SearchScreen = ({navigation}: any) => {
               <View
                 style={{paddingVertical: t.spacing.lg, alignItems: 'center'}}>
                 {isLoadingResults ? (
-                  <ActivityIndicator color={t.colors.primary} />
+                  <PixelPulse color={t.colors.primary} />
                 ) : (
                   <Text
                     style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>

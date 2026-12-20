@@ -1,3 +1,4 @@
+import {PixelPulse, PixelStatus} from '../../src/components/PixelStatus';
 import React from 'react';
 import {Animated, AppState, Image} from 'react-native';
 import {afterEach, describe, expect, it, jest} from '@jest/globals';
@@ -97,6 +98,58 @@ describe('像素唱片馆', () => {
     loop.start.mockClear();
     act(() => screen.update(<PixelScene scene="sunset" />));
     expect(loop.start).not.toHaveBeenCalled();
+    act(() => screen.unmount());
+  });
+});
+
+describe('像素等待反馈', () => {
+  /** 请求完成后卸载忙碌态，验证动画不驻留。 */
+  it.each(['searching', 'loading', 'audio'] as const)(
+    '%s 随请求结束停止',
+    state => {
+      const loop = {start: jest.fn(), stop: jest.fn(), reset: jest.fn()};
+      const createLoop = jest.spyOn(Animated, 'loop').mockReturnValue(loop);
+      let screen!: ReactTestRenderer;
+      act(() => {
+        screen = renderer.create(<PixelStatus state={state} />);
+      });
+      expect(createLoop).toHaveBeenCalledTimes(1);
+      loop.stop.mockClear();
+      act(() => screen.update(<PixelStatus state="missing" />));
+      expect(loop.stop).toHaveBeenCalled();
+      expect(createLoop).toHaveBeenCalledTimes(1);
+      act(() => screen.unmount());
+    },
+  );
+  /** 静态搜索提示不驱动计时器，减少动态效果时仍报告忙碌状态。 */
+  it('不在空态与减少动态效果时启动循环', () => {
+    const loop = jest.spyOn(Animated, 'loop');
+    let screen!: ReactTestRenderer;
+    act(() => {
+      screen = renderer.create(
+        <>
+          <PixelStatus state="idle" />
+          <PixelStatus state="missing" />
+        </>,
+      );
+    });
+    expect(loop).not.toHaveBeenCalled();
+    mockReduced = true;
+    act(() =>
+      screen.update(
+        <>
+          <PixelPulse />
+          <PixelStatus state="audio" size={28} />
+          <PixelStatus state="searching" />
+          <PixelStatus state="loading" />
+        </>,
+      ),
+    );
+    expect(
+      screen.root.findByProps({accessibilityRole: 'progressbar'}).props
+        .accessibilityState.busy,
+    ).toBe(true);
+    expect(loop).not.toHaveBeenCalled();
     act(() => screen.unmount());
   });
 });

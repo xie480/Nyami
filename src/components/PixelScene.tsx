@@ -1,7 +1,7 @@
+import {usePixelPhase} from '../hooks/usePixelPhase';
 import React, {useEffect, useRef} from 'react';
 import {
   Animated,
-  AppState,
   Easing,
   type DimensionValue,
   Image,
@@ -30,44 +30,6 @@ const art = {
   stereo: require('../assets/pixel/stereo.jpg'),
 };
 type Scene = keyof typeof art;
-const cycleMs = 3200;
-
-/** 传入场景可见状态，返回由原生线程驱动的循环进度。 */
-function usePixelPhase(active: boolean) {
-  const phase = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (!active) {
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.timing(phase, {
-        toValue: 1,
-        duration: cycleMs,
-        easing: Easing.linear,
-        useNativeDriver: true,
-        isInteraction: false,
-      }),
-    );
-    /** 只在前台运行，重新进入时从第一帧开始。 */
-    const sync = (state: string) => {
-      loop.stop();
-      if (state === 'active') {
-        loop.reset();
-        loop.start();
-      }
-    };
-    sync(AppState.currentState);
-    const subscription = AppState.addEventListener('change', sync);
-    return () => {
-      subscription.remove();
-      loop.stop();
-      phase.setValue(0);
-    };
-  }, [active, phase]);
-
-  return phase;
-}
-
 /** 以轨道消失点为缩放中心，进入页面时让独立电车图层靠站一次。 */
 function ArrivingTram({moving}: {moving: boolean}) {
   const scale = useRef(new Animated.Value(1)).current;

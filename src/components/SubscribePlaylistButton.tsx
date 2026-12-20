@@ -1,5 +1,6 @@
+import {PixelPulse} from './PixelStatus';
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Alert, Platform, Text, ToastAndroid, TouchableOpacity} from 'react-native';
+import {Alert, Platform, Text, ToastAndroid, TouchableOpacity} from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import type {ImportedPlaylist} from '../types/domain';
 import {useAuthStore} from '../store/authStore';
@@ -101,7 +102,7 @@ export const SubscribePlaylistButton = ({
         opacity: submitting ? 0.78 : 1,
       }}>
       {submitting ? (
-        <ActivityIndicator size="small" color={foregroundColor} />
+        <PixelPulse color={foregroundColor} />
       ) : (
         <Icon name={subscribed ? 'check' : 'plus'} size={compact ? 15 : 17} color={foregroundColor} />
       )}

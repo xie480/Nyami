@@ -1,7 +1,7 @@
+import {PixelPulse} from './PixelStatus';
 import React from 'react';
 import {
-  TouchableOpacity, Text, StyleSheet, ActivityIndicator,
-  ViewStyle, StyleProp,
+  TouchableOpacity, Text, StyleSheet, ViewStyle, StyleProp,
 } from 'react-native';
 import { useTheme } from '../theme';
 
@@ -64,7 +64,7 @@ export const Button: React.FC<Props> = ({
       style={containerStyle}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? t.colors.onPrimary : t.colors.primary} />
+        <PixelPulse color={variant === 'primary' ? t.colors.onPrimary : t.colors.primary} />
       ) : (
         <Text style={[titleStyle, {textAlign: 'center', flexShrink: 1}]}>{title}</Text>
       )}

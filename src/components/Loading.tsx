@@ -1,5 +1,6 @@
+import {PixelStatus} from './PixelStatus';
 import React from 'react';
-import {ActivityIndicator, Text, View} from 'react-native';
+import {Text, View} from 'react-native';
 import {useTheme} from '../theme';
 
 export const Loading: React.FC<{text?: string}> = ({text = '加载中…'}) => {
@@ -16,17 +17,7 @@ export const Loading: React.FC<{text?: string}> = ({text = '加载中…'}) => {
         justifyContent: 'center',
         padding: 28,
       }}>
-      <View
-        style={{
-          width: 64,
-          height: 64,
-          borderRadius: 24,
-          backgroundColor: t.colors.primaryLight,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
-        <ActivityIndicator size="large" color={t.colors.primary} />
-      </View>
+      <PixelStatus state="loading" size={96} />
       <Text
         accessibilityLiveRegion="polite"
         style={{

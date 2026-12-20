@@ -1,6 +1,7 @@
+import {PixelPulse} from '../components/PixelStatus';
 import {PixelScene} from '../components/PixelScene';
 import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, View, Text, StyleSheet, StatusBar, Platform } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, Platform } from 'react-native';
 import { useAuthStore } from '../store/authStore';
 import { useTheme } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -57,7 +58,7 @@ export const SplashScreen = ({ navigation }: any) => {
       <Text style={s.title}>NYAMI</Text>
       <View style={s.iconWrap}><PixelScene scene="tape" /></View>
       <View style={s.status} accessibilityLiveRegion="polite">
-        <ActivityIndicator size="small" color={t.colors.primary} />
+        <PixelPulse color={t.colors.primary} />
         <Text style={s.statusText}>{authReady ? '准备好，开始听歌' : '正在准备你的音乐空间'}</Text>
       </View>
     </View>

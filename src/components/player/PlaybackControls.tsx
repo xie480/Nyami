@@ -1,6 +1,7 @@
+import {PixelStatus} from '../PixelStatus';
 import {useTheme} from '../../theme';
 import React from 'react';
-import {ActivityIndicator, Pressable, StyleSheet, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Animated, {
@@ -131,7 +132,7 @@ export const PlaybackControls: React.FC<Props> = ({
           style={styles.playGradient}>
           <View style={styles.playGlass}>
             {isBusy ? (
-              <ActivityIndicator size="large" color={theme.playForeground} />
+              <PixelStatus state="audio" size={36} color={theme.playForeground}/>
             ) : (
               <MaterialCommunityIcons
                 name={isPlaying ? 'pause' : 'play'}

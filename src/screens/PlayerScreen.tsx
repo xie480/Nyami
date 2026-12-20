@@ -1,10 +1,10 @@
+import {PixelStatus} from '../components/PixelStatus';
 import LinearGradient from 'react-native-linear-gradient';
 import {PixelScene} from '../components/PixelScene';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   Alert,
   AccessibilityInfo,
-  ActivityIndicator,
   AppState,
   Linking,
   Platform,
@@ -383,7 +383,7 @@ export const PlayerScreen = () => {
           translucent
           backgroundColor="transparent"
         />
-        <ActivityIndicator size="large" color={t.colors.primary} />
+        <PixelStatus state="audio" />
         <Text style={[styles.loadingText, {color: t.colors.textSub}]}>正在准备音频</Text>
         <IconButton
           name="chevron-down"

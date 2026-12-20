@@ -7,12 +7,12 @@ import {Slider} from '../../src/components/Slider';
 let mockTrackX = 20;
 let mockTrackWidth = 100;
 
+jest.mock('../../src/components/PixelStatus', () => ({PixelPulse: 'PixelPulse'}));
 jest.mock('react-native', () => {
   const ReactMock = require('react');
   return {
     View: 'View',
     Text: 'Text',
-    ActivityIndicator: 'ActivityIndicator',
     // Model the native touchable contract: disabled controls do not dispatch presses.
     TouchableOpacity: (props: any) =>
       ReactMock.createElement('TouchableOpacity', {
@@ -75,7 +75,7 @@ describe('UI control interaction contracts', () => {
       disabled: true,
     });
     expect(touchable.props.onPress).toBeUndefined();
-    expect(view!.root.findAllByType('ActivityIndicator' as any)).toHaveLength(
+    expect(view!.root.findAllByType('PixelPulse' as any)).toHaveLength(
       1,
     );
     expect(onPress).not.toHaveBeenCalled();
