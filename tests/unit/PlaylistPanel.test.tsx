@@ -176,6 +176,16 @@ describe('PlaylistPanel search result playback', () => {
     return {list: findHostNodes('FlatList')[0], onClose};
   }
 
+  it('从三首收藏中的第二首起播时，首屏仍渲染前一首', () => {
+    mockPlayerState.queue = videos.slice(0, 3);
+    mockPlayerState.currentBvid = videos[1].bvid;
+    mockPlayerState.playContext = {folderId: 1};
+    const {list} = openPanel();
+    expect(list.props.initialScrollIndex).toBe(0);
+    expect(list.props.data).toEqual(videos.slice(0, 3));
+    expect(mockPlayerState.currentBvid).toBe(videos[1].bvid);
+  });
+
   function findHostNodes(type: string) {
     return view!.root.findAll(node => (node.type as unknown) === type);
   }

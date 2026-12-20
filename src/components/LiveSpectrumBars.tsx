@@ -32,7 +32,9 @@ export const LiveSpectrumBars = memo(function LiveSpectrumBars({
 }: Props) {
   const reduced = useReducedMotion();
   const {bins, gain} = useSpectrumEnvelope(spectrum, reduced);
-  const count = width > 60 ? 17 : 7;
+  // 全局卡片仅显示原 17 组的前 14 组，避免将高频空段重新映射到末列。
+  const bandCount = width > 60 ? 17 : 7;
+  const count = bandCount === 17 ? 14 : bandCount;
   const pitch = width / count;
   const stroke = pitch * 0.62;
   let ticks = '';
@@ -41,7 +43,7 @@ export const LiveSpectrumBars = memo(function LiveSpectrumBars({
     const x = (i + 0.5) * pitch;
     const bottom = height - CELL_HEIGHT;
     ticks += `M${x} ${height}v-${CELL_HEIGHT}`;
-    const level = bandLevel(bins, i, count) * gain * bottom;
+    const level = bandLevel(bins, i, bandCount) * gain * bottom;
     for (let offset = CELL_GAP; offset < level; offset += CELL_HEIGHT + CELL_GAP) {
       cells += `M${x} ${bottom - offset}v-${Math.min(CELL_HEIGHT, level - offset)}`;
     }

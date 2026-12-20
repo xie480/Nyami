@@ -33,6 +33,7 @@ import {useReducedMotion} from '../hooks/useReducedMotion';
 const QUEUE_LOAD_AHEAD_TRACKS = 5;
 const EMPTY_PLAYLIST_QUEUE: FavoriteVideo[] = [];
 const QUEUE_ITEM_HEIGHT = 72;
+const QUEUE_HEADER_HEIGHT = 72;
 const QUEUE_ITEM_SPACING = 8;
 const QUEUE_PART_ROW_HEIGHT = 48;
 const QUEUE_PARTS_SPACING = 4;
@@ -180,13 +181,18 @@ export const PlaylistPanel = ({ visible, onClose }: { visible: boolean; onClose:
   const prevBvidRef = useRef(currentBvid);
   const prevPlayModeRef = useRef(playMode);
 
+  // 短队列没有可滚动距离。若从活动项开始虚拟化，Android 会把前面的行留成空白。
+  const firstScreenRows = Math.floor(
+    (panelBounds.maxHeight - panelBounds.paddingBottom - QUEUE_HEADER_HEIGHT) /
+      (itemHeight + QUEUE_ITEM_SPACING),
+  );
   const initialIndex = React.useMemo(() => {
     if (currentBvid && queue.length > 0) {
       const idx = queue.findIndex((v) => v.bvid === currentBvid);
-      return idx >= 0 ? idx : 0;
+      return idx >= firstScreenRows && idx > 0 ? idx : 0;
     }
     return 0;
-  }, [currentBvid, queue]);
+  }, [currentBvid, firstScreenRows, queue]);
 
   // 点击歌曲条目：立即跳转播放
   const handlePress = useCallback(async (bvid: string) => {
@@ -421,7 +427,7 @@ export const PlaylistPanel = ({ visible, onClose }: { visible: boolean; onClose:
           });
         }
       } catch (error) {
-        const message = error instanceof Error ? error.message : '加载 B 站搜索结果失败';
+        const message = error instanceof Error ? error.message : '加载全站搜索结果失败';
         if (Platform.OS === 'android') {
           ToastAndroid.show(message, ToastAndroid.SHORT);
         } else {
