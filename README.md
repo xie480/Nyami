@@ -22,10 +22,35 @@
 
 | 平台 | Release 入口 | 说明 |
 | --- | --- | --- |
-| Windows 桌面端 | [NYAMI PC v1.0.2](https://github.com/xie480/Nyami/releases/tag/desktop-v1.0.2) | Windows x64 NSIS 安装包，双击即可安装 |
 | Android | [Nyami Android v2.0.3](https://github.com/xie480/Nyami/releases/tag/v2.0.3) | 当前 Android 发布版本 |
+| Windows 桌面端 | [NYAMI PC v1.0.2](https://github.com/xie480/Nyami/releases/tag/desktop-v1.0.2) | Windows x64 NSIS 安装包，双击即可安装 |
 
 > Android 端的 UI 重构工程仍在进行中，移动端界面和交互会继续迭代。
+
+## 📱 Android v2.0.3 界面预览
+
+<table align="center" cellpadding="14" cellspacing="0">
+  <tr>
+    <td width="50%" align="center" valign="top"><strong>首页</strong><br/><br/><img src="./resource/v2.0.3/home.jpg" width="240" alt="Android 首页界面"/></td>
+    <td width="50%" align="center" valign="top"><strong>用户画像</strong><br/><br/><img src="./resource/v2.0.3/profile.jpg" width="240" alt="Android 用户画像界面"/></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><strong>收藏夹列表</strong><br/><br/><img src="./resource/v2.0.3/library.jpg" width="240" alt="Android 收藏夹列表界面"/></td>
+    <td width="50%" align="center" valign="top"><strong>收藏夹详情</strong><br/><br/><img src="./resource/v2.0.3/collection-detail.jpg" width="240" alt="Android 收藏夹详情界面"/></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><strong>搜索</strong><br/><br/><img src="./resource/v2.0.3/search.jpg" width="240" alt="Android 搜索界面"/></td>
+    <td width="50%" align="center" valign="top"><strong>歌曲推荐</strong><br/><br/><img src="./resource/v2.0.3/recommendations.jpg" width="240" alt="Android 歌曲推荐界面"/></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><strong>推荐合集</strong><br/><br/><img src="./resource/v2.0.3/collections.jpg" width="240" alt="Android 推荐合集界面"/></td>
+    <td width="50%" align="center" valign="top"><strong>设置</strong><br/><br/><img src="./resource/v2.0.3/settings.jpg" width="240" alt="Android 设置界面"/></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><strong>声音实验室</strong><br/><br/><img src="./resource/v2.0.3/sound-lab.jpg" width="240" alt="Android 声音实验室界面"/></td>
+    <td width="50%" align="center" valign="top"><strong>播放界面</strong><br/><br/><img src="./resource/v2.0.3/player.jpg" width="240" alt="Android 播放界面"/></td>
+  </tr>
+</table>
 
 ## 🖥️ Windows 桌面端预览
 
@@ -44,28 +69,6 @@ Windows 桌面端已提供独立 Release，包含音乐库、收藏夹详情、�
     <td colspan="2" align="center"><strong>沉浸式播放</strong><br/><img src="./resource/windows/now-playing.png" width="880" alt="Windows 沉浸式播放界面"/></td>
   </tr>
 </table>
-
-## 📱 v2.0.0 界面预览
-
-<table align="center">
-  <tr>
-    <td align="center"><strong>首页</strong><br/><img src="./resource/v2.0.0/首页界面.png" width="280" alt="首页界面"/></td>
-    <td align="center"><strong>个性化歌曲推荐</strong><br/><img src="./resource/v2.0.0/个性化歌曲推荐界面.png" width="280" alt="个性化歌曲推荐界面"/></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>用户画像</strong><br/><img src="./resource/v2.0.0/用户画像界面.png" width="280" alt="用户画像界面"/></td>
-    <td align="center"><strong>搜索</strong><br/><img src="./resource/v2.0.0/搜索界面.png" width="280" alt="搜索界面"/></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>收藏夹列表</strong><br/><img src="./resource/v2.0.0/收藏夹列表界面.png" width="280" alt="收藏夹列表界面"/></td>
-    <td align="center"><strong>收藏夹详情</strong><br/><img src="./resource/v2.0.0/收藏夹详细界面.png" width="280" alt="收藏夹详细界面"/></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>播放界面</strong><br/><img src="./resource/v2.0.0/播放界面.png" width="280" alt="播放界面"/></td>
-    <td align="center"><strong>声音实验室</strong><br/><img src="./resource/v2.0.0/声音实验室界面.png" width="280" alt="声音实验室界面"/></td>
-  </tr>
-</table>
-
 ---
 
 # ✨ 项目简介
