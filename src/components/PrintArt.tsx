@@ -92,7 +92,7 @@ function pct(value: number, total: number): DimensionValue {
   return ((value * 100) / total + '%') as DimensionValue;
 }
 /** 按场景叠加局部透明帧，离开页面或减少动态效果时只保留原画。 */
-export function PrintArt({scene}: {scene: Scene}) {
+export function PrintArt({scene, animate = true}: {scene: Scene; animate?: boolean}) {
   const [source, w, h] = slices[scene];
   const focused = useIsFocused();
   const reduced = useReducedMotion();
@@ -105,7 +105,7 @@ export function PrintArt({scene}: {scene: Scene}) {
     );
     return () => subscription.remove();
   }, []);
-  const moving = focused && foreground && !reduced;
+  const moving = animate && focused && foreground && !reduced;
   const active = moving && !!patches[scene];
   const phase = usePixelPhase(active, scene === 'cassette' ? 3400 : 7600);
   const range = [0, 0.25, 0.5, 0.75, 1];

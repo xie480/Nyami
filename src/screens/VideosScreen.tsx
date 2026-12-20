@@ -527,7 +527,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
 
   const collectionHeader = (
     <View>
-<View style={{aspectRatio:360/152,backgroundColor:'#34241f',overflow:'hidden'}}><View style={{height:'49.4%'}}><PrintArt scene="store"/></View><View style={{position:'absolute',bottom:0,left:0,height:'51%',width:'40%',overflow:'hidden'}}><View style={{position:'absolute',bottom:0,left:0,width:'250%',aspectRatio:360/152}}><PixelScene scene="shop"/></View></View><View style={{position:'absolute',bottom:0,right:0,height:'51%',width:'60.4%'}}><PrintArt scene="window"/></View>
+<View style={{aspectRatio:360/152,backgroundColor:'#34241f',overflow:'hidden'}}><View style={{height:'49.4%'}}><PrintArt scene="store" animate={false}/></View><View style={{position:'absolute',bottom:0,left:0,height:'51%',width:'40%',overflow:'hidden'}}><View style={{position:'absolute',bottom:0,left:0,width:'250%',aspectRatio:360/152}}><PixelScene scene="shop" active={false}/></View></View><View style={{position:'absolute',bottom:0,right:0,height:'51%',width:'60.4%'}}><PrintArt scene="window" animate={false}/></View>
         <LinearGradient
           pointerEvents="none"
 colors={['#160A0500','#160A05B0','#160A0500']} start={{x:0.4,y:0}} end={{x:0.75,y:1}}

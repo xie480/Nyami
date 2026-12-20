@@ -1,3 +1,4 @@
+import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import {PixelPulse, PixelStatus} from '../components/PixelStatus';
 import {useReducedMotion} from '../hooks/useReducedMotion';
 import {RunningCat} from '../components/PixelScene';
@@ -40,6 +41,7 @@ import {
 } from '../services/favoriteService';
 import {importedPlaylistService} from '../services/importedPlaylistService';
 import {
+  type OnlineVideoSearchCriteria,
   fetchOnlineVideoSearchPage,
   getOnlineSearchRefreshKey,
   sortOnlineVideoSearchResults,
@@ -73,6 +75,9 @@ import type {
 type SearchMode = 'bilibili' | 'favorites';
 type SearchSort = OnlineVideoSearchSort;
 
+const PAGE_PREFETCH_RATIO = 0.25;
+const MIN_SWIPE_DISTANCE = 32;
+
 const SORT_OPTIONS: Array<{key: SearchSort; title: string}> = [
   {key: 'relevance', title: '综合推荐'},
   {key: 'newest', title: '最新发布'},
@@ -80,7 +85,7 @@ const SORT_OPTIONS: Array<{key: SearchSort; title: string}> = [
   {key: 'durationAsc', title: '时长从短到长'},
 ];
 
-/** 独立承接 B 站全站搜索与本地全收藏搜索，在线结果仍复用平台收藏写入服务。 */
+/** 独立承接平台全站搜索与本地全收藏搜索，在线结果仍复用平台收藏写入服务。 */
 export const SearchScreen = ({navigation}: any) => {
   const t = useTheme();
   const reducedMotion = useReducedMotion();
@@ -118,6 +123,12 @@ export const SearchScreen = ({navigation}: any) => {
   const requestController = useRef<AbortController | null>(null);
   const onlineLoadingRef = useRef(false);
   const onlineEndReachedArmedRef = useRef(false);
+  const scrollOffset = useRef(0);
+  const [contentHeight, setContentHeight] = useState(0);
+  const [listHeight, setListHeight] = useState(0);
+  // 下一页沿用已提交的查询，避免输入框中的草稿混入当前列表。
+  const submitted = useRef<OnlineVideoSearchCriteria | null>(null);
+  const completedPage = useRef(0);
   const favoriteRequestId = useRef(0);
   const favoriteRequestController = useRef<AbortController | null>(null);
   const recommendationDurationFilterEnabled = useSettingsStore(
@@ -243,15 +254,29 @@ export const SearchScreen = ({navigation}: any) => {
 
   const runOnlineSearch = useCallback(
     async (page = 1) => {
-      const keyword = query.trim() || tagFilter.trim();
+      const criteria = page > 1 ? submitted.current : {
+        keyword: query.trim() || tagFilter.trim(),
+        tagFilter: tagFilter.trim(),
+        sort,
+        durationLimitSeconds: recommendationDurationFilterEnabled
+          ? recommendationDurationLimitMinutes * 60
+          : null,
+      };
+      if (!criteria || (page > 1 && page !== completedPage.current + 1)) return;
+      const {keyword} = criteria;
       if (!keyword) {
+        requestController.current?.abort();
+        requestId.current += 1;
+        onlineLoadingRef.current = false;
+        setOnlineLoading(false);
+        setOnlineHasMore(false);
         setError('请输入视频关键词，或填写 tag 条件后搜索');
         setOnlineResults([]);
         setDidSearch(false);
         return;
       }
       if (!uid) {
-        setError('请先登录 B 站账号后再搜索');
+        setError('请先登录账号后再搜索');
         return;
       }
       if (page > 1 && onlineLoadingRef.current) {
@@ -270,19 +295,13 @@ export const SearchScreen = ({navigation}: any) => {
       setError(null);
       if (page === 1) {
         setOnlineResults([]);
+        setOnlineHasMore(false);
         setDidSearch(false);
       }
 
       try {
         const response = await fetchOnlineVideoSearchPage(
-          {
-            keyword,
-            tagFilter: tagFilter.trim(),
-            sort,
-            durationLimitSeconds: recommendationDurationFilterEnabled
-              ? recommendationDurationLimitMinutes * 60
-              : null,
-          },
+          criteria,
           page,
           controller.signal,
         );
@@ -292,14 +311,8 @@ export const SearchScreen = ({navigation}: any) => {
         ) {
           return;
         }
-        const criteria = {
-          keyword,
-          tagFilter: tagFilter.trim(),
-          sort,
-          durationLimitSeconds: recommendationDurationFilterEnabled
-            ? recommendationDurationLimitMinutes * 60
-            : null,
-        };
+        submitted.current = criteria;
+        completedPage.current = page;
         const refreshKey = getOnlineSearchRefreshKey(criteria);
         const playerState = usePlayerStore.getState();
         if (page === 1 && playerState.playContext?.refreshKey === refreshKey) {
@@ -335,7 +348,7 @@ export const SearchScreen = ({navigation}: any) => {
           !controller.signal.aborted
         ) {
           setError(
-            searchError instanceof Error ? searchError.message : 'B 站搜索失败',
+            searchError instanceof Error ? searchError.message : '全站搜索失败',
           );
         }
       } finally {
@@ -407,6 +420,8 @@ export const SearchScreen = ({navigation}: any) => {
       const results = Array.from(refreshedResults.values());
       const fetchedPage = Math.min(targetPage, page);
       setOnlineResults(results);
+      submitted.current = criteria;
+      completedPage.current = fetchedPage;
       setOnlinePage(fetchedPage);
       setOnlineHasMore(hasMore);
       setDidSearch(true);
@@ -434,7 +449,7 @@ export const SearchScreen = ({navigation}: any) => {
         setError(
           refreshError instanceof Error
             ? refreshError.message
-            : '刷新 B 站搜索结果失败',
+            : '刷新搜索结果失败',
         );
       }
     } finally {
@@ -483,6 +498,8 @@ export const SearchScreen = ({navigation}: any) => {
         }
 
         setOnlineResults(snapshot.results);
+        submitted.current = snapshot.criteria;
+        completedPage.current = snapshot.page;
         setOnlinePage(snapshot.page);
         setOnlineHasMore(snapshot.hasMore);
         setDidSearch(true);
@@ -574,7 +591,7 @@ export const SearchScreen = ({navigation}: any) => {
           mode === 'bilibili'
             ? sortedOnlineResults.map(searchVideoToFavoriteVideo)
             : filteredFavorites;
-        const onlineCriteria = {
+        const onlineCriteria = submitted.current ? {...submitted.current, sort} : {
           keyword: query.trim() || tagFilter.trim(),
           tagFilter: tagFilter.trim(),
           sort,
@@ -697,6 +714,25 @@ export const SearchScreen = ({navigation}: any) => {
     setMode(nextMode);
     setError(null);
   };
+
+  /** 每次向下浏览最多提交一页，空页或网络失败也允许用户再次触发。 */
+  const loadNextPage = () => {
+    if (mode !== 'bilibili' || !didSearch || !onlineHasMore || onlineLoadingRef.current) return;
+    onlineEndReachedArmedRef.current = false;
+    void runOnlineSearch(onlinePage + 1);
+  };
+
+  // 过滤后不足一屏时，Android 不派发滚动事件。仅为这种情况识别一次向上手势。
+  const shortList = mode === 'bilibili' && onlineHasMore &&
+    listHeight > 0 && contentHeight <= listHeight + 1;
+  const shortListSwipe = Gesture.Pan()
+    .enabled(shortList && !onlineLoading)
+    .activeOffsetY(-MIN_SWIPE_DISTANCE)
+    .failOffsetY(MIN_SWIPE_DISTANCE)
+    .runOnJS(true)
+    .onEnd((_event, success) => {
+      if (success) loadNextPage();
+    });
 
   const resultItem = (item: OnlineVideoSearchResult | FavoriteVideo) => {
     const isOnline = mode === 'bilibili';
@@ -868,25 +904,29 @@ const listHeader=(<View>
         translucent
         backgroundColor="transparent"
       />
-<View style={{paddingTop:Math.max(0,Math.max(insets.top,StatusBar.currentHeight??0)-t.spacing.lg)}}><Masthead onProfile={()=>navigation.navigate('TagRecommendations')}/></View>
+<View style={{paddingTop:Math.max(insets.top,StatusBar.currentHeight??0)}}><Masthead onProfile={()=>navigation.navigate('TagRecommendations')}/></View>
 <View style={{flex:1,width:'100%',maxWidth:760,alignSelf:'center',paddingHorizontal:13}}>
-<View style={[row,{height:26}]}><Text style={{fontSize:9,fontFamily:'serif',letterSpacing:2,color:c.text}}>01 / DISCOVER</Text><View style={{flex:1,height:25}}><PrintArt scene="sakura"/></View></View>
+<View style={[row,{height:26}]}><Text style={{fontSize:9,fontFamily:'serif',letterSpacing:2,color:c.text}}>DISCOVER</Text><View style={{flex:1,height:25}}><PrintArt scene="sakura"/></View></View>
 <View style={[row,{height:42,gap:10}]}>
 <IconButton name="arrow-left" onPress={()=>navigation.goBack()} style={{minWidth:24,padding:0,minHeight:38}} size={20}/>
-{(['bilibili','favorites'] as const).map((type,i)=><TouchableOpacity key={type} accessibilityRole="tab" accessibilityState={{selected:mode===type}} hitSlop={6} onPress={()=>switchSearchMode(type)}><Text style={{fontFamily:'serif',fontSize:type===mode?18:13,fontWeight:type===mode?'700':'400',color:type===mode?c.text:c.textSub}}>{i?' /  收藏夹搜索':'B站全站搜索'}</Text></TouchableOpacity>)}</View>
+{(['bilibili','favorites'] as const).map((type,i)=><TouchableOpacity key={type} accessibilityRole="tab" accessibilityState={{selected:mode===type}} hitSlop={6} onPress={()=>switchSearchMode(type)}><Text style={{fontFamily:'serif',fontSize:type===mode?18:13,fontWeight:type===mode?'700':'400',color:type===mode?c.text:c.textSub}}>{i?'收藏夹搜索':'全站搜索'}</Text></TouchableOpacity>)}</View>
 <View style={[row,{borderWidth:.7,borderColor:c.textSub,borderRadius:5,height:34,paddingLeft:8,paddingRight:3,gap:6}]}>
 <Icon name="magnify" size={18} color={c.text}/>
-<TextInput value={query} onChangeText={setQuery} onSubmitEditing={()=>mode==='bilibili'&&runOnlineSearch(1)} returnKeyType="search" accessibilityLabel={mode==='bilibili'?'B 站搜索关键词':'搜索收藏'} placeholder={mode==='bilibili'?'搜索视频、音乐、UP 主':favoriteSearchMode==='keyword'?'输入视频标题':'输入 UP 主名称'} placeholderTextColor={c.textHint} style={{flex:1,padding:0,color:c.text,fontSize:13}}/>
+<TextInput value={query} onChangeText={setQuery} onSubmitEditing={()=>mode==='bilibili'&&runOnlineSearch(1)} returnKeyType="search" accessibilityLabel={mode==='bilibili'?'全站搜索关键词':'搜索收藏'} placeholder={mode==='bilibili'?'搜索视频、音乐、创作者':favoriteSearchMode==='keyword'?'输入视频标题':'输入创作者名称'} placeholderTextColor={c.textHint} style={{flex:1,padding:0,color:c.text,fontSize:13}}/>
 {!!query&&<IconButton name="close-circle" size={15} style={{minWidth:30,minHeight:28,padding:0}} onPress={()=>setQuery('')} accessibilityLabel="清空搜索关键词"/>}
 {mode==='bilibili'&&<TouchableOpacity accessibilityRole="button" disabled={onlineLoading} hitSlop={5} onPress={()=>{Keyboard.dismiss();void runOnlineSearch(1)}} style={{height:26,width:49,alignItems:'center',justifyContent:'center',backgroundColor:c.primary,borderRadius:4}}>{onlineLoading?<PixelPulse color={c.onPrimary}/>:<Text style={{color:c.onPrimary,fontSize:12}}>搜索</Text>}</TouchableOpacity>}
 </View>
+        <GestureDetector gesture={shortListSwipe}>
+        <View collapsable={false} style={{flex: 1}}>
         <FlatList
+          scrollEnabled={!shortList}
+          onContentSizeChange={(_, height) => setContentHeight(height)}
           style={{flex: 1}}
           data={results}
           ListHeaderComponent={listHeader}
           refreshControl={
             <RefreshControl
-              refreshing={results.length > 0 && (mode === 'bilibili' ? onlineLoading : favoriteLoading)}
+              refreshing={results.length > 0 && (mode === 'bilibili' ? onlineLoading && !onlineHasMore : favoriteLoading)}
               onRefresh={() => {
                 if (mode === 'bilibili') {
                   void refreshOnlineResults();
@@ -906,23 +946,21 @@ const listHeader=(<View>
           initialNumToRender={8}
           maxToRenderPerBatch={8}
           windowSize={7}
-          onScrollBeginDrag={() => {
-            if (mode === 'bilibili') {
-              onlineEndReachedArmedRef.current = true;
+          onLayout={event => setListHeight(event.nativeEvent.layout.height)}
+          onScrollBeginDrag={event => {
+            scrollOffset.current = event.nativeEvent.contentOffset.y;
+            onlineEndReachedArmedRef.current = !onlineLoadingRef.current;
+          }}
+          onScroll={({nativeEvent: {contentOffset, contentSize, layoutMeasurement}}) => {
+            const advancing = contentOffset.y > scrollOffset.current;
+            scrollOffset.current = contentOffset.y;
+            const remaining = contentSize.height - layoutMeasurement.height - contentOffset.y;
+            if (onlineEndReachedArmedRef.current && advancing &&
+                remaining <= layoutMeasurement.height * PAGE_PREFETCH_RATIO) {
+              loadNextPage();
             }
           }}
-          onEndReached={() => {
-            if (
-              mode === 'bilibili' &&
-              didSearch &&
-              onlineHasMore &&
-              onlineEndReachedArmedRef.current
-            ) {
-              onlineEndReachedArmedRef.current = false;
-              void runOnlineSearch(onlinePage + 1);
-            }
-          }}
-          onEndReachedThreshold={0.45}
+          scrollEventThrottle={64}
           contentContainerStyle={{flexGrow: 1, paddingBottom: 24}}
           ListEmptyComponent={
             <View
@@ -948,7 +986,7 @@ const listHeader=(<View>
                 }}>
                 {isLoadingResults
                   ? mode === 'bilibili'
-                    ? '正在搜索 B 站内容…'
+                    ? '正在搜索内容…'
                     : '正在读取收藏…'
                   : error
                   ? '暂时无法显示结果'
@@ -973,8 +1011,8 @@ const listHeader=(<View>
                     ? '请根据上方提示检查后重试。'
                     : mode === 'bilibili'
                     ? didSearch
-                      ? '试试其他关键词，或放宽标签与时长条件。'
-                      : '输入关键词或兴趣标签，发现 B 站音乐视频。'
+                      ? onlineHasMore ? '本页暂无匹配项，上滑或点击下方按钮继续查找。' : '试试其他关键词，或放宽标签与时长条件。'
+                      : '输入关键词或兴趣标签，发现音乐视频。'
                     : query.trim()
                     ? '试试其他关键词，或切换标题与作者搜索。'
                     : '支持搜索本机已同步的收藏视频。'}
@@ -1010,23 +1048,24 @@ const listHeader=(<View>
             </View>
           }
           ListFooterComponent={
-            results.length > 0 ? (
+            results.length > 0 || (mode === 'bilibili' && didSearch && onlineHasMore) ? (
               <View
                 style={{paddingVertical: t.spacing.lg, alignItems: 'center'}}>
                 {isLoadingResults ? (
                   <PixelPulse color={t.colors.primary} />
+                ) : mode === 'bilibili' && onlineHasMore ? (
+                  <TouchableOpacity accessibilityRole="button" onPress={loadNextPage} style={{minHeight: 44, justifyContent: 'center'}}>
+                    <Text style={{color: t.colors.primary}}>{error ? '重试加载下一页' : `已查 ${onlinePage} 页 · 加载更多结果 ↓`}</Text>
+                  </TouchableOpacity>
                 ) : (
-                  <Text
-                    style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>
-                    {mode === 'bilibili' && onlineHasMore
-                      ? '继续下滑，发现更多结果'
-                      : '已显示全部结果'}
-                  </Text>
+                  <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>已显示全部结果</Text>
                 )}
               </View>
             ) : null
           }
         />
+        </View>
+        </GestureDetector>
       </View>
 
       <Modal

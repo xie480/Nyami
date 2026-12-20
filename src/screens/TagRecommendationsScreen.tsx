@@ -699,8 +699,8 @@ paddingHorizontal:9,
           showsVerticalScrollIndicator={false}>
 <View style={{flexDirection:'row',alignItems:'center',paddingBottom:6,borderBottomWidth:.6,borderColor:t.colors.divider}}>
 <View style={{flex:1,borderLeftWidth:4,borderColor:t.colors.primary,paddingLeft:9}}><Text accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{fontFamily:'serif',fontWeight:'700',fontSize:31,color:t.colors.text}}>用户画像</Text><Text numberOfLines={1} adjustsFontSizeToFit style={{fontFamily:'serif',letterSpacing:2,fontSize:9,color:t.colors.text}}>LISTENING DNA</Text></View>
-<View style={{width:'53%',aspectRatio:181/64}}><PrintArt scene="fuji"/></View></View>
-<View style={{flexDirection:'row',alignItems:'center',marginTop:5}}><View style={{flex:1,paddingLeft:4}}><Text style={{fontFamily:'serif',fontWeight:'700',fontSize:21,color:t.colors.text}}>我的听歌偏好</Text><Text style={{fontSize:11,color:t.colors.textSub,marginTop:5}}>已同步 <Text style={{color:t.colors.primary,fontSize:14,fontWeight:'700'}}>{displayedFavoriteCount}</Text> 个收藏视频。</Text></View><View style={{width:'44%',aspectRatio:151/71}}><PrintArt scene="scope"/></View></View>
+<View style={{width:'53%',aspectRatio:181/64}}><PrintArt scene="fuji" animate={false}/></View></View>
+<View style={{flexDirection:'row',alignItems:'center',marginTop:5}}><View style={{flex:1,paddingLeft:4}}><Text style={{fontFamily:'serif',fontWeight:'700',fontSize:21,color:t.colors.text}}>我的听歌偏好</Text><Text style={{fontSize:11,color:t.colors.textSub,marginTop:5}}>已同步 <Text style={{color:t.colors.primary,fontSize:14,fontWeight:'700'}}>{displayedFavoriteCount}</Text> 个收藏视频。</Text></View><View style={{width:'44%',aspectRatio:151/71}}><PrintArt scene="scope" animate={false}/></View></View>
 <View style={{flexDirection:'row',borderBottomWidth:.6,borderColor:t.colors.divider}}>
             {(
               [

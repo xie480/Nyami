@@ -13,7 +13,6 @@ import {
   Text,
   TextInput,
   StatusBar,
-  BackHandler,
   Modal,
   KeyboardAvoidingView,
   ScrollView,
@@ -38,7 +37,6 @@ import { useAuthStore } from '../store/authStore';
 import { prefetchAudioUrl } from '../services/dataPrefetcher';
 import { useSettingsStore } from '../store/settingsStore';
 import { useImportedPlaylistStore } from '../store/importedPlaylistStore';
-import { useSyncStore } from '../store/syncStore';
 import { useTheme } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type {
@@ -46,11 +44,7 @@ import type {
   ImportedPlaylist,
 } from '../types/domain';
 import FastImage from 'react-native-fast-image';
-import { formatDuration } from '../utils/format';
 import {useNetworkRecoveryRefresh} from '../hooks/useNetworkRecoveryRefresh';
-import {filterFavoriteVideos} from '../utils/favoriteSearch';
-import type {FavoriteSearchMode} from '../utils/favoriteSearch';
-import {getFavoriteSearchRefreshKey} from '../utils/playbackRefreshKey';
 import {useIsFocused} from '@react-navigation/native';
 import {State, usePlaybackState} from 'react-native-track-player';
 import {useSpectrumPoller} from '../hooks/useSpectrumPoller';
@@ -135,8 +129,7 @@ export const FoldersScreen = ({ navigation }: any) => {
   const t = useTheme();
   const isFocused = useIsFocused();
   const reducedMotion = useReducedMotion();
-  const {width, fontScale} = useWindowDimensions();
-  const compactLayout = width < 360 || fontScale > 1.25;
+  const {width} = useWindowDimensions();
   const uid = useAuthStore((s) => s.userId);
   const hiddenFolderIds = useSettingsStore((s) => s.hiddenFolderIds);
   const importedCatalog = useImportedPlaylistStore(s =>
@@ -162,8 +155,6 @@ export const FoldersScreen = ({ navigation }: any) => {
   const [importedSyncError, setImportedSyncError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const insets = useSafeAreaInsets();
-  const syncStatus = useSyncStore((s) => s.syncStatus);
-  const isSyncing = syncStatus === 'syncing';
   const currentBvid = usePlayerStore(state => state.currentBvid);
   const playback = usePlaybackState();
   const isPlaying = playback.state === State.Playing;
@@ -184,10 +175,6 @@ export const FoldersScreen = ({ navigation }: any) => {
     [allFolders, hiddenFolderIds, loadedFoldersUid, uid],
   );
 
-  // 全局搜索关键字
-  const [searchQuery, setSearchQuery] = useState('');
-  const [favoriteSearchMode, setFavoriteSearchMode] = useState<FavoriteSearchMode>('keyword');
-  const [searchActive, setSearchActive] = useState(false);
   const [folderTab, setFolderTab] = useState<'all' | 'owned' | 'collected'>('all');
   const [createFolderVisible, setCreateFolderVisible] = useState(false);
   const [favoriteError, setFavoriteError] = useState<string | null>(null);
@@ -226,21 +213,6 @@ export const FoldersScreen = ({ navigation }: any) => {
   const collectedPlaylistCount = playlistItems?.filter(item => item.origin !== 'owned').length ?? 0;
 
   const visibleGlobalIndex = favoriteService.getGlobalIndex(hiddenFolderIds, visibleSourceKeys);
-  const searchableGlobalIndex = favoriteService.getGlobalIndex(
-    [],
-    importedCatalog.map(source => source.sourceKey),
-  );
-  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
-  const isGlobalSearch = searchActive && normalizedSearchQuery.length > 0;
-  const isGlobalIndexEmpty = searchableGlobalIndex.length === 0;
-  const isSearchDisabled = isSyncing || isGlobalIndexEmpty;
-  const filteredVideos = useMemo(() => {
-    if (!isGlobalSearch) {
-      return [];
-    }
-    return filterFavoriteVideos(searchableGlobalIndex, normalizedSearchQuery, favoriteSearchMode);
-  }, [favoriteSearchMode, isGlobalSearch, normalizedSearchQuery, searchableGlobalIndex]);
-
   const load = useCallback(
     async (force = false) => {
       if (!uid) {
@@ -311,23 +283,10 @@ export const FoldersScreen = ({ navigation }: any) => {
     });
   }, [uid]);
 
-  // 【修复】组件挂载时确保全局索引缓存已加载，并触发重新渲染以更新 isGlobalIndexEmpty
+  // 收藏夹首页的全局随机播放需要等待索引缓存就绪后重新计算
   useEffect(() => {
     loadGlobalIndexCache().then(() => setGlobalIndexReady(true));
   }, []);
-
-  useEffect(() => {
-    const onBackPress = () => {
-      if (searchActive || searchQuery.length > 0) {
-        setSearchQuery('');
-        setSearchActive(false);
-        return true;
-      }
-      return false;
-    };
-    const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
-    return () => subscription.remove();
-  }, [searchActive, searchQuery]);
 
   useEffect(() => {
     StatusBar.setBarStyle(t.isDark ? 'light-content' : 'dark-content');
@@ -375,11 +334,6 @@ export const FoldersScreen = ({ navigation }: any) => {
     setNewFolderTitle('');
     setFavoriteError(null);
     setCreateFolderVisible(true);
-  };
-
-  const cancelSearch = () => {
-    setSearchQuery('');
-    setSearchActive(false);
   };
 
   const statusBarHeight = Platform.OS === 'android' ? Math.max(insets.top, StatusBar.currentHeight ?? 0) : insets.top;
@@ -434,7 +388,7 @@ export const FoldersScreen = ({ navigation }: any) => {
     navigation.navigate('Player');
   };
 
-  const folderTabs = !searchActive && playlistItems !== null ? (
+  const folderTabs = playlistItems !== null ? (
     <View style={{paddingHorizontal: 13, paddingTop: 0}}>
         <View
           style={{
@@ -489,59 +443,14 @@ export const FoldersScreen = ({ navigation }: any) => {
         translucent
         backgroundColor="transparent"
       />
-      {searchActive ? (
-        <View style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingHorizontal: t.spacing.lg,
-          paddingTop: statusBarHeight + t.spacing.sm,
-          paddingBottom: t.spacing.md,
-        }}>
-          <View style={{
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            minHeight: 48,
-            paddingHorizontal: t.spacing.md,
-            borderRadius: t.radius.full,
-            backgroundColor: t.colors.surfaceHigh,
-            opacity: isSearchDisabled ? 0.65 : 1,
-          }}>
-            <Icon name="magnify" size={22} color={t.colors.textHint} />
-            <TextInput
-              autoFocus={searchActive}
-              style={{flex: 1, marginLeft: t.spacing.sm, color: t.colors.text, fontSize: t.fontSize.base, padding: 0}}
-              accessibilityLabel={favoriteSearchMode === 'keyword' ? '收藏视频关键词' : '收藏视频作者'}
-              placeholder={isSyncing ? '索引同步中，暂不可搜索' : isGlobalIndexEmpty ? '全局索引为空，暂不可搜' : favoriteSearchMode === 'keyword' ? '输入视频标题关键词' : '输入 UP 主名称'}
-              placeholderTextColor={t.colors.textHint}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              returnKeyType="search"
-              editable={!isSearchDisabled}
-            />
-            {searchQuery.length > 0 && (
-              <IconButton
-                name="close-circle"
-                accessibilityLabel="清空搜索内容"
-                size={20}
-                color={t.colors.textHint}
-                onPress={() => setSearchQuery('')}
-              />
-            )}
-          </View>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="取消搜索" onPress={cancelSearch} style={s.cancelSearch}>
-            <Text style={{fontSize: t.fontSize.base, color: t.colors.primary}}>取消</Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
 <View style={{paddingTop:statusBarHeight}}><View style={{flexDirection:'row',alignItems:'center',marginHorizontal:12,borderColor:t.colors.divider,borderBottomWidth:0.6}}><Text accessibilityRole='header' style={[s.headerTitle,{fontSize:33}]}>收藏夹</Text><Text style={{flex:1,marginLeft:12,paddingLeft:12,borderLeftWidth:.6,borderColor:t.colors.textSub,fontFamily:'serif',fontSize:10,letterSpacing:2,color:t.colors.text}}>LIBRARY</Text>
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
             <IconButton
               name="magnify"
-              accessibilityLabel="搜索所有收藏内容"
+              accessibilityLabel="全站搜索"
               size={22}
               color={t.colors.text}
-              onPress={() => setSearchActive(true)}
+              onPress={() => navigation.navigate('Search')}
             />
             <IconButton
               name="plus"
@@ -553,36 +462,16 @@ export const FoldersScreen = ({ navigation }: any) => {
             />
           </View>
 </View></View>
-      )}
 
-      {searchActive && (
-        <View style={{flexDirection: 'row', paddingHorizontal: t.spacing.lg, paddingBottom: t.spacing.sm, gap: t.spacing.sm}}>
-          {([
-            {key: 'keyword', title: '关键词'},
-            {key: 'author', title: '作者'},
-          ] as const).map(option => {
-            const selected = favoriteSearchMode === option.key;
-            return (
-              <TouchableOpacity
-                key={option.key}
-                accessibilityRole="tab"
-                accessibilityLabel={`按${option.title}搜索收藏视频`}
-                accessibilityState={{selected}}
-                onPress={() => setFavoriteSearchMode(option.key)}
-                style={{flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: t.radius.full, borderWidth: 1, borderColor: selected ? t.colors.primary : t.colors.divider, backgroundColor: selected ? t.colors.primaryLight : t.colors.surfaceHigh}}>
-                <Text style={{fontSize: t.fontSize.sm, color: selected ? t.colors.primary : t.colors.textSub, fontWeight: selected ? '600' : '400'}}>{option.title}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      )}
 
-      {importedSyncError && !isGlobalSearch && (
+
+
+      {importedSyncError && (
         <Text accessibilityLiveRegion="polite" style={{ color: t.colors.textSub, fontSize: t.fontSize.sm, lineHeight: 20, paddingHorizontal: t.spacing.lg, paddingVertical: t.spacing.sm }}>
           {importedCatalog.length > 0 ? '外部来源同步失败，保留上次目录' : '外部来源同步失败，可下拉重试'}：{importedSyncError}
         </Text>
       )}
-      {error && playlistItems !== null && !isGlobalSearch && (
+      {error && playlistItems !== null && (
         <Text accessibilityLiveRegion="polite" style={{color: t.colors.error, fontSize: t.fontSize.sm, paddingHorizontal: t.spacing.lg, paddingVertical: t.spacing.sm}}>
           收藏夹刷新失败，当前显示已加载内容：{error}
         </Text>
@@ -596,130 +485,10 @@ export const FoldersScreen = ({ navigation }: any) => {
         <Loading />
       ) : error && playlistItems === null ? (
         <ErrorView message={error} onRetry={() => load(true)} />
-      ) : searchActive && normalizedSearchQuery.length === 0 ? (
-        <Empty search="idle" title="搜索全收藏夹" hint={favoriteSearchMode === 'keyword' ? '输入视频标题关键词，查找本机已同步的收藏内容' : '输入 UP 主名称，查找本机已同步的收藏内容'} />
-      ) : !isGlobalSearch && visiblePlaylistItems!.length === 0 ? (
+      ) : visiblePlaylistItems!.length === 0 ? (
         <Empty
           title={folderTab === 'owned' ? '还没有自己创建的收藏夹' : folderTab === 'collected' ? '还没有收藏的合集' : '没有可见的收藏夹'}
           hint="可在设置的收藏夹偏好中选择要显示的来源"
-        />
-      ) : isGlobalSearch && filteredVideos.length === 0 ? (
-        <Empty
-          search="missing"
-          title="没有匹配的收藏内容"
-          hint="尝试更换搜索词或切换关键词、作者模式"
-        />
-      ) : isGlobalSearch ? (
-        <FlatList
-          style={{flex: 1}}
-          contentContainerStyle={s.list}
-          showsVerticalScrollIndicator={false}
-          data={filteredVideos}
-          keyExtractor={(it) => it.bvid}
-          // ========== 性能优化参数 ==========
-          removeClippedSubviews={true}
-          maxToRenderPerBatch={10}
-          windowSize={5}
-          initialNumToRender={10}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          // =================================
-          ListHeaderComponent={
-            <View style={{paddingHorizontal: t.spacing.xs, paddingBottom: t.spacing.sm}}>
-              <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub}}>
-                共 <Text style={{color: t.colors.primary, fontWeight: '600'}}>{filteredVideos.length}</Text> 条收藏内容
-              </Text>
-            </View>
-          }
-          ItemSeparatorComponent={() => <View style={{ height: t.spacing.md }} />}
-          renderItem={({ item }) => {
-            const folderTitle = item.folderIds
-              ?.map(folderId => folders?.find(folder => folder.id === folderId)?.title)
-              .find(Boolean);
-            const sourceTitle = item.sourceKeys
-              ?.map(sourceKey => importedCatalog.find(source => source.sourceKey === sourceKey)?.title)
-              .find(Boolean);
-            const collectionTitle = folderTitle || sourceTitle;
-            return (
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={`播放 ${item.title}，${item.upper?.name || '未知 UP 主'}`}
-                activeOpacity={0.72}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  paddingVertical: t.spacing.sm,
-                  paddingHorizontal: t.spacing.sm,
-                  backgroundColor: t.colors.surface,
-                  borderRadius: t.radius.lg,
-                }}
-                onPress={async () => {
-                const video = item;
-                const playbackContext = {
-                  refreshKey: uid
-                    ? getFavoriteSearchRefreshKey(uid, searchQuery, favoriteSearchMode)
-                    : undefined,
-                  favoriteSearch: uid
-                    ? {uid, keyword: searchQuery.trim(), mode: favoriteSearchMode}
-                    : undefined,
-                };
-                const isCurrentSelection = () =>
-                  usePlayerStore.getState().playContext === playbackContext &&
-                  useAuthStore.getState().userId === uid;
-                try {
-                  // 完整搜索结果属于逻辑队列，原生音频仍由 TrackPlayer 按需缓冲。
-                  const queueVideos = filteredVideos;
-                  setQueue(queueVideos, video.bvid, playbackContext);
-                  // 【P0防闪烁优化】跳转前清空旧播放上下文
-                  usePlayerStore.getState().setResolving(true);
-                  useProgressStore.getState().resetProgress();
-                  prefetchAudioUrl(video.bvid, video.parts?.[0]?.cid).catch(() => {});
-                  const version = await loadQueue(queueVideos, video.bvid);
-                  if (!isCurrentSelection()) return;
-                  if (!version) {
-                    throw new Error(usePlayerStore.getState().playbackError || '视频暂时无法播放');
-                  }
-                  resolveCurrentTrack(version).catch(() => {});
-                  navigation.navigate('Player');
-                } catch (e: any) {
-                  if (!isCurrentSelection()) return;
-                  const msg = e.message || '播放失败';
-                  if (Platform.OS === 'android') {
-                    ToastAndroid.show(msg, ToastAndroid.SHORT);
-                  } else {
-                    Alert.alert('播放错误', msg);
-                  }
-                  usePlayerStore.getState().setResolving(false);
-                }
-                }}
-              >
-                <View>
-                  <FastImage
-                    source={{uri: item.cover}}
-                    style={{width: compactLayout ? 88 : 112, height: compactLayout ? 64 : 76, borderRadius: 12, backgroundColor: t.colors.surfaceHigh}}
-                    resizeMode={FastImage.resizeMode.cover}
-                  />
-                  <View style={{position: 'absolute', bottom: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.66)', paddingHorizontal: 5, paddingVertical: 2, borderRadius: 7}}>
-                    <Text style={{color: '#fff', fontSize: 12}}>{formatDuration(item.duration)}</Text>
-                  </View>
-                </View>
-                <View style={{flex: 1, minWidth: 0, marginLeft: t.spacing.md, justifyContent: 'center'}}>
-                  <Text style={{fontSize: t.fontSize.base, color: t.colors.text, fontWeight: '600', marginBottom: t.spacing.xs}} numberOfLines={2}>
-                    {item.title}
-                  </Text>
-                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                    <Icon name="account-outline" size={16} color={t.colors.textSub} />
-                    <Text style={{fontSize: t.fontSize.sm, color: t.colors.textSub, marginLeft: 3, flex: 1}} numberOfLines={1}>
-                      {item.upper?.name || '未知 UP 主'}
-                    </Text>
-                  </View>
-                  <Text style={{fontSize: t.fontSize.xs, color: t.colors.textSub, marginTop: 4}} numberOfLines={1}>
-                    {collectionTitle ? `收藏夹 · ${collectionTitle}` : '已同步收藏内容'}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            );
-          }}
         />
       ) : (
         <FlatList
@@ -736,7 +505,7 @@ export const FoldersScreen = ({ navigation }: any) => {
           windowSize={5}
           initialNumToRender={10}
           ListHeaderComponent={
-<TouchableOpacity accessibilityRole="button" accessibilityLabel={'随机播放全部收藏，'+visibleGlobalIndex.length+' 个已同步视频'} onPress={handleRandomPlayAll} style={{width:width-18,alignSelf:"center",marginBottom:7,aspectRatio:341/114,backgroundColor:'#F7F2EB',borderRadius:t.radius.lg,overflow:'hidden'}}><View style={{position:'absolute',left:0,width:'31.7%',height:'100%'}}><PrintArt scene="vinyl"/></View><View style={{position:'absolute',right:0,width:'34%',height:'100%'}}><PrintArt scene="shelf"/></View><View style={{position:'absolute',bottom:0,left:'31.7%',width:'34.4%',height:'30.7%'}}><PrintArt scene="books"/></View><View style={{position:'absolute',left:'31%',width:'40%',top:'11%',height:'43%',backgroundColor:'#F7F2EB',justifyContent:'center'}}><Text numberOfLines={1} adjustsFontSizeToFit style={{fontFamily:'serif',fontWeight:'700',fontSize:16,color:t.colors.text}}><Icon name="shuffle-variant" color={t.colors.primary} size={19}/> 全局随机播放</Text><Text style={{fontSize:10,marginLeft:24,color:t.colors.textSub}}>{visibleGlobalIndex.length} 个已同步视频</Text></View><View style={{position:'absolute',left:'36%',top:'56%'}}><LiveSpectrumBars width={94} spectrum={isPlaying ? spectrum : []} /></View></TouchableOpacity>
+<TouchableOpacity accessibilityRole="button" accessibilityLabel={'随机播放全部收藏，'+visibleGlobalIndex.length+' 个已同步视频'} onPress={handleRandomPlayAll} style={{width:width-18,alignSelf:"center",marginBottom:7,aspectRatio:341/114,backgroundColor:'#F7F2EB',borderRadius:t.radius.lg,overflow:'hidden'}}><View style={{position:'absolute',left:0,width:'31.7%',height:'100%'}}><PrintArt scene="vinyl" animate={false}/></View><View style={{position:'absolute',right:0,width:'34%',height:'100%'}}><PrintArt scene="shelf" animate={false}/></View><View style={{position:'absolute',bottom:0,left:'31.7%',width:'34.4%',height:'30.7%'}}><PrintArt scene="books" animate={false}/></View><View style={{position:'absolute',left:'31%',width:'40%',top:'11%',height:'43%',backgroundColor:'#F7F2EB',justifyContent:'center'}}><Text numberOfLines={1} adjustsFontSizeToFit style={{fontFamily:'serif',fontWeight:'700',fontSize:16,color:t.colors.text}}><Icon name="shuffle-variant" color={t.colors.primary} size={19}/> 全局随机播放</Text><Text style={{fontSize:10,marginLeft:24,color:t.colors.textSub}}>{visibleGlobalIndex.length} 个已同步视频</Text></View><View style={{position:'absolute',left:'36%',top:'56%'}}><LiveSpectrumBars width={94} spectrum={isPlaying ? spectrum : []} /></View></TouchableOpacity>
           }
           keyExtractor={(it) => it.sourceKey}
           ItemSeparatorComponent={() => (
