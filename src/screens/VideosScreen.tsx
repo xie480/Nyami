@@ -1,3 +1,4 @@
+import {showFailure} from '../services/failureNotice';
 import {PixelPulse} from '../components/PixelStatus';
 import {useReducedMotion} from '../hooks/useReducedMotion';
 import {PixelScene} from '../components/PixelScene';
@@ -156,7 +157,7 @@ function showQueueStartError(error: unknown, fallback: string) {
   if (Platform.OS === 'android') {
     ToastAndroid.show(message, ToastAndroid.SHORT);
   } else {
-    Alert.alert('播放错误', message);
+    showFailure('播放错误', message);
   }
   usePlayerStore.getState().setQueueLoading(false);
   usePlayerStore.getState().setResolving(false);
@@ -274,7 +275,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
       if (Platform.OS === 'android') {
         ToastAndroid.show(msg, ToastAndroid.SHORT);
       } else {
-        Alert.alert('刷新失败', msg);
+        showFailure('刷新失败', msg);
       }
     } finally {
       // 延迟释放锁，确保 loading 动画完全过渡
@@ -372,7 +373,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
       if (Platform.OS === 'android') {
         ToastAndroid.show(msg, ToastAndroid.SHORT);
       } else {
-        Alert.alert('播放错误', msg);
+        showFailure('播放错误', msg);
       }
       usePlayerStore.getState().setQueueLoading(false);
       // 发生错误时清除乐观加载状态
@@ -417,7 +418,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
       if (Platform.OS === 'android') {
         ToastAndroid.show(msg, ToastAndroid.SHORT);
       } else {
-        Alert.alert('播放错误', msg);
+        showFailure('播放错误', msg);
       }
       usePlayerStore.getState().setQueueLoading(false);
       usePlayerStore.getState().setResolving(false);
@@ -468,7 +469,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
       if (Platform.OS === 'android') {
         ToastAndroid.show(msg, ToastAndroid.SHORT);
       } else {
-        Alert.alert('播放错误', msg);
+        showFailure('播放错误', msg);
       }
       usePlayerStore.getState().setResolving(false);
     }

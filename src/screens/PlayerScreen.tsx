@@ -1,3 +1,4 @@
+import {showFailure} from '../services/failureNotice';
 import {PixelStatus} from '../components/PixelStatus';
 import LinearGradient from 'react-native-linear-gradient';
 import {PrintArt} from '../components/PrintArt';
@@ -201,7 +202,7 @@ export const PlayerScreen = () => {
     try {
       await Linking.openURL(currentVideoUrl);
     } catch {
-      Alert.alert('无法打开视频', '请检查设备是否可以打开视频链接。');
+      showFailure('无法打开视频', '请检查设备是否可以打开视频链接。');
     }
   }, [currentVideoUrl]);
 
@@ -253,7 +254,7 @@ export const PlayerScreen = () => {
       });
       const message = error instanceof Error ? error.message : '本地取消收藏失败';
       if (Platform.OS === 'android') ToastAndroid.show(message, ToastAndroid.LONG);
-      else Alert.alert('取消收藏失败', message);
+      else showFailure('取消收藏失败', message);
     } finally {
       favoriteMutationRef.current = false;
       setFolderFavoriteLoading(false);

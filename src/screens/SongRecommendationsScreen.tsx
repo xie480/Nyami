@@ -1,9 +1,9 @@
+import {showFailure} from '../services/failureNotice';
 import {PixelPulse, PixelStatus} from '../components/PixelStatus';
 import {State, usePlaybackState} from 'react-native-track-player';
 import {PrintArt} from '../components/PrintArt';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
-  Alert,
   FlatList,
   Platform,
   RefreshControl,
@@ -94,7 +94,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
         if (Platform.OS === 'android') {
           ToastAndroid.show(message, ToastAndroid.SHORT);
         } else {
-          Alert.alert('加载失败', message);
+          showFailure('加载失败', message);
         }
       }
     } finally {
@@ -148,14 +148,14 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
             usePlayerStore.getState().setResolving(false);
             const message =
               error instanceof Error ? error.message : '推荐歌曲暂时无法播放';
-            Alert.alert('播放失败', message);
+            showFailure('播放失败', message);
           }
         })();
       } catch (error) {
         usePlayerStore.getState().setResolving(false);
         const message =
           error instanceof Error ? error.message : '推荐歌曲暂时无法播放';
-        Alert.alert('播放失败', message);
+        showFailure('播放失败', message);
       }
     },
     [hasMore, navigation, page, songs, uid],

@@ -1,8 +1,9 @@
+import {showFailure} from '../services/failureNotice';
 import {PixelPulse} from './PixelStatus';
 import {ListeningCat} from './PixelScene';
 // src/components/PlaylistPanel.tsx (refactored)
 import React, { useCallback, memo, useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity as RNTouchableOpacity, FlatList, ListRenderItemInfo, Alert, Platform, ToastAndroid, RefreshControl, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, Modal, TouchableOpacity as RNTouchableOpacity, FlatList, ListRenderItemInfo, Platform, ToastAndroid, RefreshControl, useWindowDimensions } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../theme';
@@ -236,7 +237,7 @@ export const PlaylistPanel = ({ visible, onClose }: { visible: boolean; onClose:
       if (Platform.OS === 'android') {
         ToastAndroid.show(message, ToastAndroid.SHORT);
       } else {
-        Alert.alert('切换失败', message);
+        showFailure('切换失败', message);
       }
     }
   }, [onClose]);
@@ -387,7 +388,7 @@ export const PlaylistPanel = ({ visible, onClose }: { visible: boolean; onClose:
         if (Platform.OS === 'android') {
           ToastAndroid.show(message, ToastAndroid.SHORT);
         } else {
-          Alert.alert('加载失败', message);
+          showFailure('加载失败', message);
         }
       } finally {
         loadingMoreRef.current = false;
@@ -431,7 +432,7 @@ export const PlaylistPanel = ({ visible, onClose }: { visible: boolean; onClose:
         if (Platform.OS === 'android') {
           ToastAndroid.show(message, ToastAndroid.SHORT);
         } else {
-          Alert.alert('加载失败', message);
+          showFailure('加载失败', message);
         }
       } finally {
         loadingMoreRef.current = false;
@@ -478,14 +479,14 @@ export const PlaylistPanel = ({ visible, onClose }: { visible: boolean; onClose:
     if (syncStatus === 'syncing' && !playContext.onlineSearch) {
       const message = '全局索引同步中，请完成后再刷新本地列表';
       if (Platform.OS === 'android') ToastAndroid.show(message, ToastAndroid.SHORT);
-      else Alert.alert('暂不可刷新', message);
+      else showFailure('暂不可刷新', message);
       return;
     }
     const refreshKey = playContext.refreshKey ?? playContext.sourceKey;
     if (!refreshKey) {
       const message = '当前播放列表没有可刷新的来源';
       if (Platform.OS === 'android') ToastAndroid.show(message, ToastAndroid.SHORT);
-      else Alert.alert('无法刷新', message);
+      else showFailure('无法刷新', message);
       return;
     }
 
@@ -609,7 +610,7 @@ export const PlaylistPanel = ({ visible, onClose }: { visible: boolean; onClose:
       if (controller.signal.aborted) return;
       const message = error instanceof Error ? error.message : '刷新播放列表失败';
       if (Platform.OS === 'android') ToastAndroid.show(message, ToastAndroid.SHORT);
-      else Alert.alert('刷新失败', message);
+      else showFailure('刷新失败', message);
     } finally {
       if (refreshControllerRef.current === controller) {
         refreshControllerRef.current = null;

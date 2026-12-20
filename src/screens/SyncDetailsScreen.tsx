@@ -1,3 +1,4 @@
+import {showFailure} from '../services/failureNotice';
 import {SectionCover} from '../components/PixelScene';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, Alert, TouchableOpacity } from 'react-native';
@@ -114,7 +115,7 @@ export const SyncDetailsScreen = () => {
               await loadData();
             } catch (e) {
               LoggerService.error('SyncDetailsScreen', 'handleDelete', 'Failed to delete folder index', e);
-              Alert.alert('错误', '删除失败');
+              showFailure('错误', '删除失败');
               setLoading(false);
             }
           },

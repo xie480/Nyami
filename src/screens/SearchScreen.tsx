@@ -1,3 +1,4 @@
+import {showFailure} from '../services/failureNotice';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import {PixelPulse, PixelStatus} from '../components/PixelStatus';
 import {useReducedMotion} from '../hooks/useReducedMotion';
@@ -11,7 +12,6 @@ import React, {
   useState,
 } from 'react';
 import {
-  Alert,
   FlatList,
   Modal,
   StatusBar,
@@ -675,7 +675,7 @@ export const SearchScreen = ({navigation, route}: any) => {
             resolveCurrentTrack(revision).catch(() => {});
           } catch (playError) {
             usePlayerStore.getState().setResolving(false);
-            Alert.alert(
+            showFailure(
               '播放失败',
               playError instanceof Error
                 ? playError.message
@@ -685,7 +685,7 @@ export const SearchScreen = ({navigation, route}: any) => {
         })();
       } catch (playError) {
         usePlayerStore.getState().setResolving(false);
-        Alert.alert(
+        showFailure(
           '播放失败',
           playError instanceof Error ? playError.message : '视频暂时无法播放',
         );

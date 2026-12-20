@@ -1,4 +1,6 @@
 import 'react-native-gesture-handler';
+import {Dialog} from './components/Dialog';
+import {dismissFailure, useFailureNotice} from './services/failureNotice';
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useAuthStore } from './store/authStore';
 import { useSettingsStore } from './store/settingsStore';
@@ -61,6 +63,7 @@ export default function App() {
     gestureEnabled: false,
   }), [reduced]);
   
+  const failure = useFailureNotice();
   const toastRef = useRef<ToastNotificationRef>(null);
   const startupIndexRefreshUidsRef = useRef<Set<string>>(new Set());
   const [, setIsOnline] = useState(true);
@@ -252,6 +255,15 @@ export default function App() {
           <ToastNotification ref={toastRef} />
           <GlobalPlaylistPanel />
           <LoginModal />
+          {failure && (
+            <Dialog
+              visible
+              title={failure.title}
+              message={failure.message}
+              actions={[{text: '知道了'}]}
+              onClose={dismissFailure}
+            />
+          )}
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -1,8 +1,8 @@
+import {showFailure} from '../services/failureNotice';
 import {PixelPulse} from '../components/PixelStatus';
 import {JournalHeading} from '../components/PixelScene';
 import React, {useCallback, useState} from 'react';
 import {
-  Alert,
   RefreshControl,
   ScrollView,
   StatusBar,
@@ -97,7 +97,7 @@ export const DiscoverScreen = ({navigation}: any) => {
             resolveCurrentTrack(revision).catch(() => {});
           } catch (error) {
             usePlayerStore.getState().setResolving(false);
-            Alert.alert(
+            showFailure(
               '播放失败',
               error instanceof Error ? error.message : '推荐歌曲暂时无法播放',
             );
@@ -105,7 +105,7 @@ export const DiscoverScreen = ({navigation}: any) => {
         })();
       } catch (error) {
         usePlayerStore.getState().setResolving(false);
-        Alert.alert(
+        showFailure(
           '播放失败',
           error instanceof Error ? error.message : '推荐歌曲暂时无法播放',
         );

@@ -1,8 +1,8 @@
+import {showFailure} from '../services/failureNotice';
 import {PixelPulse, PixelStatus} from '../components/PixelStatus';
 import {SectionCover} from '../components/PixelScene';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
-  Alert,
   FlatList,
   Platform,
   RefreshControl,
@@ -132,7 +132,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
         if (Platform.OS === 'android') {
           ToastAndroid.show(message, ToastAndroid.SHORT);
         } else {
-          Alert.alert('更新失败', message);
+          showFailure('更新失败', message);
         }
       }
     } finally {
@@ -228,7 +228,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
         if (Platform.OS === 'android') {
           ToastAndroid.show(message, ToastAndroid.SHORT);
         } else {
-          Alert.alert('加载失败', message);
+          showFailure('加载失败', message);
         }
       }
     } finally {

@@ -1,7 +1,7 @@
+import {showFailure} from '../services/failureNotice';
 import {PrintArt} from '../components/PrintArt';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
-  Alert,
   ScrollView,
   StatusBar,
   Text,
@@ -633,7 +633,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
       } catch (playError) {
         const message =
           playError instanceof Error ? playError.message : '播放失败';
-        Alert.alert('播放错误', message);
+        showFailure('播放错误', message);
         usePlayerStore.getState().setResolving(false);
       }
     },
