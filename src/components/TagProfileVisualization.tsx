@@ -2,17 +2,17 @@ import React, {useEffect, useRef} from 'react';
 import {Animated} from 'react-native';
 import {useReducedMotion} from '../hooks/useReducedMotion';
 import {Text, View} from 'react-native';
-import Svg, {Circle, Line, Polygon, Text as SvgText} from 'react-native-svg';
+import Svg, {Circle, Line, Polygon} from 'react-native-svg';
 import FastImage from 'react-native-fast-image';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {SoundMark} from './PrintArt';
 import {useTheme} from '../theme';
 import type {TagPreference, TagProfile} from '../types/domain';
 
-const RADAR_WIDTH = 320;
-const RADAR_HEIGHT = 236;
+const RADAR_WIDTH = 184;
+const RADAR_HEIGHT = 184;
 const RADAR_CENTER_X = RADAR_WIDTH / 2;
-const RADAR_CENTER_Y = 118;
+const RADAR_CENTER_Y = RADAR_HEIGHT / 2;
 const RADAR_RADIUS = 87;
 const RADAR_RING_LEVELS = [0.25, 0.5, 0.75, 1];
 const MAX_RADAR_TAGS = 6;
@@ -25,9 +25,7 @@ function getRadarPoint(index: number, count: number, radius: number) {
   };
 }
 
-function truncateTagName(tagName: string): string {
-  return tagName.length > 7 ? `${tagName.slice(0, 6)}…` : tagName;
-}
+
 
 /** 使用真实标签频次绘制雷达图，首次展示时从中心展开。 */
 export const TagProfileRadar = ({
@@ -73,12 +71,30 @@ export const TagProfileRadar = ({
     ),
   );
 
+  // 标签放在 SVG 外的独立列，长名称可以换行并撑高图表。
+  const bottom = axisCount % 2 === 0 ? axisCount / 2 : -1;
+  const right = dimensions.slice(1, Math.ceil(axisCount / 2));
+  const left = dimensions.slice(Math.floor(axisCount / 2) + 1).reverse();
+  /** 为左右轴留出相等宽度，按从上到下的顺序排列标签。 */
+  const labels = (items: TagPreference[], align: 'left' | 'right' | 'center') => (
+    <View style={{width: align === 'center' ? '100%' : '25%', justifyContent: 'space-around'}}>
+      {items.map(item => (
+        <Text key={item.tagId} style={{color: t.colors.textSub, fontSize: 12, lineHeight: 17, paddingVertical: 4, textAlign: align}}>
+          {item.tagName}
+        </Text>
+      ))}
+    </View>
+  );
+
   return (
     <View style={{alignItems: 'center'}}>
-      <Animated.View style={{width: '100%', transform: [{scale: reveal}]}}>
+      {labels([dimensions[0]], 'center')}
+      <View style={{width: '100%', maxWidth: 380, flexDirection: 'row'}}>
+        {labels(left, 'right')}
+        <Animated.View style={{width: '50%', aspectRatio: 1, alignSelf: 'center', transform: [{scale: reveal}]}}>
         <Svg
           width="100%"
-          height={RADAR_HEIGHT}
+          height="100%"
           viewBox={`0 0 ${RADAR_WIDTH} ${RADAR_HEIGHT}`}
           accessible
           accessibilityRole="image"
@@ -98,19 +114,6 @@ export const TagProfileRadar = ({
           ))}
           {dimensions.map((item, index) => {
             const endPoint = getRadarPoint(index, axisCount, RADAR_RADIUS);
-            const labelPoint = getRadarPoint(
-              index,
-              axisCount,
-              RADAR_RADIUS + 27,
-            );
-            const horizontalPosition = labelPoint.x - RADAR_CENTER_X;
-            const verticalPosition = labelPoint.y - RADAR_CENTER_Y;
-            const textAnchor =
-              horizontalPosition < -12
-                ? 'end'
-                : horizontalPosition > 12
-                ? 'start'
-                : 'middle';
             return (
               <React.Fragment key={`${item.tagId}:${item.tagName}`}>
                 <Line
@@ -121,14 +124,7 @@ export const TagProfileRadar = ({
                   stroke={t.colors.divider}
                   strokeWidth={1}
                 />
-                <SvgText
-                  x={labelPoint.x}
-                  y={labelPoint.y + (verticalPosition > 12 ? 4 : -3)}
-                  fill={t.colors.textSub}
-                  fontSize={12}
-                  textAnchor={textAnchor}>
-                  {truncateTagName(item.tagName)}
-                </SvgText>
+
               </React.Fragment>
             );
           })}
@@ -152,7 +148,10 @@ export const TagProfileRadar = ({
             />
           ))}
         </Svg>
-      </Animated.View>
+        </Animated.View>
+        {labels(right, 'left')}
+      </View>
+      {bottom > 0 && labels([dimensions[bottom]], 'center')}
       <View
         style={{
           alignSelf: 'stretch',
@@ -184,7 +183,7 @@ export const TagProfileRadar = ({
               <FastImage
                 accessible={false}
                 source={{uri: item.coverUrl}}
-                style={{width: 48, height: 48, backgroundColor: t.colors.surfaceHigh}}
+                style={{width: 48, height: 48, borderRadius: 6, backgroundColor: t.colors.surfaceHigh}}
                 resizeMode={FastImage.resizeMode.cover}
               />
             ) : (
@@ -193,6 +192,7 @@ export const TagProfileRadar = ({
                 style={{
                   width: 48,
                   height: 48,
+                  borderRadius: 6,
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: t.colors.surfaceHigh,

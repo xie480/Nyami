@@ -168,7 +168,7 @@ export const PlayerMoreSheet: React.FC<Props> = ({
             {videoUrl ? (
               <TouchableOpacity
                 accessibilityRole="button"
-                accessibilityLabel="在 B 站打开当前视频详情页"
+                accessibilityLabel="打开当前视频详情页"
                 onPress={onOpenBilibiliVideo}
                 activeOpacity={0.72}
                 style={[styles.sourceLink, {borderColor: t.colors.divider}]}>
@@ -185,7 +185,7 @@ export const PlayerMoreSheet: React.FC<Props> = ({
                 </View>
                 <View style={styles.sectionCopy}>
                   <Text style={[styles.sectionTitle, {color: t.colors.text}]}>
-                    打开 B 站视频详情页
+                    打开视频详情页
                   </Text>
                   <Text style={[styles.caption, {color: t.colors.textSub}]}>
                     查看当前视频与评论

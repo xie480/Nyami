@@ -19,7 +19,7 @@ function notify(message: string): void {
   }
 }
 
-/** 将已经在 B 站收藏/订阅的来源加入本机收藏夹，并触发增量索引与标签同步。 */
+/** 将已经在平台收藏/订阅的来源加入本机收藏夹，并触发增量索引与标签同步。 */
 export const SubscribePlaylistButton = ({
   source,
   compact = false,

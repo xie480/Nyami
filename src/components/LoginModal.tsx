@@ -2,8 +2,8 @@ import {PixelPulse, PixelStatus} from './PixelStatus';
 import {useReducedMotion} from '../hooks/useReducedMotion';
 import {ListeningCat} from './PixelScene';
 /**
- * B 站登录弹窗，提供网页登录二维码和账号密码两种入口。
- * Cookie 与刷新令牌只在 B 站页面上下文和本地 Keychain 之间流转。
+ * 平台登录弹窗，提供网页登录二维码和账号密码两种入口。
+ * Cookie 与刷新令牌只在平台页面上下文和本地 Keychain 之间流转。
  */
 import React, {useEffect, useRef, useState} from 'react';
 import {
@@ -80,7 +80,7 @@ const REFRESH_TOKEN_CAPTURE_SCRIPT = `
 })();
 `;
 
-/** 只解析标准 HTTPS 主机，避免将外站地址或非标准端口视为 B 站页面。 */
+/** 只解析标准 HTTPS 主机，避免将外站地址或非标准端口视为平台页面。 */
 function getHttpsUrlHost(value: string): string | null {
   const match = HTTPS_URL_HOST_PATTERN.exec(value.trim());
   if (!match) {
@@ -102,7 +102,7 @@ function getHttpsUrlHost(value: string): string | null {
   return host;
 }
 
-/** 判断跳转是否仍处于允许的 B 站网页域名，防止桥接凭证进入外站。 */
+/** 判断跳转是否仍处于允许的平台网页域名，防止桥接凭证进入外站。 */
 function isTrustedBiliUrl(value: string): boolean {
   const host = getHttpsUrlHost(value);
   return (
@@ -111,7 +111,7 @@ function isTrustedBiliUrl(value: string): boolean {
   );
 }
 
-/** 判断当前页面是否位于承载续期脚本的 B 站主站 origin。 */
+/** 判断当前页面是否位于承载续期脚本的平台主站 origin。 */
 function isMainBiliUrl(value: string): boolean {
   const host = getHttpsUrlHost(value);
   return !!host && BILIBILI_MAIN_HOSTS.some(mainHost => mainHost === host);
@@ -149,7 +149,7 @@ function mergeCookieHeaders(...headers: string[]): string {
     .join('; ');
 }
 
-/** 从两个 B 站 origin 读取共享的网页登录会话 Cookie。 */
+/** 从两个平台 origin 读取共享的网页登录会话 Cookie。 */
 async function readBilibiliCookie(): Promise<string> {
   const [mainCookies, passportCookies] = await Promise.all([
     CookieManager.get(BILIBILI_AUTH_ENDPOINTS.webHomeOrigin),
@@ -186,7 +186,7 @@ async function waitForBilibiliCookie(): Promise<string> {
   return cookie;
 }
 
-/** 把 Keychain 中已有的 B 站 Cookie 注入 WebView，供网页登录续期复用。 */
+/** 把 Keychain 中已有的平台 Cookie 注入 WebView，供网页登录续期复用。 */
 async function seedWebViewCookies(cookieHeader: string): Promise<void> {
   const parts = cookieHeader.split(';');
   for (const part of parts) {
@@ -211,7 +211,7 @@ async function seedWebViewCookies(cookieHeader: string): Promise<void> {
       cookie,
     );
     if (!stored) {
-      throw new Error('无法恢复 B 站网页 Cookie');
+      throw new Error('无法恢复平台网页 Cookie');
     }
   }
   if (Platform.OS === 'android') {
@@ -219,7 +219,7 @@ async function seedWebViewCookies(cookieHeader: string): Promise<void> {
   }
 }
 
-/** 构造只在 B 站第一方页面执行的续期脚本，调用方校验任务 ID。 */
+/** 构造只在平台第一方页面执行的续期脚本，调用方校验任务 ID。 */
 function buildCookieRefreshScript(
   refreshToken: string,
   timestamp: number,
@@ -230,7 +230,7 @@ function buildCookieRefreshScript(
     !Number.isFinite(timestamp) ||
     timestamp <= 0
   ) {
-    throw new Error('B 站续期参数无效');
+    throw new Error('平台续期参数无效');
   }
   const input = JSON.stringify({refreshToken, timestamp, taskId});
   const protocol = JSON.stringify({
@@ -353,7 +353,7 @@ export const LoginModal = () => {
   const [passwordError, setPasswordError] = useState('');
   const [passwordReloadKey, setPasswordReloadKey] = useState(0);
   const [refreshStatus, setRefreshStatus] =
-    useState('正在安全续期 B 站登录状态…');
+    useState('正在安全续期登录状态…');
 
   useEffect(() => {
     if (loginModalVisible) {
@@ -376,7 +376,7 @@ export const LoginModal = () => {
     let cancelled = false;
     completingLoginRef.current = false;
     refreshScriptStartedRef.current = null;
-    setRefreshStatus('正在安全续期 B 站登录状态…');
+    setRefreshStatus('正在安全续期登录状态…');
     setWebViewPurpose('refresh');
 
     seedWebViewCookies(refreshTask.cookie)
@@ -392,7 +392,7 @@ export const LoginModal = () => {
         biliWebViewBridge.finish(
           refreshTask.id,
           null,
-          new Error('无法准备 B 站网页会话'),
+          new Error('无法准备平台网页会话'),
         );
         setWebViewUri(null);
         setWebViewPurpose(null);
@@ -430,8 +430,8 @@ export const LoginModal = () => {
           const qrHost = getHttpsUrlHost(qr.url);
           throw new Error(
             qrHost
-              ? `B 站返回了不受信任的二维码地址（${qrHost}）`
-              : 'B 站返回的二维码地址格式无效',
+              ? `平台返回了不受信任的二维码地址（${qrHost}）`
+              : '平台返回的二维码地址格式无效',
           );
         }
         setQrUrl(qr.url);
@@ -446,7 +446,7 @@ export const LoginModal = () => {
           const result = await biliLoginService.pollQrCode(qr.qrcode_key);
           if (result.code === BILIBILI_QR_STATUS.waiting) {
             if (!scanned) {
-              setQrStatus('请在另一台已登录 B 站的设备上用哔哩哔哩 App 扫码');
+              setQrStatus('请使用官方应用扫描二维码并确认');
             }
             continue;
           }
@@ -463,7 +463,7 @@ export const LoginModal = () => {
           }
           if (result.code === BILIBILI_API_STATUS.success) {
             if (!result.url) {
-              throw new Error('B 站未返回登录凭证');
+              throw new Error('平台未返回登录凭证');
             }
             refreshTokenRef.current =
               typeof result.refresh_token === 'string' &&
@@ -475,7 +475,7 @@ export const LoginModal = () => {
             await openQrLoginResult(result.url);
             return;
           }
-          throw new Error('B 站返回了未知扫码状态');
+          throw new Error('平台返回了未知扫码状态');
         }
         if (!cancelled) {
           setQrUrl('');
@@ -488,7 +488,7 @@ export const LoginModal = () => {
           setQrStatus(
             error instanceof Error
               ? error.message
-              : '无法连接 B 站二维码服务，请检查网络后重试',
+              : '无法连接平台二维码服务，请检查网络后重试',
           );
           setQrBusy(false);
         }
@@ -506,7 +506,7 @@ export const LoginModal = () => {
 
   const openQrLoginResult = async (url: string) => {
     if (!isTrustedBiliUrl(url)) {
-      throw new Error('B 站返回了不受信任的登录地址');
+      throw new Error('平台返回了不受信任的登录地址');
     }
 
     // 兼容旧版成功响应中直接携带 Cookie 的 URL 格式。
@@ -524,7 +524,7 @@ export const LoginModal = () => {
         return;
       }
     } catch {
-      // 新版 ticket URL 不包含 Cookie，交给 B 站 WebView 完成跨域回调。
+      // 新版 ticket URL 不包含 Cookie，交给平台 WebView 完成跨域回调。
     }
 
     completingLoginRef.current = false;
@@ -562,7 +562,7 @@ export const LoginModal = () => {
     }
     completingLoginRef.current = true;
     setLoginChecking(true);
-    setQrStatus('正在验证 B 站登录状态…');
+    setQrStatus('正在验证登录状态…');
     setLoginError('');
     try {
       const cookie = await waitForBilibiliCookie();
@@ -570,7 +570,7 @@ export const LoginModal = () => {
         !cookieService.extractSessdata(cookie) ||
         !cookieService.extractUid(cookie)
       ) {
-        throw new Error('没有取得完整的 B 站登录 Cookie');
+        throw new Error('没有取得完整的登录 Cookie');
       }
       const refreshToken =
         refreshTokenRef.current || (await waitForRefreshToken());
@@ -587,7 +587,7 @@ export const LoginModal = () => {
         } else {
           await cookieService.clear();
         }
-        throw new Error('B 站没有确认当前会话，请重新扫码或检查账号验证');
+        throw new Error('登录服务没有确认当前会话，请重新扫码或检查账号验证');
       }
       if (
         cookieService.extractUid(previousCredentials.cookie) !==
@@ -604,7 +604,7 @@ export const LoginModal = () => {
       const message =
         error instanceof Error ? error.message : '登录未完成，请重试';
       if (webViewPurpose === 'qr-ticket') {
-        setQrStatus('请先在下方 B 站页面完成验证，再点击检查登录');
+        setQrStatus('请先在下方网页完成验证，再点击检查登录');
       }
       setLoginError(message);
     } finally {
@@ -619,7 +619,7 @@ export const LoginModal = () => {
     completingLoginRef.current = true;
     try {
       if (!message.refreshToken) {
-        throw new Error('B 站未返回新的续期凭证');
+        throw new Error('平台未返回新的续期凭证');
       }
       const cookie = await waitForBilibiliCookie();
       if (
@@ -638,7 +638,7 @@ export const LoginModal = () => {
       biliWebViewBridge.finish(
         refreshTask.id,
         null,
-        new Error('B 站登录续期未完成'),
+        new Error('平台登录续期未完成'),
       );
       setWebViewUri(null);
       setWebViewPurpose(null);
@@ -678,7 +678,7 @@ export const LoginModal = () => {
         biliWebViewBridge.finish(
           refreshTask.id,
           null,
-          new Error('B 站登录续期失败'),
+          new Error('平台登录续期失败'),
         );
         setWebViewUri(null);
         setWebViewPurpose(null);
@@ -722,7 +722,7 @@ export const LoginModal = () => {
       biliWebViewBridge.finish(
         refreshTask.id,
         null,
-        new Error('B 站网页续期请求失败'),
+        new Error('平台网页续期请求失败'),
       );
       setWebViewUri(null);
       setWebViewPurpose(null);
@@ -730,12 +730,12 @@ export const LoginModal = () => {
     }
     if (webViewPurpose === 'password') {
       setPasswordLoading(false);
-      setPasswordError('无法连接 B 站登录页面，请检查网络后重试。');
+      setPasswordError('无法连接平台登录页面，请检查网络后重试。');
       return;
     }
     if (webViewPurpose === 'qr-ticket') {
       completingLoginRef.current = false;
-      setQrStatus('无法打开 B 站登录回调，请重新扫码');
+      setQrStatus('无法打开登录回调，请重新扫码');
       setLoginError('网络连接失败，请重试扫码登录');
       setWebViewUri(null);
       setWebViewPurpose(null);
@@ -745,7 +745,7 @@ export const LoginModal = () => {
   const handlePasswordHttpError = (statusCode: number) => {
     setPasswordLoading(false);
     setPasswordError(
-      `B 站登录页面暂时无法加载（HTTP ${statusCode}），请稍后重试。`,
+      `平台登录页面暂时无法加载（HTTP ${statusCode}），请稍后重试。`,
     );
   };
 
@@ -1068,13 +1068,13 @@ export const LoginModal = () => {
         {refreshTask ? (
           <>
             <View style={styles.header}>
-              <Text style={styles.title}>保持 B 站登录</Text>
+              <Text style={styles.title}>保持账号登录</Text>
             </View>
             <View style={styles.refreshPanel}>
               <PixelStatus state="loading" size={76} />
               <Text style={styles.refreshTitle}>{refreshStatus}</Text>
               <Text style={styles.refreshHint}>
-                正在通过 B 站网页安全更新登录凭证，请稍候。
+                正在通过网页安全更新登录凭证，请稍候。
               </Text>
             </View>
           </>
@@ -1084,8 +1084,8 @@ export const LoginModal = () => {
               <View style={styles.headerIdentity}>
                 <ListeningCat />
                 <View style={styles.headerCopy}>
-                  <Text style={styles.title}>登录 B 站</Text>
-                  <Text style={styles.subtitle}>安全连接哔哩哔哩账号</Text>
+                  <Text style={styles.title}>登录账号</Text>
+                  <Text style={styles.subtitle}>安全连接账号服务</Text>
                 </View>
               </View>
               <TouchableOpacity
@@ -1134,7 +1134,7 @@ export const LoginModal = () => {
                 <View style={styles.qrPanel}>
                   <Text style={styles.qrIntroTitle}>扫码快速登录</Text>
                   <Text style={styles.qrIntroHint}>
-                    使用哔哩哔哩 App 扫描二维码并确认
+                    使用官方应用扫描二维码并确认
                   </Text>
                   <View style={styles.qrCard}>
                     <View style={styles.qrFrame}>
@@ -1152,7 +1152,7 @@ export const LoginModal = () => {
                       )}
                     </View>
                     <Text style={styles.qrHint}>
-                      请用另一台已登录 B 站的设备扫码
+                      请用另一台已登录的设备扫码
                     </Text>
                     <Text style={styles.help}>
                       登录状态会安全保存在本机。若 B
@@ -1191,7 +1191,7 @@ export const LoginModal = () => {
                                 styles.recoveryButtonText,
                                 styles.recoveryButtonTextPrimary,
                               ]}>
-                              打开 B 站网页登录
+                              打开网页登录
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -1262,7 +1262,7 @@ export const LoginModal = () => {
                     <View pointerEvents="none" style={styles.webViewOverlay}>
                       <PixelStatus state="loading" size={76} />
                       <Text style={styles.webViewLoadingText}>
-                        正在安全加载 B 站登录页面…
+                        正在安全加载登录页面…
                       </Text>
                     </View>
                   )}

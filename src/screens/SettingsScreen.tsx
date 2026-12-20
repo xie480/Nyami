@@ -35,7 +35,7 @@ const QUALITY_OPTIONS: Array<{
   /** 是否需要大会员 */
   requiresVip?: boolean;
 }> = [
-  { key: 'hires', title: 'Hi-Res 无损', subtitle: '无损音频 · 需要 B 站大会员', requiresVip: true },
+  { key: 'hires', title: 'Hi-Res 无损', subtitle: '无损音频 · 需要大会员', requiresVip: true },
   { key: 'dolby', title: '杜比全景声', subtitle: '沉浸式环绕声体验', requiresVip: true },
   { key: 'high', title: '高音质', subtitle: '192 kbps' },
   { key: 'medium', title: '标准', subtitle: '132 kbps' },
@@ -158,7 +158,7 @@ const GlobalIndexSettingsSection = React.memo(({
               ? !!progressData && progressData.totalTasks > 0 && progressData.skippedTasks === progressData.totalTasks
                 ? `索引已是最新 (${globalIndexCount ?? '…'} 个视频)`
                 : `同步完成 (${globalIndexCount ?? '…'}/${progressData?.totalVideos ?? globalIndexCount ?? '…'} 个视频)`
-              : '将收藏夹同步至云端，跨设备共享'
+              : '将选中的播放列表同步到本机索引'
           }
           icon="cloud-sync-outline"
           right={
@@ -248,7 +248,7 @@ const GlobalIndexSettingsSection = React.memo(({
               </View>
             </View>
             <Text style={{color: t.colors.textHint, fontSize: 12, lineHeight: 18, marginTop: t.spacing.sm}}>
-              B 站限流可能延长同步时间；建议在 Wi-Fi 环境完成。
+              服务限流可能延长同步时间；建议在 Wi-Fi 环境完成。
             </Text>
           </View>
         )}
@@ -376,7 +376,7 @@ export const SettingsScreen = ({ navigation }: any) => {
       return;
     }
     if (opt.requiresVip && !isVip) {
-      showDialog('大会员专享', `「${opt.title}」需要开通 B 站大会员后方可使用`);
+      showDialog('大会员专享', `「${opt.title}」需要开通大会员后方可使用`);
       return;
     }
     setQuality(opt.key);
@@ -449,7 +449,7 @@ export const SettingsScreen = ({ navigation }: any) => {
   return (
     <View style={s.container}>
       <StatusBar barStyle={t.isDark ? 'light-content' : 'dark-content'} translucent backgroundColor="transparent" />
-      <View style={{paddingTop: Math.max(0, Math.max(insets.top, StatusBar.currentHeight ?? 0) - t.spacing.lg)}}>
+      <View style={{paddingTop: Math.max(insets.top, StatusBar.currentHeight ?? 0)}}>
         <Masthead onProfile={() => navigation.navigate('TagRecommendations')} />
       </View>
       <ScrollView style={{flex: 1}} contentContainerStyle={{paddingBottom: 28}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -460,18 +460,18 @@ export const SettingsScreen = ({ navigation }: any) => {
               <Image accessible={false} source={{ uri: userInfo.avatar }} style={{ width: 52, height: 52, borderRadius: 26 }} />
               <View style={s.accountCopy}>
                 <Text style={s.accountTitle} numberOfLines={2}>{userInfo.name}</Text>
-                <Text style={s.accountHint}>NYAMI 账号</Text>
+                <Text style={s.accountHint}>已登录</Text>
               </View>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="退出当前 B 站账号" onPress={handleLogout} style={s.accountAction}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="退出当前账号" onPress={handleLogout} style={s.accountAction}>
               <Text style={{color: t.colors.primary, fontSize: 13, fontWeight: '600'}}>退出登录</Text>
             </TouchableOpacity>
           </View>
         ) : (
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="登录 B 站账号" onPress={triggerLogin} style={s.accountRow}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="登录账号" onPress={triggerLogin} style={s.accountRow}>
             <Icon name="account-circle-outline" size={42} color={t.colors.primary} />
             <View style={s.accountCopy}>
               <Text style={s.accountTitle}>连接你的音乐收藏</Text>
-              <Text style={s.accountHint}>登录 B 站账号，管理收藏与同步</Text>
+              <Text style={s.accountHint}>登录账号，管理收藏与同步</Text>
             </View>
             <Icon name="chevron-right" size={24} color={t.colors.primary} />
           </TouchableOpacity>
@@ -618,8 +618,8 @@ export const SettingsScreen = ({ navigation }: any) => {
         <Text style={s.section}>播放与缓存</Text>
         <View style={s.group}>
           <ListItem
-            title="主页显示内容"
-            subtitle="设置首页的内容范围与展示方式"
+            title="主页播放列表偏好"
+            subtitle="选择收藏夹列表、推荐依据和索引同步范围"
             icon="home-outline"
             onPress={() => navigation.navigate('VisibleFolders')}
             showArrow
@@ -735,7 +735,7 @@ export const SettingsScreen = ({ navigation }: any) => {
             );
           })}
         </View>
-        <Text style={s.sectionHint}>实际播放音质取决于视频音源和 B 站账号权限。</Text>
+        <Text style={s.sectionHint}>实际播放音质取决于视频音源和账号权限。</Text>
 
         <Text style={s.section}>流量</Text>
         <View style={s.group}>
@@ -847,8 +847,8 @@ export const SettingsScreen = ({ navigation }: any) => {
           <ListItem title="开源协议" subtitle="本应用仅供个人学习使用" />
           <View style={s.sep} />
           <ListItem
-            title="项目 Github 地址"
-            subtitle="如果觉得好用的话，求求给个Star~"
+            title="GitHub 项目主页"
+            subtitle="查看项目介绍和版本发布记录"
             icon="github"
             onPress={() => Linking.openURL('https://github.com/xie480/Nyami.git')}
             showArrow

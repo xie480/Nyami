@@ -7,7 +7,6 @@ import {useTheme} from '../theme';
 
 interface Props {
   title: string;
-  masthead?: boolean;
   showBack?: boolean;
   left?: React.ReactNode;
   right?: React.ReactNode;
@@ -16,7 +15,6 @@ interface Props {
 
 export const Header: React.FC<Props> = ({
   title,
-  masthead,
   showBack,
   left,
   right,
@@ -30,12 +28,7 @@ export const Header: React.FC<Props> = ({
   const sideWidth = Math.max(48, leftWidth, rightWidth);
   const top =
     Platform.OS === 'android'
-      ? Math.max(
-          0,
-          Math.max(insets.top, StatusBar.currentHeight ?? 0) -
-            t.spacing.lg -
-            t.spacing.sm,
-        )
+      ? Math.max(insets.top, StatusBar.currentHeight ?? 0)
       : insets.top;
 
   return (
@@ -72,7 +65,7 @@ export const Header: React.FC<Props> = ({
               ) : null)}
           </View>
         </View>
-        {masthead ? <View style={{flex:1,alignItems:"center"}}><Text style={{fontFamily:"serif",fontWeight:"700",letterSpacing:4,color:t.colors.primary}}>NYAMI</Text><Text style={{fontFamily:"serif",fontSize:6,letterSpacing:2,color:t.colors.text}}>BILIBILI MUSIC PLAYER</Text></View> : <Text
+        <Text
           accessibilityRole="header"
           style={{
             flex: 1,
@@ -86,7 +79,7 @@ export const Header: React.FC<Props> = ({
           }}
           numberOfLines={1}>
           {title}
-        </Text>}
+        </Text>
         <View style={{width: sideWidth, alignItems: 'flex-end'}}>
           <View
             style={styles.actions}

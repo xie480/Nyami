@@ -15,7 +15,6 @@ import FastImage from 'react-native-fast-image';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Masthead} from '../components/Masthead';
-import {SoundMark} from '../components/PrintArt';
 import {FavoriteFolderPickerSheet} from '../components/FavoriteFolderPickerSheet';
 import {IconButton} from '../components/IconButton';
 import {formatDuration} from '../utils/format';
@@ -43,7 +42,7 @@ function updateTimeLabel(timestamp: number | null): string {
   });
 }
 
-/** 登录后的发现首页：以现有 UID 画像、外部播放列表和 B 站搜索能力组织推荐入口。 */
+/** 登录后的发现首页：以现有 UID 画像、外部播放列表和平台搜索能力组织推荐入口。 */
 export const DiscoverScreen = ({navigation}: any) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -134,17 +133,14 @@ export const DiscoverScreen = ({navigation}: any) => {
   const collections=feed.collections.slice(0,config.recommendations.homePlaylistPreviewCount);
   const songs=feed.songs.slice(0,config.recommendations.homeSongPreviewCount);
   const cardWidth=Math.min(260,(width-42)/2);
-  const topInset = Math.max(
-    0,
-    Math.max(insets.top, StatusBar.currentHeight ?? 0) - t.spacing.lg,
-  );
+  const topInset = Math.max(insets.top, StatusBar.currentHeight ?? 0);
   return <View style={{flex:1,backgroundColor:c.background,paddingTop:topInset}}>
     <StatusBar translucent backgroundColor="transparent" barStyle="dark-content"/>
     <ScrollView contentContainerStyle={{width:'100%',maxWidth:760,alignSelf:'center',paddingBottom:16}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>void refresh('manual')} colors={[c.primary]}/>}>
     <Masthead onProfile={()=>navigation.navigate('TagRecommendations')}/>
     <JournalHeading scene="coast"/>
     <View style={{paddingHorizontal:13}}>
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel="搜索 B 站视频或收藏" onPress={()=>navigation.navigate('Search')} style={[row,{height:32,marginTop:8,borderWidth:.7,borderRadius:5,paddingHorizontal:9,borderColor:c.textSub,gap:8}]}>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel="搜索视频或收藏" onPress={()=>navigation.navigate('Search')} style={[row,{height:32,marginTop:8,borderWidth:.7,borderRadius:5,paddingHorizontal:9,borderColor:c.textSub,gap:8}]}>
     <Icon name="magnify" size={18} color={c.text}/><Text style={{flex:1,fontSize:12,color:c.textSub}}>搜索视频、音乐</Text>
     <View style={{borderLeftWidth:.6,paddingLeft:10,borderColor:c.textSub}}><Icon name="tune-variant" size={17} color={c.text}/></View></TouchableOpacity>
     <View style={[row,{minHeight:34,borderBottomWidth:.6,borderColor:c.divider}]}>
@@ -155,17 +151,17 @@ export const DiscoverScreen = ({navigation}: any) => {
     {collections.length?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:16}}>
     {collections.map(item=><View key={item.sourceKey} style={{width:cardWidth}}>
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={'打开合集 '+item.title} onPress={()=>openCollection(item)}>
-    <FastImage style={{width:cardWidth,height:cardWidth*.87,backgroundColor:c.surfaceHigh}} source={{uri:item.cover}}/>
+    <FastImage style={{width:cardWidth,height:cardWidth*.87,backgroundColor:c.surfaceHigh,borderRadius:t.radius.md,overflow:'hidden'}} source={{uri:item.cover}}/>
     <View style={{paddingRight:54,marginTop:4}}>
     <Text numberOfLines={1} style={[heading,{fontSize:14}]}>{item.title}</Text><Text numberOfLines={1} style={sub}>{item.ownerName} · {item.mediaCount} 首</Text>
-    </View><SoundMark/></TouchableOpacity>
+    </View></TouchableOpacity>
     <View style={{position:'absolute',right:0,top:cardWidth*.87+6}}><SubscribePlaylistButton compact source={item}/></View></View>)}</ScrollView>:
     <TouchableOpacity style={[row,{minHeight:62,gap:9}]} onPress={()=>navigation.navigate('VisibleFolders')}><Icon name="playlist-music-outline" size={24} color={c.primary}/><Text style={[sub,{flex:1}]}>{refreshing?'正在整理收藏夹与合集…':'收藏他人歌单或订阅合集后，这里会显示推荐。'}</Text><Text style={[sub,{color:c.primary}]}>管理偏好 →</Text></TouchableOpacity>}
     <TouchableOpacity onPress={()=>navigation.navigate('SongRecommendations')} style={[row,{height:42,marginTop:4,borderTopWidth:.6,borderColor:c.divider,justifyContent:'space-between'}]}>
     <Text style={heading}>歌曲推荐</Text><Text style={sub}>查看全部  →</Text></TouchableOpacity>
     {songs.map(item=><View key={item.bvid} style={[row,{minHeight:53}]}>
     <TouchableOpacity style={[row,{flex:1,gap:10}]} onPress={()=>startPlayback(item)}>
-    <FastImage source={{uri:item.cover}} style={{width:44,height:44}}/><View style={{flex:1}}><Text numberOfLines={1} style={[heading,{fontSize:14}]}>{item.title}</Text><Text numberOfLines={1} style={sub}>{item.author} · {formatDuration(item.duration)}</Text></View></TouchableOpacity>
+    <FastImage source={{uri:item.cover}} style={{width:44,height:44,borderRadius:t.radius.sm,overflow:'hidden'}}/><View style={{flex:1}}><Text numberOfLines={1} style={[heading,{fontSize:14}]}>{item.title}</Text><Text numberOfLines={1} style={sub}>{item.author} · {formatDuration(item.duration)}</Text></View></TouchableOpacity>
     <IconButton name="heart-outline" size={18} onPress={()=>setPicked(item)}/>
     <IconButton name="dots-vertical" size={18} accessibilityLabel="歌曲操作" onPress={()=>Alert.alert(item.title,item.author,[{text:'播放',onPress:()=>startPlayback(item)},{text:'收藏',onPress:()=>setPicked(item)},{text:'取消'}])}/>
     </View>)}

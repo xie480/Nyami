@@ -83,7 +83,7 @@ const MiniPlayerComponent: React.FC<MiniPlayerProps> = ({
       paddingHorizontal: t.spacing.md,
       minHeight: 48,
     },
-    cover: {width: 42, height: 34, borderRadius: 1},
+    cover: {width: 42, height: 34, borderRadius: 8},
     info: {flex: 1, minWidth: 0, marginHorizontal: 5, minHeight: 48, justifyContent: 'center'},
     title: {
       fontFamily: 'serif',

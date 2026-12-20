@@ -300,7 +300,7 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
     return (
       <TouchableOpacity
         accessibilityRole="checkbox"
-        accessibilityLabel={`${title}，${kindLabel}，${mediaCount} 个视频，主页显示`}
+        accessibilityLabel={`${title}，${kindLabel}，${mediaCount} 个视频，显示并同步`}
         accessibilityState={{ checked: isVisible }}
         activeOpacity={0.82}
         onPress={() => {
@@ -346,16 +346,16 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
     <View style={s.container}>
       <StatusBar barStyle={t.isDark ? 'light-content' : 'dark-content'} translucent backgroundColor="transparent" />
       <Header
-        title="主页显示内容"
+        title="主页播放列表偏好"
         showBack
         right={uid && preferenceItems.length > 0 && (
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="保存主页显示内容" onPress={onSave} style={s.saveButton}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="保存主页播放列表偏好" onPress={onSave} style={s.saveButton}>
             <Text style={s.saveText}>保存</Text>
           </TouchableOpacity>
         )}
       />
       {!uid ? (
-        <Empty title="登录后选择主页内容" hint="前往设置登录 B 站，管理收藏夹与订阅合集" />
+        <Empty title="登录后选择主页内容" hint="前往设置登录账号，管理收藏夹与订阅合集" />
       ) : folders === null && !error ? (
         <Loading />
       ) : error && preferenceItems.length === 0 ? (
@@ -366,7 +366,7 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
           onRetry={() => load(true)}
         />
       ) : preferenceItems.length === 0 ? (
-        <Empty title="没有可选择的播放列表" hint="登录 B 站后会自动导入已收藏的他人收藏夹和订阅合集" />
+        <Empty title="没有可选择的播放列表" hint="登录账号后会自动导入已收藏的他人收藏夹和订阅合集" />
       ) : (
         <>
           {sourceError && (
@@ -391,7 +391,9 @@ export const VisibleFoldersScreen = ({ navigation }: any) => {
               <View>
                 <View style={s.intro}>
                   <SectionCover page="VisibleFolders" />
-                  <Text style={s.introHint}>选择要在主页显示的播放列表。这里只调整本机显示，点按“保存”后生效。</Text>
+                  <Text style={s.introHint}>勾选的自建收藏夹、他人收藏夹和订阅合集会出现在「收藏夹」中，并纳入本机索引同步。</Text>
+                  <Text style={s.introHint}>保存后列表立即更新，取消勾选会保留本机索引。新勾选的他人收藏夹和合集会在后台同步。自建收藏夹可在设置中点「同步」。</Text>
+                  <Text style={s.introHint}>首页下次刷新时会根据所选内容推荐歌曲和合集。推荐合集仍从全部外部来源中选取。</Text>
                 </View>
                 <View style={s.toolbar}>
                   <TouchableOpacity accessibilityRole="button" onPress={onSelectAll} style={s.toolbarButton}>

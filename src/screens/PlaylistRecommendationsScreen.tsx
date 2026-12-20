@@ -329,7 +329,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
                     marginTop: t.spacing.sm,
                   }}
                   numberOfLines={1}>
-                  {source.ownerName || 'B 站 UP 主'}
+                  {source.ownerName || '创作者'}
                 </Text>
                 <Text
                   style={{
@@ -709,7 +709,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
                   }}>
                   {feed.error || refreshFailed
                     ? '推荐来源暂时没有加载成功，请稍后重试。'
-                    : '先在 B 站收藏喜欢的他人歌单，再回到这里刷新推荐。'}
+                    : '先收藏喜欢的他人歌单，再回到这里刷新推荐。'}
                 </Text>
                 <TouchableOpacity
                   accessibilityRole="button"

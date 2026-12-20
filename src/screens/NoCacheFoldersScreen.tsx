@@ -126,7 +126,7 @@ export const NoCacheFoldersScreen = ({ navigation }: any) => {
         )}
       />
       {!uid ? (
-        <Empty title="登录后设置缓存偏好" hint="前往设置登录 B 站，选择无需缓存的收藏夹" />
+        <Empty title="登录后设置缓存偏好" hint="前往设置登录账号，选择无需缓存的收藏夹" />
       ) : folders === null && !error ? (
         <Loading />
       ) : error ? (

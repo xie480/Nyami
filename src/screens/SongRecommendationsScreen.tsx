@@ -190,7 +190,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
           style={{
             width: 66,
             height: 46,
-            borderRadius: 1,
+            borderRadius: 8,
             backgroundColor: t.colors.surfaceHigh,
           }}
           resizeMode={FastImage.resizeMode.cover}
@@ -235,7 +235,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
 
   const listHeader = (
     <View style={{paddingBottom:8,borderBottomWidth:0.6,borderColor:t.colors.divider}}>
-<View style={{height:108}}><View style={{position:'absolute',right:0,bottom:0,width:'49.7%',height:93}}><PrintArt scene='cassette'/></View><Text style={{fontFamily:'serif',fontSize:7,letterSpacing:3.5,color:t.colors.text,marginTop:5}}>NYAMI MUSIC JOURNAL</Text><Text accessibilityRole='header' numberOfLines={1} adjustsFontSizeToFit style={{width:'50%',fontFamily:'serif',fontSize:42,fontWeight:'700',color:t.colors.text}}>私人选曲</Text><Text style={{fontFamily:'serif',fontSize:10,letterSpacing:2.5,color:t.colors.primary}}>02 / FOR YOU ───</Text>
+<View style={{height:108}}><View style={{position:'absolute',right:0,bottom:0,width:'49.7%',height:93}}><PrintArt scene='cassette'/></View><Text style={{fontFamily:'serif',fontSize:7,letterSpacing:3.5,color:t.colors.text,marginTop:5}}>NYAMI MUSIC JOURNAL</Text><Text accessibilityRole='header' numberOfLines={1} adjustsFontSizeToFit style={{width:'50%',fontFamily:'serif',fontSize:42,fontWeight:'700',color:t.colors.text}}>私人选曲</Text><Text style={{fontFamily:'serif',fontSize:10,letterSpacing:2.5,color:t.colors.primary}}>FOR YOU ───</Text>
 <Text accessibilityLiveRegion='polite' style={{fontSize:10,color:t.colors.textSub,marginTop:3,width:'49%'}}>
         {refreshing
           ? '正在为你更新推荐…'

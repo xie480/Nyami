@@ -140,7 +140,7 @@ export const HomeScreen = ({navigation}: any) => {
             </View>
           </View>
           <Button
-            title="使用 B 站账号登录"
+            title="登录账号"
             onPress={() => setLoginModalVisible(true)}
           />
           <Text style={s.footer}>

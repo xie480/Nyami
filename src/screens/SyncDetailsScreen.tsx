@@ -97,7 +97,7 @@ export const SyncDetailsScreen = () => {
   const handleDelete = async (ids: number[]) => {
     Alert.alert(
       '确认删除',
-      `确定要删除选中的 ${ids.length} 个收藏夹的索引数据吗？\n这不会删除B站上的实际收藏夹。`,
+      `确定要删除选中的 ${ids.length} 个收藏夹的索引数据吗？\n这不会删除账号中的实际收藏夹。`,
       [
         { text: '取消', style: 'cancel' },
         {
@@ -225,7 +225,7 @@ export const SyncDetailsScreen = () => {
         }
       />
       {!uid ? (
-        <Empty title="登录后查看同步状态" hint="前往设置登录 B 站，同步收藏夹内容" />
+        <Empty title="登录后查看同步状态" hint="前往设置登录账号，同步收藏夹内容" />
       ) : loading ? (
         <Loading />
       ) : loadFailed && foldersInfo.length === 0 ? (
@@ -247,7 +247,7 @@ export const SyncDetailsScreen = () => {
                 <Text style={styles.introHint}>
                   {foldersInfo.length} 个收藏夹 · {foldersInfo.filter(item => item.meta?.playlistSyncStatus === 'success' && !item.meta.needResync).length} 个已完成同步
                 </Text>
-                <Text style={styles.introHint}>这里管理本机索引，删除后可重新同步，B 站收藏内容会保留。</Text>
+                <Text style={styles.introHint}>这里管理本机索引，删除后可重新同步，账号中的收藏内容会保留。</Text>
                 {loadFailed && (
                   <>
                     <Text accessibilityRole="alert" style={{fontSize: t.fontSize.sm, color: t.colors.error, marginTop: t.spacing.sm}}>刷新失败，当前显示上次读取的状态</Text>

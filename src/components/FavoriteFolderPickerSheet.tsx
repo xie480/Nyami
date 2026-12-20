@@ -33,7 +33,7 @@ interface FavoriteFolderPickerSheetProps {
   onSaved?: (folderIds: number[]) => void;
 }
 
-/** 搜索与个性化播放共用的 B 站自有收藏夹选择、新建及写入弹层。 */
+/** 搜索与个性化播放共用的平台自有收藏夹选择、新建及写入弹层。 */
 export const FavoriteFolderPickerSheet: React.FC<FavoriteFolderPickerSheetProps> = ({
   visible,
   video,
@@ -138,7 +138,7 @@ export const FavoriteFolderPickerSheet: React.FC<FavoriteFolderPickerSheetProps>
       const result = await favoriteService.addSearchResultToFolders(uid, video, selectedIds);
       onSaved?.(result.queuedFolderIds);
       onClose();
-      const message = '已保存到本机，正在后台同步到 B 站';
+      const message = '已保存到本机，正在后台同步收藏';
       if (Platform.OS === 'android') ToastAndroid.show(message, ToastAndroid.SHORT);
       else Alert.alert('完成', message);
     } catch (saveError) {
@@ -198,7 +198,7 @@ export const FavoriteFolderPickerSheet: React.FC<FavoriteFolderPickerSheetProps>
           </View>
 
           <Text style={{fontSize: t.fontSize.xs, color: t.colors.textHint, marginTop: t.spacing.md}}>
-            仅显示当前账号创建的 B 站收藏夹
+            仅显示当前账号创建的收藏夹
           </Text>
           <ScrollView
             ref={contentRef}
@@ -247,7 +247,7 @@ export const FavoriteFolderPickerSheet: React.FC<FavoriteFolderPickerSheetProps>
                     </Text>
                     <Text style={{color: t.colors.textHint, fontSize: t.fontSize.xs, marginTop: 2}}>
                       {folder.syncState
-                        ? folder.syncState === 'retrying' ? 'B 站同步重试中' : '正在同步到 B 站'
+                        ? folder.syncState === 'retrying' ? '收藏同步重试中' : '正在同步收藏'
                         : `${folder.mediaCount} 首`}
                     </Text>
                   </View>

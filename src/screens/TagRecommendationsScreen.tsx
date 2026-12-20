@@ -675,7 +675,7 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
         backgroundColor="transparent"
       />
       <Header
-          title="用户画像" masthead
+          title=""
         showBack
         noBorder
         right={
@@ -691,14 +691,14 @@ export const TagRecommendationsScreen = ({navigation}: any) => {
         <Loading text="正在读取本地收藏与标签缓存" />
       ) : (
         <ScrollView
-          style={{flex: 1, width: '100%', maxWidth: 880, alignSelf: 'center', marginTop: -t.spacing.lg}}
+          style={{flex: 1, width: '100%', maxWidth: 880, alignSelf: 'center'}}
           contentContainerStyle={{
 paddingHorizontal:9,
             paddingBottom: 24,
           }}
           showsVerticalScrollIndicator={false}>
 <View style={{flexDirection:'row',alignItems:'center',paddingBottom:6,borderBottomWidth:.6,borderColor:t.colors.divider}}>
-<View style={{flex:1,borderLeftWidth:4,borderColor:t.colors.primary,paddingLeft:9}}><Text accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{fontFamily:'serif',fontWeight:'700',fontSize:31,color:t.colors.text}}>用户画像</Text><Text numberOfLines={1} adjustsFontSizeToFit style={{fontFamily:'serif',letterSpacing:2,fontSize:9,color:t.colors.text}}>03 / LISTENING DNA</Text></View>
+<View style={{flex:1,borderLeftWidth:4,borderColor:t.colors.primary,paddingLeft:9}}><Text accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{fontFamily:'serif',fontWeight:'700',fontSize:31,color:t.colors.text}}>用户画像</Text><Text numberOfLines={1} adjustsFontSizeToFit style={{fontFamily:'serif',letterSpacing:2,fontSize:9,color:t.colors.text}}>LISTENING DNA</Text></View>
 <View style={{width:'53%',aspectRatio:181/64}}><PrintArt scene="fuji"/></View></View>
 <View style={{flexDirection:'row',alignItems:'center',marginTop:5}}><View style={{flex:1,paddingLeft:4}}><Text style={{fontFamily:'serif',fontWeight:'700',fontSize:21,color:t.colors.text}}>我的听歌偏好</Text><Text style={{fontSize:11,color:t.colors.textSub,marginTop:5}}>已同步 <Text style={{color:t.colors.primary,fontSize:14,fontWeight:'700'}}>{displayedFavoriteCount}</Text> 个收藏视频。</Text></View><View style={{width:'44%',aspectRatio:151/71}}><PrintArt scene="scope"/></View></View>
 <View style={{flexDirection:'row',borderBottomWidth:.6,borderColor:t.colors.divider}}>
@@ -991,7 +991,7 @@ minWidth:92,minHeight:34,alignItems:'center',justifyContent:'center',borderBotto
               {favorites.length === 0 &&
               (!profile || profile.totalVideoCount === 0)
                 ? '先同步至少一个收藏夹，再生成音乐推荐。'
-                : '根据收藏标签，在 B 站音乐区寻找相似内容。'}
+                : '根据收藏标签，在音乐区寻找相似内容。'}
             </Text>
           </View>
 
