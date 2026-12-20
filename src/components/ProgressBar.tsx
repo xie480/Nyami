@@ -1,3 +1,4 @@
+import {usePlaybackFraction} from '../hooks/usePlaybackFraction';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {LayoutChangeEvent, StyleSheet, Text, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -7,13 +8,13 @@ import Animated, {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
-  withTiming,
 } from 'react-native-reanimated';
 import {formatDuration} from '../utils/format';
 
 const AnimatedLinearGradient = Animated.createAnimatedComponent(LinearGradient);
 
 interface Props {
+  playing: boolean;
   progress: number;
   position: number;
   duration: number;
@@ -30,6 +31,7 @@ const clampProgress = (value: number) => {
 };
 
 export const ProgressBar: React.FC<Props> = ({
+  playing,
   progress,
   position,
   duration,
@@ -53,7 +55,7 @@ export const ProgressBar: React.FC<Props> = ({
   const isDragging = useSharedValue(false);
   const pendingSeek = useSharedValue(false);
   const dragProgress = useSharedValue(clampProgress(progress));
-  const playbackProgress = useSharedValue(clampProgress(progress));
+  const playbackProgress = usePlaybackFraction(position,duration,playing);
   const playbackPosition = useSharedValue(position);
   const playbackDuration = useSharedValue(duration);
   const lastPreviewUpdateAt = useSharedValue(0);
@@ -95,18 +97,9 @@ export const ProgressBar: React.FC<Props> = ({
   );
 
   useEffect(() => {
-    const normalizedProgress = clampProgress(progress);
     playbackPosition.value = position;
     playbackDuration.value = duration;
-    playbackProgress.value = withTiming(normalizedProgress, {duration: 220});
-  }, [
-    duration,
-    position,
-    progress,
-    playbackDuration,
-    playbackPosition,
-    playbackProgress,
-  ]);
+  }, [duration, position, playbackDuration, playbackPosition]);
 
   useEffect(() => {
     if (
@@ -119,7 +112,6 @@ export const ProgressBar: React.FC<Props> = ({
 
     awaitingSeekConfirmation.current = false;
     pendingSeek.value = false;
-    playbackProgress.value = clampProgress(progress);
     if (seekConfirmationTimer.current) {
       clearTimeout(seekConfirmationTimer.current);
       seekConfirmationTimer.current = null;
@@ -248,10 +240,10 @@ export const ProgressBar: React.FC<Props> = ({
   const s = useMemo(
     () =>
       StyleSheet.create({
-        container: {paddingVertical: 10},
+        container: {paddingVertical: 0},
         seekArea: {minHeight: 48, justifyContent: 'center'},
         bar: {
-          height: 3,
+          height: 2,
           backgroundColor: trackColor ?? t.colors.divider,
           borderRadius: 2,
           overflow: 'visible',
@@ -263,13 +255,13 @@ export const ProgressBar: React.FC<Props> = ({
         },
         thumb: {
           position: 'absolute',
-          top: -5,
-          width: 13,
-          height: 13,
+          top: -4,
+          width: 10,
+          height: 10,
           borderRadius: 7,
           backgroundColor: thumbColor ?? colors?.[0] ?? t.colors.primary,
-          marginLeft: -6.5,
-          borderWidth: 2,
+          marginLeft: -5,
+          borderWidth: 0,
           borderColor: 'rgba(255,255,255,0.92)',
           shadowColor: thumbColor ?? colors?.[0] ?? t.colors.primary,
           shadowOpacity: 0.42,
@@ -280,7 +272,7 @@ export const ProgressBar: React.FC<Props> = ({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginTop: -3,
+          marginTop: -16,
         },
         time: {fontSize: 12, fontWeight: '500', fontVariant: ['tabular-nums'], color: t.colors.textSub},
       }),

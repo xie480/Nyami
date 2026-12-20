@@ -7,7 +7,8 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+import Animated,{useAnimatedStyle} from 'react-native-reanimated';
+import {usePlaybackFraction} from '../hooks/usePlaybackFraction';
 import FastImage from 'react-native-fast-image';
 import {
   useActiveTrack,
@@ -44,6 +45,8 @@ const MiniPlayerComponent: React.FC<MiniPlayerProps> = ({
   const isGlass = !!t.glass;
   const isResolving = usePlayerStore(s => s.isResolving);
 
+  const fraction=usePlaybackFraction(progressPosition,progressDuration,playback.state===State.Playing && !isResolving);
+  const fill=useAnimatedStyle(()=>({transform:[{translateX:(fraction.value-1)*width}]}));
   if (!track) {
     return null;
   }
@@ -59,7 +62,6 @@ const MiniPlayerComponent: React.FC<MiniPlayerProps> = ({
     (playback.state === State.Buffering ||
       playback.state === State.Loading ||
       isResolving);
-  const p = progressDuration > 0 ? Math.min(1, Math.max(0, progressPosition / progressDuration)) : 0;
 
   const s = StyleSheet.create({
     wrap: {
@@ -67,7 +69,7 @@ const MiniPlayerComponent: React.FC<MiniPlayerProps> = ({
       borderTopColor: t.colors.divider,
     },
     progress: {
-      height: 2,
+      height: 1.5, overflow:'hidden',
       backgroundColor: t.colors.divider,
     },
     progressFill: {
@@ -77,44 +79,23 @@ const MiniPlayerComponent: React.FC<MiniPlayerProps> = ({
     row: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingVertical: t.spacing.sm,
+      paddingVertical: 0,
       paddingHorizontal: t.spacing.md,
-      minHeight: 64,
+      minHeight: 48,
     },
-    cover: {width: 44, height: 44, borderRadius: t.radius.sm},
-    info: {flex: 1, minWidth: 0, marginHorizontal: t.spacing.sm, minHeight: 48, justifyContent: 'center'},
+    cover: {width: 42, height: 34, borderRadius: 1},
+    info: {flex: 1, minWidth: 0, marginHorizontal: 5, minHeight: 48, justifyContent: 'center'},
     title: {
       fontFamily: 'serif',
-      fontSize: t.fontSize.md,
+      fontSize: 14,
       color: t.colors.text,
       fontWeight: '500',
     },
-    artist: {fontSize: t.fontSize.xs, color: t.colors.textSub, marginTop: 2},
+    artist: {fontSize: 10, color: t.colors.textSub, marginTop: 2},
     actions: {flexDirection: 'row', alignItems: 'center'},
   });
 
-  const progressBar = (
-    <View
-      style={[
-        s.progress,
-        embedded && {
-          marginHorizontal: t.spacing.md,
-          marginBottom: t.spacing.xs,
-          borderRadius: 1,
-        },
-      ]}>
-      {isGlass && t.glass && t.glass.colors.progress.fill ? (
-        <LinearGradient
-          colors={t.glass.colors.progress.fill}
-          start={{x: 0, y: 0}}
-          end={{x: 1, y: 0}}
-          style={[s.progressFill, {width: `${p * 100}%`}]}
-        />
-      ) : (
-        <View style={[s.progressFill, {width: `${p * 100}%`}]} />
-      )}
-    </View>
-  );
+  const progressBar = <View style={s.progress}><Animated.View style={[s.progressFill,fill]} /></View>;
 
   const playerRow = (
     <View style={s.row}>

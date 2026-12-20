@@ -19,7 +19,10 @@ export const useProgressStore = create<ProgressState>((set) => ({
 
 let progressInterval: NodeJS.Timeout | null = null;
 
-export const startProgressPolling = (intervalMs = 1000) => {
+export const PROGRESS_INTERVAL_MS = 1000;
+
+/** 定时读取播放器的实际时间，间隔单位为毫秒。 */
+export const startProgressPolling = (intervalMs = PROGRESS_INTERVAL_MS) => {
   if (progressInterval) return;
   
   progressInterval = setInterval(async () => {
