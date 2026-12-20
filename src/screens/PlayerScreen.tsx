@@ -253,8 +253,7 @@ export const PlayerScreen = () => {
         included: true,
       });
       const message = error instanceof Error ? error.message : '本地取消收藏失败';
-      if (Platform.OS === 'android') ToastAndroid.show(message, ToastAndroid.LONG);
-      else showFailure('取消收藏失败', message);
+      showFailure('取消收藏失败', message);
     } finally {
       favoriteMutationRef.current = false;
       setFolderFavoriteLoading(false);

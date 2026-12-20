@@ -4,11 +4,9 @@ import {SectionCover} from '../components/PixelScene';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   FlatList,
-  Platform,
   RefreshControl,
   StatusBar,
   Text,
-  ToastAndroid,
   TouchableOpacity,
   View,
   useWindowDimensions,
@@ -129,11 +127,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
         setRefreshFailed(true);
         const message =
           error instanceof Error ? error.message : '更新合集推荐失败';
-        if (Platform.OS === 'android') {
-          ToastAndroid.show(message, ToastAndroid.SHORT);
-        } else {
-          showFailure('更新失败', message);
-        }
+        showFailure('更新失败', message);
       }
     } finally {
       if (loadControllerRef.current === controller) {
@@ -225,11 +219,7 @@ export const PlaylistRecommendationsScreen = ({navigation}: any) => {
       if (!controller.signal.aborted) {
         const message =
           error instanceof Error ? error.message : '加载合集推荐失败';
-        if (Platform.OS === 'android') {
-          ToastAndroid.show(message, ToastAndroid.SHORT);
-        } else {
-          showFailure('加载失败', message);
-        }
+        showFailure('加载失败', message);
       }
     } finally {
       if (loadControllerRef.current === controller) {

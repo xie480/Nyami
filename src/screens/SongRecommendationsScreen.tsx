@@ -5,11 +5,9 @@ import {PrintArt} from '../components/PrintArt';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   FlatList,
-  Platform,
   RefreshControl,
   StatusBar,
   Text,
-  ToastAndroid,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -91,11 +89,7 @@ export const SongRecommendationsScreen = ({navigation}: any) => {
       if (!controller.signal.aborted) {
         const message =
           error instanceof Error ? error.message : '加载推荐歌曲失败';
-        if (Platform.OS === 'android') {
-          ToastAndroid.show(message, ToastAndroid.SHORT);
-        } else {
-          showFailure('加载失败', message);
-        }
+        showFailure('加载失败', message);
       }
     } finally {
       if (loadControllerRef.current === controller) {

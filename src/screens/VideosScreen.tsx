@@ -154,11 +154,7 @@ const VideoItem = memo(function VideoItem({
 
 function showQueueStartError(error: unknown, fallback: string) {
   const message = error instanceof Error ? error.message : fallback;
-  if (Platform.OS === 'android') {
-    ToastAndroid.show(message, ToastAndroid.SHORT);
-  } else {
-    showFailure('播放错误', message);
-  }
+  showFailure('播放错误', message);
   usePlayerStore.getState().setQueueLoading(false);
   usePlayerStore.getState().setResolving(false);
 }
@@ -272,11 +268,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
     } catch (e: any) {
       if (!mountedRef.current || !showFeedback) return;
       const msg = e.message || '刷新失败，请稍后重试';
-      if (Platform.OS === 'android') {
-        ToastAndroid.show(msg, ToastAndroid.SHORT);
-      } else {
-        showFailure('刷新失败', msg);
-      }
+      showFailure('刷新失败', msg);
     } finally {
       // 延迟释放锁，确保 loading 动画完全过渡
       setTimeout(() => {
@@ -370,11 +362,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
       })();
     } catch (e: any) {
       const msg = e.message || '播放失败';
-      if (Platform.OS === 'android') {
-        ToastAndroid.show(msg, ToastAndroid.SHORT);
-      } else {
-        showFailure('播放错误', msg);
-      }
+      showFailure('播放错误', msg);
       usePlayerStore.getState().setQueueLoading(false);
       // 发生错误时清除乐观加载状态
       usePlayerStore.getState().setResolving(false);
@@ -415,11 +403,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
       })();
     } catch (e: any) {
       const msg = e.message || '播放全部失败';
-      if (Platform.OS === 'android') {
-        ToastAndroid.show(msg, ToastAndroid.SHORT);
-      } else {
-        showFailure('播放错误', msg);
-      }
+      showFailure('播放错误', msg);
       usePlayerStore.getState().setQueueLoading(false);
       usePlayerStore.getState().setResolving(false);
     }
@@ -466,11 +450,7 @@ export const VideosScreen = ({ route, navigation }: any) => {
       })();
     } catch (e: any) {
       const msg = e.message || '随机播放失败';
-      if (Platform.OS === 'android') {
-        ToastAndroid.show(msg, ToastAndroid.SHORT);
-      } else {
-        showFailure('播放错误', msg);
-      }
+      showFailure('播放错误', msg);
       usePlayerStore.getState().setResolving(false);
     }
   }, [displayedList, includeVideoParts, mediaId, navigation, setQueue, source, sortOption, searchQuery]);
