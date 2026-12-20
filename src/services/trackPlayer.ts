@@ -300,7 +300,7 @@ export async function setupPlayer() {
       android: {
         appKilledPlaybackBehavior: AppKilledPlaybackBehavior.ContinuePlayback,
       },
-      color: 0xfffb7299,
+      color: 0xffa84f41,
       capabilities: [
         Capability.Play,
         Capability.Pause,

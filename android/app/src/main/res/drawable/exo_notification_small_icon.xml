@@ -1,10 +1,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
-    android:tint="#FFFFFF">
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M12,3v10.55c-0.59,-0.34 -1.27,-0.55 -2,-0.55c-2.21,0 -4,1.79 -4,4s1.79,4 4,4s4,-1.79 4,-4V7h4V3H12z"/>
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- 状态栏只保留透明度，缩小后保留猫耳和音符尾巴。 -->
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M2,12 L2,6 Q2,5 3,5.5 L7,8 Q8,7.8 9,8 L12,5.5 Q13,5 13,6 L14,9 Q17,9 18,11 L18,2 L23,3 L23,6 L20,5.4 L20,15 Q20,21 11,21 Q1,21 1,15 Q1,13 2,12 Z M4,12 h2 v3 h-2 Z M9,12 h2 v3 h-2 Z"/>
 </vector>
