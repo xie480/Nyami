@@ -17,6 +17,7 @@ import {
 
 interface Props {
   artworkUri?: string;
+  sourceKey?: string | null;
   size: number;
   isPlaying: boolean;
   isVisible: boolean;
@@ -32,6 +33,7 @@ interface CoverLayers {
 
 export const VinylRecord: React.FC<Props> = ({
   artworkUri,
+  sourceKey,
   size,
   isPlaying,
   isVisible,
@@ -138,6 +140,7 @@ export const VinylRecord: React.FC<Props> = ({
         artworkSize={recordSize}
         enabled={isVisible}
         isPlaying={isPlaying}
+        sourceKey={sourceKey}
         reduceMotion={reduceMotion}
         theme={theme}
       />

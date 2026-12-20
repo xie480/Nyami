@@ -1,6 +1,5 @@
 import {useReducedMotion} from '../hooks/useReducedMotion';
-import {PrintArt,SoundMark} from '../components/PrintArt';
-import {Masthead} from '../components/Masthead';
+import {PrintArt} from '../components/PrintArt';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
@@ -52,6 +51,10 @@ import {useNetworkRecoveryRefresh} from '../hooks/useNetworkRecoveryRefresh';
 import {filterFavoriteVideos} from '../utils/favoriteSearch';
 import type {FavoriteSearchMode} from '../utils/favoriteSearch';
 import {getFavoriteSearchRefreshKey} from '../utils/playbackRefreshKey';
+import {useIsFocused} from '@react-navigation/native';
+import {State, usePlaybackState} from 'react-native-track-player';
+import {useSpectrumPoller} from '../hooks/useSpectrumPoller';
+import {LiveSpectrumBars} from '../components/LiveSpectrumBars';
 
 interface HomePlaylistItem {
   sourceKey: string;
@@ -130,6 +133,7 @@ const EMPTY_VISIBLE_SOURCE_KEYS: string[] = [];
 
 export const FoldersScreen = ({ navigation }: any) => {
   const t = useTheme();
+  const isFocused = useIsFocused();
   const reducedMotion = useReducedMotion();
   const {width, fontScale} = useWindowDimensions();
   const compactLayout = width < 360 || fontScale > 1.25;
@@ -160,6 +164,16 @@ export const FoldersScreen = ({ navigation }: any) => {
   const insets = useSafeAreaInsets();
   const syncStatus = useSyncStore((s) => s.syncStatus);
   const isSyncing = syncStatus === 'syncing';
+  const currentBvid = usePlayerStore(state => state.currentBvid);
+  const playback = usePlaybackState();
+  const isPlaying = playback.state === State.Playing;
+  const {spectrum} = useSpectrumPoller(
+    isFocused && isPlaying,
+    80,
+    64,
+    false,
+    currentBvid,
+  );
 
   // 根据用户偏好过滤出可见的收藏夹
   const folders = useMemo(
@@ -343,7 +357,7 @@ export const FoldersScreen = ({ navigation }: any) => {
         setLoadedFoldersUid(uid);
       }
       setCreateFolderVisible(false);
-      const message = '已在本机创建收藏夹，正在后台同步到 B 站';
+      const message = '已在本机创建收藏夹，正在后台同步';
       if (Platform.OS === 'android') ToastAndroid.show(message, ToastAndroid.SHORT);
       else Alert.alert('完成', message);
     } catch (createError) {
@@ -355,7 +369,7 @@ export const FoldersScreen = ({ navigation }: any) => {
 
   const openCreateFolder = () => {
     if (!uid) {
-      Alert.alert('需要登录', '请先登录 B 站账号后再创建收藏夹');
+      Alert.alert('需要登录', '请先登录账号后再创建收藏夹');
       return;
     }
     setNewFolderTitle('');
@@ -520,7 +534,7 @@ export const FoldersScreen = ({ navigation }: any) => {
           </TouchableOpacity>
         </View>
       ) : (
-<View style={{paddingTop:Math.max(0,statusBarHeight-t.spacing.lg)}}><Masthead library/><View style={{flexDirection:'row',alignItems:'center',marginHorizontal:12,borderColor:t.colors.divider,borderBottomWidth:0.6,borderTopWidth:0.6}}><Text accessibilityRole='header' style={[s.headerTitle,{fontSize:33}]}>收藏夹</Text><Text style={{flex:1,marginLeft:12,paddingLeft:12,borderLeftWidth:.6,borderColor:t.colors.textSub,fontFamily:'serif',fontSize:10,letterSpacing:2,color:t.colors.text}}>{'05 /\nLIBRARY'}</Text>
+<View style={{paddingTop:statusBarHeight}}><View style={{flexDirection:'row',alignItems:'center',marginHorizontal:12,borderColor:t.colors.divider,borderBottomWidth:0.6}}><Text accessibilityRole='header' style={[s.headerTitle,{fontSize:33}]}>收藏夹</Text><Text style={{flex:1,marginLeft:12,paddingLeft:12,borderLeftWidth:.6,borderColor:t.colors.textSub,fontFamily:'serif',fontSize:10,letterSpacing:2,color:t.colors.text}}>LIBRARY</Text>
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
             <IconButton
               name="magnify"
@@ -577,7 +591,7 @@ export const FoldersScreen = ({ navigation }: any) => {
       {folderTabs}
 
       {!uid ? (
-        <Empty title="登录后，收藏会出现在这里" hint="前往设置登录 B 站，查看收藏夹与订阅合集" />
+        <Empty title="登录后，收藏会出现在这里" hint="前往设置登录账号，查看收藏夹与订阅合集" />
       ) : playlistItems === null && !error ? (
         <Loading />
       ) : error && playlistItems === null ? (
@@ -722,7 +736,7 @@ export const FoldersScreen = ({ navigation }: any) => {
           windowSize={5}
           initialNumToRender={10}
           ListHeaderComponent={
-<TouchableOpacity accessibilityRole="button" accessibilityLabel={'随机播放全部收藏，'+visibleGlobalIndex.length+' 个已同步视频'} onPress={handleRandomPlayAll} style={{width:width-18,alignSelf:"center",marginBottom:7,aspectRatio:341/114,backgroundColor:'#F7F2EB'}}><View style={{position:'absolute',left:0,width:'31.7%',height:'100%'}}><PrintArt scene="vinyl"/></View><View style={{position:'absolute',right:0,width:'34%',height:'100%'}}><PrintArt scene="shelf"/></View><View style={{position:'absolute',bottom:0,left:'31.7%',width:'34.4%',height:'30.7%'}}><PrintArt scene="books"/></View><View style={{position:'absolute',left:'31%',width:'40%',top:'11%',height:'43%',backgroundColor:'#F7F2EB',justifyContent:'center'}}><Text numberOfLines={1} adjustsFontSizeToFit style={{fontFamily:'serif',fontWeight:'700',fontSize:16,color:t.colors.text}}><Icon name="shuffle-variant" color={t.colors.primary} size={19}/> 全局随机播放</Text><Text style={{fontSize:10,marginLeft:24,color:t.colors.textSub}}>{visibleGlobalIndex.length} 个已同步视频</Text></View><View style={{position:'absolute',left:'36%',top:'56%'}}><SoundMark width={94}/></View></TouchableOpacity>
+<TouchableOpacity accessibilityRole="button" accessibilityLabel={'随机播放全部收藏，'+visibleGlobalIndex.length+' 个已同步视频'} onPress={handleRandomPlayAll} style={{width:width-18,alignSelf:"center",marginBottom:7,aspectRatio:341/114,backgroundColor:'#F7F2EB',borderRadius:t.radius.lg,overflow:'hidden'}}><View style={{position:'absolute',left:0,width:'31.7%',height:'100%'}}><PrintArt scene="vinyl"/></View><View style={{position:'absolute',right:0,width:'34%',height:'100%'}}><PrintArt scene="shelf"/></View><View style={{position:'absolute',bottom:0,left:'31.7%',width:'34.4%',height:'30.7%'}}><PrintArt scene="books"/></View><View style={{position:'absolute',left:'31%',width:'40%',top:'11%',height:'43%',backgroundColor:'#F7F2EB',justifyContent:'center'}}><Text numberOfLines={1} adjustsFontSizeToFit style={{fontFamily:'serif',fontWeight:'700',fontSize:16,color:t.colors.text}}><Icon name="shuffle-variant" color={t.colors.primary} size={19}/> 全局随机播放</Text><Text style={{fontSize:10,marginLeft:24,color:t.colors.textSub}}>{visibleGlobalIndex.length} 个已同步视频</Text></View><View style={{position:'absolute',left:'36%',top:'56%'}}><LiveSpectrumBars width={94} spectrum={isPlaying ? spectrum : []} /></View></TouchableOpacity>
           }
           keyExtractor={(it) => it.sourceKey}
           ItemSeparatorComponent={() => (
@@ -753,7 +767,7 @@ export const FoldersScreen = ({ navigation }: any) => {
                   if (item.syncState) {
                     const message = item.syncState === 'retrying'
                       ? '收藏夹同步暂未完成，后台会继续重试'
-                      : '收藏夹正在同步到 B 站，完成后即可打开';
+                      : '收藏夹正在同步，完成后即可打开';
                     if (Platform.OS === 'android') ToastAndroid.show(message, ToastAndroid.SHORT);
                     else Alert.alert('收藏夹同步中', message);
                     return;
@@ -790,7 +804,7 @@ numberOfLines={1}>
                   </Text>
 <Text style={{fontSize:10,color:t.colors.textSub,marginTop:1}} numberOfLines={1}>
                     {item.syncState
-                      ? item.syncState === 'retrying' ? 'B 站同步重试中' : '正在同步到 B 站'
+                      ? item.syncState === 'retrying' ? '收藏同步重试中' : '正在同步收藏'
 : '▶  '+item.mediaCount+' 个视频 · '+itemKind}</Text>
                 </View>
               </TouchableOpacity>

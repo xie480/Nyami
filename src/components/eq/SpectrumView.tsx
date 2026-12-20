@@ -37,6 +37,8 @@ const NativeSpectrumView: React.ComponentType<NativeSpectrumViewProps> | null =
 
 interface Props {
   style?: ViewStyle;
+  /** 当前歌曲是否处于真实播放状态。 */
+  isPlaying: boolean;
   /** 频谱电平 (0~1 归一化值)，推荐 128 bins */
   spectrumData?: number[];
   /** 猫耳左声道数据 (16 bins) */
@@ -46,18 +48,19 @@ interface Props {
 }
 
 /**
- * 判断频谱数据是否为空闲状态（无有效数据）
+ * 判断原生频谱数据是否尚未提供。
  */
 function isSpectrumIdle(data: number[]): boolean {
-  if (!data || data.length === 0) return true;
-  // 检查是否所有值均为 0 或极低（<-100dB 等效）
-  return data.every(v => v < 0.001);
+  return !data || data.length === 0;
 }
 
 /**
  * 空闲状态呼吸动画占位组件
  */
-const IdleOverlay: React.FC<{ style?: ViewStyle }> = ({ style }) => {
+const IdleOverlay: React.FC<{ style?: ViewStyle; isPlaying: boolean }> = ({
+  style,
+  isPlaying,
+}) => {
   const t = useTheme();
   const reduced = useReducedMotion();
   const pulseAnim = useRef(new Animated.Value(1)).current;
@@ -95,7 +98,7 @@ const IdleOverlay: React.FC<{ style?: ViewStyle }> = ({ style }) => {
           backgroundColor: t.isDark
             ? 'rgba(0,0,0,0.36)'
             : 'rgba(255,255,255,0.82)',
-          borderRadius: 12,
+          borderRadius: 0,
         },
         style,
       ]}
@@ -104,10 +107,10 @@ const IdleOverlay: React.FC<{ style?: ViewStyle }> = ({ style }) => {
       <Animated.View style={{ opacity: pulseAnim, alignItems: 'center' }}>
         <Icon name="waveform" size={27} color={t.colors.primary} style={{marginBottom: 8}} />
         <Text style={{ color: t.colors.text, fontSize: 13, fontWeight: '600' }}>
-          启动播放以激活频谱动效
+          {isPlaying ? '正在等待音频采样' : '播放时显示实时频谱'}
         </Text>
         <Text style={{ color: t.colors.textSub, fontSize: 10, marginTop: 4 }}>
-          实时 FFT 频谱 & 猫耳动态显示
+          随音乐电平变化
         </Text>
       </Animated.View>
     </View>
@@ -124,6 +127,7 @@ const IdleOverlay: React.FC<{ style?: ViewStyle }> = ({ style }) => {
  */
 export const SpectrumView: React.FC<Props> = ({
   style,
+  isPlaying,
   spectrumData = [],
   catEarLeft = [],
   catEarRight = [],
@@ -141,7 +145,7 @@ export const SpectrumView: React.FC<Props> = ({
           catEarRight={catEarRight}
         />
         {/* 空闲状态叠加占位层 */}
-        {idle && <IdleOverlay />}
+        {(!isPlaying || idle) && <IdleOverlay isPlaying={isPlaying} />}
       </View>
     );
   }

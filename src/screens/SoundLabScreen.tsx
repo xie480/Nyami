@@ -18,6 +18,8 @@ import {PEQFilterEditor} from '../components/eq/PEQFilterEditor';
 import {PresetSelector} from '../components/eq/PresetSelector';
 import {SpectrumView} from '../components/eq/SpectrumView';
 import {useSpectrumPoller} from '../hooks/useSpectrumPoller';
+import {State, usePlaybackState} from 'react-native-track-player';
+import {usePlayerStore} from '../store/playerStore';
 import {BAND_FREQUENCIES, EMOTION_PRESETS, useEQStore} from '../store/eqStore';
 import type {EQMode, GraphicBands} from '../store/eqStore';
 import {useTheme} from '../theme';
@@ -126,7 +128,7 @@ const styles = StyleSheet.create({
     height: 96,
     backgroundColor: '#211D1B',
     marginTop: 0,
-    borderRadius: 0,
+    borderRadius: 7,
     overflow: 'hidden',
   },
   editorCard: {
@@ -328,8 +330,15 @@ export const SoundLabScreen = () => {
   const activePreset = EMOTION_PRESETS.find(
     preset => preset.id === activePresetId,
   );
+  const playback = usePlaybackState();
+  const isPlaying = playback.state === State.Playing;
+  const currentBvid = usePlayerStore(state => state.currentBvid);
   const {spectrum, catEarLeft, catEarRight} = useSpectrumPoller(
-    enabled && isFocused,
+    isFocused && isPlaying,
+    undefined,
+    undefined,
+    undefined,
+    currentBvid,
   );
 
   return (
@@ -345,12 +354,13 @@ export const SoundLabScreen = () => {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-<View style={{flexDirection:'row',alignItems:'center',borderBottomWidth:0.6,borderColor:t.colors.divider,paddingBottom:6}}><View style={{flex:1}}><Text style={{fontFamily:'serif',fontSize:9,letterSpacing:2,color:t.colors.text}}>08 / SOUND LAB</Text><Text style={{fontFamily:'serif',fontWeight:'700',fontSize:24,color:t.colors.primary,marginTop:6}}>精细调音。</Text><View style={{width:22,height:3,backgroundColor:t.colors.primary,marginTop:7}}/></View><View style={{width:'58%',aspectRatio:200/74}}><PrintArt scene='amplifier'/></View></View>
+<View style={{flexDirection:'row',alignItems:'center',borderBottomWidth:0.6,borderColor:t.colors.divider,paddingBottom:6}}><View style={{flex:1}}><Text style={{fontFamily:'serif',fontSize:9,letterSpacing:2,color:t.colors.text}}>SOUND LAB</Text><Text style={{fontFamily:'serif',fontWeight:'700',fontSize:24,color:t.colors.primary,marginTop:6}}>精细调音</Text><View style={{width:22,height:3,backgroundColor:t.colors.primary,marginTop:7}}/></View><View style={{width:'57%',aspectRatio:200/74,overflow:'hidden',borderRadius:8}}><PrintArt scene='amplifier'/></View></View>
 <View style={styles.control}><Text style={[styles.sectionTitle,{color:t.colors.text}]}>均衡器总开关</Text><Switch accessibilityLabel='均衡器总开关' value={enabled} onValueChange={setEnabled}/></View>
 <View style={styles.control}><Text style={[styles.sectionTitle,{color:t.colors.text,marginRight:12}]}>声音预设</Text><View style={{flex:1}}><PresetSelector/></View></View>
 <View style={styles.control}><Text style={[styles.sectionTitle,{color:t.colors.text}]}>实时频谱</Text><Text style={{color:enabled?'#45742C':t.colors.textHint,fontSize:10,letterSpacing:1}}>●  {enabled?'EQ ON':'EQ OFF'}</Text></View>
           <SpectrumView
             style={styles.spectrumView}
+            isPlaying={isPlaying}
             spectrumData={spectrum}
             catEarLeft={catEarLeft}
             catEarRight={catEarRight}

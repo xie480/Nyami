@@ -21,8 +21,7 @@ import FastImage from 'react-native-fast-image';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { IconButton } from '../components/IconButton';
-import {Masthead} from '../components/Masthead';
-import {PrintArt,SoundMark} from '../components/PrintArt';
+import {PrintArt} from '../components/PrintArt';
 import { SubscribePlaylistButton } from '../components/SubscribePlaylistButton';
 import { StatusBar } from 'react-native';
 import { Loading } from '../components/Loading';
@@ -41,6 +40,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { FavoriteVideo, ImportedPlaylist } from '../types/domain';
 import { useFolderDataStore, SortOption } from '../store/folderDataStore';
 import {useNetworkRecoveryRefresh} from '../hooks/useNetworkRecoveryRefresh';
+import {useIsFocused} from '@react-navigation/native';
+import {State, usePlaybackState} from 'react-native-track-player';
+import {useSpectrumPoller} from '../hooks/useSpectrumPoller';
+import {LiveSpectrumBars} from '../components/LiveSpectrumBars';
 
 // ========== 精细粒度的 Item 组件（React.memo 消除无关重渲染） ==========
 interface VideoItemProps {
@@ -58,13 +61,17 @@ interface VideoItemProps {
 
   surfaceColor: string;
   compact: boolean;
+  spectrum: number[];
 }
+
+const SILENT_BINS: number[] = [];
 
 const VideoItem = memo(function VideoItem({
   item, index, onPlay, onMenu,
   textColor, textHintColor, surfaceHighColor,
   spacingSm, spacingMd, surfaceColor,
   compact,
+  spectrum,
 }: VideoItemProps) {
   return (
     <View
@@ -89,7 +96,7 @@ const VideoItem = memo(function VideoItem({
       <View>
         <FastImage
           source={{uri: item.cover}}
-          style={{width: compact ? 78 : 92, height: 54, borderRadius: 1, backgroundColor: surfaceHighColor}}
+          style={{width: compact ? 78 : 92, height: 54, borderRadius: 8, backgroundColor: surfaceHighColor}}
           resizeMode={FastImage.resizeMode.cover}
         />
         <View style={{position: 'absolute', bottom: 4, right: 4, paddingHorizontal: 5, paddingVertical: 2, borderRadius: 7, backgroundColor: 'rgba(0,0,0,0.68)'}}>
@@ -122,7 +129,12 @@ const VideoItem = memo(function VideoItem({
         </View>
       </View>
       </TouchableOpacity>
-      {!compact&&<SoundMark width={38} color={textHintColor}/>}
+      <LiveSpectrumBars
+        width={compact ? 30 : 38}
+        height={14}
+        spectrum={spectrum}
+        style={{marginRight: 4}}
+      />
       <IconButton
         name="dots-vertical"
         accessibilityLabel={`${item.title}的更多操作`}
@@ -148,6 +160,7 @@ function showQueueStartError(error: unknown, fallback: string) {
 
 export const VideosScreen = ({ route, navigation }: any) => {
   const t = useTheme();
+  const isFocused = useIsFocused();
   const reducedMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const {width, height, fontScale} = useWindowDimensions();
@@ -158,6 +171,15 @@ export const VideosScreen = ({ route, navigation }: any) => {
   const includeVideoParts = Boolean(route.params.includeVideoParts || source);
   const listTitle = source?.title ?? title ?? '播放列表';
   const currentBvid = usePlayerStore(state => state.currentBvid);
+  const playback = usePlaybackState();
+  const isPlaying = playback.state === State.Playing;
+  const {spectrum} = useSpectrumPoller(
+    isFocused && isPlaying,
+    80,
+    64,
+    false,
+    currentBvid,
+  );
   const setQueue = usePlayerStore((s) => s.setQueue);
   
   const {
@@ -566,7 +588,7 @@ colors={['#160A0500','#160A05B0','#160A0500']} start={{x:0.4,y:0}} end={{x:0.75,
   return (
     <View style={s.container} {...(Platform.OS === 'android' ? { collapsable: false as any } : {})}>
       <StatusBar barStyle={t.isDark ? 'light-content' : 'dark-content'} translucent backgroundColor="transparent" />
-<View style={{paddingTop:Math.max(0,Math.max(insets.top,StatusBar.currentHeight??0)-t.spacing.lg)}}><Masthead library/><View style={{flexDirection:'row',alignItems:'center',borderTopWidth:.6,borderColor:t.colors.divider}}><IconButton name="arrow-left" size={19} onPress={()=>navigation.goBack()} style={{minHeight:36}}/><Text style={{flex:1,fontFamily:'serif',letterSpacing:3,fontSize:11,color:t.colors.text}}>06 / COLLECTION</Text>{source?<SubscribePlaylistButton source={source} compact/>:null}<IconButton name="dots-vertical" size={20} accessibilityLabel="收藏夹详情" onPress={()=>Alert.alert(listTitle,source?.description||'共 '+totalVideoCount+' 个视频')} style={{minHeight:36}}/></View></View>
+<View style={{paddingTop:Math.max(insets.top,StatusBar.currentHeight??0)}}><View style={{flexDirection:'row',alignItems:'center',borderColor:t.colors.divider}}><IconButton name="arrow-left" size={19} onPress={()=>navigation.goBack()} style={{minHeight:36}}/><Text style={{flex:1,fontFamily:'serif',letterSpacing:3,fontSize:11,color:t.colors.text}}>COLLECTION</Text>{source?<SubscribePlaylistButton source={source} compact/>:null}<IconButton name="dots-vertical" size={20} accessibilityLabel="收藏夹详情" onPress={()=>Alert.alert(listTitle,source?.description||'共 '+totalVideoCount+' 个视频')} style={{minHeight:36}}/></View></View>
         <FlatList
           style={{flex: 1}}
           data={displayedList}
@@ -609,6 +631,7 @@ colors={['#160A0500','#160A05B0','#160A0500']} start={{x:0.4,y:0}} end={{x:0.75,
               spacingMd={t.spacing.md}
 
               compact={compactLayout}
+              spectrum={item.bvid === currentBvid && isPlaying ? spectrum : SILENT_BINS}
             />
           )}
           onEndReached={() => {

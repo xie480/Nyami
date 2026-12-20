@@ -201,13 +201,13 @@ export const PlayerScreen = () => {
     try {
       await Linking.openURL(currentVideoUrl);
     } catch {
-      Alert.alert('无法打开视频', '请检查设备是否可以打开 B 站视频链接。');
+      Alert.alert('无法打开视频', '请检查设备是否可以打开视频链接。');
     }
   }, [currentVideoUrl]);
 
   const handleLocalFolderFavorite = useCallback(async () => {
     if (!currentVideo || currentFolderId === null || !uid) {
-      Alert.alert('需要登录', '请登录当前 B 站账号后管理收藏状态。');
+      Alert.alert('需要登录', '请先登录账号再管理收藏状态。');
       return;
     }
     if (!isSavedInCurrentFolder) {
@@ -237,7 +237,7 @@ export const PlayerScreen = () => {
         currentVideo.aid ?? 0,
         targetFolderId,
       );
-      const message = '已从本机取消收藏，正在后台同步到 B 站';
+      const message = '已从本机取消收藏，正在后台同步';
       if (Platform.OS === 'android') ToastAndroid.show(message, ToastAndroid.SHORT);
       else Alert.alert('已取消收藏', message);
     } catch (error) {
@@ -302,7 +302,7 @@ export const PlayerScreen = () => {
     [coverTheme, t.glass],
   );
   const statusBarStyle =
-    albumTheme.foreground === '#17191E' ? 'dark-content' : 'light-content';
+    t.glass && albumTheme.foreground === '#17191E' ? 'dark-content' : 'light-content';
   const duration = progressDuration || fallbackDuration;
   const isPlaying = playback.state === State.Playing;
   const trackUrl = track?.url;
@@ -474,6 +474,7 @@ export const PlayerScreen = () => {
           }>
           {recordSize >= 64 && <VinylRecord
             artworkUri={artworkUri}
+            sourceKey={track?.id ?? null}
             size={recordSize}
             isPlaying={isPlaying}
             isVisible={isMotionActive}

@@ -58,6 +58,12 @@ export interface SpectrumData {
   catEarRight: number[];
 }
 
+const EMPTY_SPECTRUM_DATA: SpectrumData = {
+  spectrum: [],
+  catEarLeft: [],
+  catEarRight: [],
+};
+
 const DEBUG_LOG_INTERVAL_MS = 10_000;
 
 /**
@@ -86,6 +92,7 @@ function smoothArray(
  * @param pollIntervalMs 采样间隔；播放环使用 40ms，其他页面默认 80ms
  * @param maxSpectrumBins 请求的最大频段数
  * @param includeCatEars 是否同时读取猫耳数据
+ * @param sourceKey 播放源标识；切歌时清空上一曲采样
  * @returns 当前频谱数据，包含 spectrum / catEarLeft / catEarRight
  */
 export function useSpectrumPoller(
@@ -93,22 +100,18 @@ export function useSpectrumPoller(
   pollIntervalMs: number = POLL_INTERVAL_MS,
   maxSpectrumBins: number = 128,
   includeCatEars: boolean = true,
+  sourceKey?: string | null,
 ): SpectrumData {
-  const [data, setData] = useState<SpectrumData>({
-    spectrum: [],
-    catEarLeft: [],
-    catEarRight: [],
-  });
+  const [data, setData] = useState<SpectrumData>(EMPTY_SPECTRUM_DATA);
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
 
   // 存储上一帧的平滑数据
-  const smoothRef = useRef<SpectrumData>({
-    spectrum: [],
-    catEarLeft: [],
-    catEarRight: [],
-  });
+  const smoothRef = useRef<SpectrumData>(EMPTY_SPECTRUM_DATA);
+  const sourceKeyRef = useRef(sourceKey);
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
   const pollInFlightRef = useRef(false);
   const lastDebugLogAtRef = useRef(0);
   const smoothing = useMemo(() => {
@@ -119,6 +122,19 @@ export function useSpectrumPoller(
     };
   }, [pollIntervalMs]);
 
+  useEffect(() => {
+    sourceKeyRef.current = sourceKey;
+    smoothRef.current = EMPTY_SPECTRUM_DATA;
+    setData(EMPTY_SPECTRUM_DATA);
+  }, [sourceKey]);
+
+  useEffect(() => {
+    if (!enabled) {
+      smoothRef.current = EMPTY_SPECTRUM_DATA;
+      setData(EMPTY_SPECTRUM_DATA);
+    }
+  }, [enabled]);
+
   const poll = useCallback(async () => {
     // 仅在 Android 上有效
     if (
@@ -126,6 +142,7 @@ export function useSpectrumPoller(
       appStateRef.current !== 'active' ||
       pollInFlightRef.current
     ) return;
+    const requestedSourceKey = sourceKey;
     pollInFlightRef.current = true;
 
     try {
@@ -133,6 +150,9 @@ export function useSpectrumPoller(
         maxSpectrumBins,
         includeCatEars,
       );
+      if (!enabledRef.current || sourceKeyRef.current !== requestedSourceKey) {
+        return;
+      }
       if (
         result &&
         result.spectrum &&
@@ -181,14 +201,20 @@ export function useSpectrumPoller(
             `left=${smoothedLeft.length} bins, right=${smoothedRight.length} bins`,
           );
         }
-      } else if (
-        DEBUG &&
-        Date.now() - lastDebugLogAtRef.current >= DEBUG_LOG_INTERVAL_MS
-      ) {
-        lastDebugLogAtRef.current = Date.now();
-        LoggerService.warn('useSpectrumPoller', 'poll', 'Native getSpectrumData() returned empty data');
+      } else {
+        if (
+          DEBUG &&
+          Date.now() - lastDebugLogAtRef.current >= DEBUG_LOG_INTERVAL_MS
+        ) {
+          lastDebugLogAtRef.current = Date.now();
+          LoggerService.warn('useSpectrumPoller', 'poll', 'Native getSpectrumData() returned empty data');
+        }
+        smoothRef.current = EMPTY_SPECTRUM_DATA;
+        setData(EMPTY_SPECTRUM_DATA);
       }
     } catch (e) {
+      smoothRef.current = EMPTY_SPECTRUM_DATA;
+      setData(EMPTY_SPECTRUM_DATA);
       if (
         DEBUG &&
         Date.now() - lastDebugLogAtRef.current >= DEBUG_LOG_INTERVAL_MS
@@ -199,7 +225,7 @@ export function useSpectrumPoller(
     } finally {
       pollInFlightRef.current = false;
     }
-  }, [includeCatEars, maxSpectrumBins, smoothing]);
+  }, [includeCatEars, maxSpectrumBins, smoothing, sourceKey]);
 
   useEffect(() => {
     if (!enabled || Platform.OS !== 'android') return;

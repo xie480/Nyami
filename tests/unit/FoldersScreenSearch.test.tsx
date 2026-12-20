@@ -21,6 +21,15 @@ jest.mock('react-native/Libraries/Settings/NativeSettingsManager', () => ({
   getConstants: () => ({settings: {}}),
 }));
 
+// 搜索测试没有原生音频会话，固定为前台、暂停状态。
+jest.mock('@react-navigation/native', () => ({useIsFocused: () => true}));
+jest.mock('react-native-track-player', () => ({
+  State: {Playing: 'playing'},
+  usePlaybackState: () => ({state: 'paused'}),
+}));
+jest.mock('../../src/hooks/useSpectrumPoller', () => ({
+  useSpectrumPoller: () => ({spectrum: []}),
+}));
 jest.mock('react-native-vector-icons/MaterialCommunityIcons', () => 'Icon');
 jest.mock('react-native-fast-image', () => ({
   __esModule: true,

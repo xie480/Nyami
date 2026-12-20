@@ -209,5 +209,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.32)',
   },
-  playIcon: {marginLeft: 4},
+  playIcon: {transform: [{translateX: -2}]},
 });
