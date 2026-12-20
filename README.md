@@ -29,7 +29,8 @@
 
 ## 📱 Android v2.0.3 界面预览
 
-<table align="center" cellpadding="14" cellspacing="0">
+<div align="center">
+<table align="center" style="margin-left: auto; margin-right: auto;" cellpadding="14" cellspacing="0">
   <tr>
     <td width="50%" align="center" valign="top"><strong>首页</strong><br/><br/><img src="./resource/v2.0.3/home.jpg" width="240" alt="Android 首页界面"/></td>
     <td width="50%" align="center" valign="top"><strong>用户画像</strong><br/><br/><img src="./resource/v2.0.3/profile.jpg" width="240" alt="Android 用户画像界面"/></td>
@@ -51,12 +52,14 @@
     <td width="50%" align="center" valign="top"><strong>播放界面</strong><br/><br/><img src="./resource/v2.0.3/player.jpg" width="240" alt="Android 播放界面"/></td>
   </tr>
 </table>
+</div>
 
 ## 🖥️ Windows 桌面端预览
 
 Windows 桌面端已提供独立 Release，包含音乐库、收藏夹详情、搜索、沉浸式播放和桌面设置界面。
 
-<table align="center">
+<div align="center">
+<table align="center" style="margin-left: auto; margin-right: auto;">
   <tr>
     <td align="center"><strong>音乐库</strong><br/><img src="./resource/windows/library.png" width="440" alt="Windows 音乐库界面"/></td>
     <td align="center"><strong>收藏夹详情</strong><br/><img src="./resource/windows/folder-detail.png" width="440" alt="Windows 收藏夹详情界面"/></td>
@@ -69,6 +72,8 @@ Windows 桌面端已提供独立 Release，包含音乐库、收藏夹详情、�
     <td colspan="2" align="center"><strong>沉浸式播放</strong><br/><img src="./resource/windows/now-playing.png" width="880" alt="Windows 沉浸式播放界面"/></td>
   </tr>
 </table>
+</div>
+
 ---
 
 # ✨ 项目简介
