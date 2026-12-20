@@ -450,7 +450,7 @@ export const FoldersScreen = ({ navigation }: any) => {
               accessibilityLabel="全站搜索"
               size={22}
               color={t.colors.text}
-              onPress={() => navigation.navigate('Search')}
+              onPress={() => navigation.navigate('Search',{initialMode:'favorites'})}
             />
             <IconButton
               name="plus"

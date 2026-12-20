@@ -62,6 +62,7 @@ interface VideoItemProps {
   surfaceColor: string;
   compact: boolean;
   spectrum: number[];
+  showSpectrum: boolean;
 }
 
 const SILENT_BINS: number[] = [];
@@ -72,6 +73,7 @@ const VideoItem = memo(function VideoItem({
   spacingSm, spacingMd, surfaceColor,
   compact,
   spectrum,
+  showSpectrum,
 }: VideoItemProps) {
   return (
     <View
@@ -129,12 +131,14 @@ const VideoItem = memo(function VideoItem({
         </View>
       </View>
       </TouchableOpacity>
-      <LiveSpectrumBars
-        width={compact ? 30 : 38}
-        height={14}
-        spectrum={spectrum}
-        style={{marginRight: 4}}
-      />
+      {showSpectrum && (
+        <LiveSpectrumBars
+          width={compact ? 30 : 38}
+          height={14}
+          spectrum={spectrum}
+          style={{marginRight: 4}}
+        />
+      )}
       <IconButton
         name="dots-vertical"
         accessibilityLabel={`${item.title}的更多操作`}
@@ -588,7 +592,7 @@ colors={['#160A0500','#160A05B0','#160A0500']} start={{x:0.4,y:0}} end={{x:0.75,
   return (
     <View style={s.container} {...(Platform.OS === 'android' ? { collapsable: false as any } : {})}>
       <StatusBar barStyle={t.isDark ? 'light-content' : 'dark-content'} translucent backgroundColor="transparent" />
-<View style={{paddingTop:Math.max(insets.top,StatusBar.currentHeight??0)}}><View style={{flexDirection:'row',alignItems:'center',borderColor:t.colors.divider}}><IconButton name="arrow-left" size={19} onPress={()=>navigation.goBack()} style={{minHeight:36}}/><Text style={{flex:1,fontFamily:'serif',letterSpacing:3,fontSize:11,color:t.colors.text}}>COLLECTION</Text>{source?<SubscribePlaylistButton source={source} compact/>:null}</View></View>
+<View style={{paddingTop:Math.max(insets.top,StatusBar.currentHeight??0)}}><View style={{flexDirection:'row',alignItems:'center',borderColor:t.colors.divider,paddingRight:t.spacing.lg}}><IconButton name="arrow-left" size={19} onPress={()=>navigation.goBack()} style={{minHeight:36}}/><Text style={{flex:1,fontFamily:'serif',letterSpacing:3,fontSize:11,color:t.colors.text}}>COLLECTION</Text>{source?<SubscribePlaylistButton source={source} compact/>:null}</View></View>
         <FlatList
           style={{flex: 1}}
           data={displayedList}
@@ -631,6 +635,7 @@ colors={['#160A0500','#160A05B0','#160A0500']} start={{x:0.4,y:0}} end={{x:0.75,
               spacingMd={t.spacing.md}
 
               compact={compactLayout}
+              showSpectrum={item.bvid === currentBvid && isPlaying}
               spectrum={item.bvid === currentBvid && isPlaying ? spectrum : SILENT_BINS}
             />
           )}

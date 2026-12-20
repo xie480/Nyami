@@ -86,7 +86,7 @@ const SORT_OPTIONS: Array<{key: SearchSort; title: string}> = [
 ];
 
 /** 独立承接平台全站搜索与本地全收藏搜索，在线结果仍复用平台收藏写入服务。 */
-export const SearchScreen = ({navigation}: any) => {
+export const SearchScreen = ({navigation, route}: any) => {
   const t = useTheme();
   const reducedMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
@@ -94,6 +94,7 @@ export const SearchScreen = ({navigation}: any) => {
   const uid = useAuthStore(state => state.userId);
   const setQueue = usePlayerStore(state => state.setQueue);
   const [mode, setMode] = useState<SearchMode>('bilibili');
+  const entryMode = route?.params?.initialMode as SearchMode | undefined;
   const [favoriteSearchMode, setFavoriteSearchMode] =
     useState<FavoriteSearchMode>('keyword');
   const [query, setQuery] = useState('');
@@ -227,8 +228,25 @@ export const SearchScreen = ({navigation}: any) => {
     [deferredQuery, favoriteSearchMode, uid],
   );
 
+  const switchSearchMode = useCallback((nextMode: SearchMode) => {
+    if (nextMode === mode) {
+      return;
+    }
+    requestController.current?.abort();
+    requestId.current += 1;
+    onlineLoadingRef.current = false;
+    onlineEndReachedArmedRef.current = false;
+    setOnlineLoading(false);
+    setMode(nextMode);
+    setError(null);
+  }, [mode]);
+
   useFocusEffect(
     useCallback(() => {
+      if (entryMode === 'bilibili' || entryMode === 'favorites') {
+        switchSearchMode(entryMode);
+        navigation.setParams({initialMode: undefined});
+      }
       if (mode === 'favorites') {
         void loadFavorites();
       }
@@ -239,7 +257,7 @@ export const SearchScreen = ({navigation}: any) => {
           favoriteRequestController.current = null;
         }
       };
-    }, [loadFavorites, mode]),
+    }, [entryMode, loadFavorites, mode, navigation, switchSearchMode]),
   );
 
   useEffect(
@@ -702,19 +720,6 @@ export const SearchScreen = ({navigation}: any) => {
     (mode === 'favorites' && (favoriteLoading || query !== deferredQuery));
 
   const compact = width < 338 || fontScale > 1.2;
-  const switchSearchMode = (nextMode: SearchMode) => {
-    if (nextMode === mode) {
-      return;
-    }
-    requestController.current?.abort();
-    requestId.current += 1;
-    onlineLoadingRef.current = false;
-    onlineEndReachedArmedRef.current = false;
-    setOnlineLoading(false);
-    setMode(nextMode);
-    setError(null);
-  };
-
   /** 每次向下浏览最多提交一页，空页或网络失败也允许用户再次触发。 */
   const loadNextPage = () => {
     if (mode !== 'bilibili' || !didSearch || !onlineHasMore || onlineLoadingRef.current) return;

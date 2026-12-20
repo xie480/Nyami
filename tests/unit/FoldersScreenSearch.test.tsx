@@ -144,7 +144,7 @@ describe('favorite library search entry', () => {
     jest.restoreAllMocks();
   });
 
-  it('opens the shared search screen used from the home page', () => {
+  it('opens the shared search screen in favorites mode', () => {
     act(() => {
       screen.root.findByProps({
         name: 'magnify',
@@ -152,6 +152,8 @@ describe('favorite library search entry', () => {
       }).props.onPress();
     });
 
-    expect(navigation.navigate).toHaveBeenCalledWith('Search');
+    expect(navigation.navigate).toHaveBeenCalledWith('Search', {
+      initialMode: 'favorites',
+    });
   });
 });

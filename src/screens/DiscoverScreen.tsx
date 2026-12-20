@@ -140,7 +140,7 @@ export const DiscoverScreen = ({navigation}: any) => {
     <Masthead onProfile={()=>navigation.navigate('TagRecommendations')}/>
     <JournalHeading scene="coast"/>
     <View style={{paddingHorizontal:13}}>
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel="搜索视频或收藏" onPress={()=>navigation.navigate('Search')} style={[row,{height:32,marginTop:8,borderWidth:.7,borderRadius:5,paddingHorizontal:9,borderColor:c.textSub,gap:8}]}>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel="搜索视频或收藏" onPress={()=>navigation.navigate('Search',{initialMode:'bilibili'})} style={[row,{height:32,marginTop:8,borderWidth:.7,borderRadius:5,paddingHorizontal:9,borderColor:c.textSub,gap:8}]}>
     <Icon name="magnify" size={18} color={c.text}/><Text style={{flex:1,fontSize:12,color:c.textSub}}>搜索视频、音乐</Text>
     <View style={{borderLeftWidth:.6,paddingLeft:10,borderColor:c.textSub}}><Icon name="tune-variant" size={17} color={c.text}/></View></TouchableOpacity>
     <View style={[row,{minHeight:34,borderBottomWidth:.6,borderColor:c.divider}]}>
