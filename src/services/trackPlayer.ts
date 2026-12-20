@@ -300,7 +300,8 @@ export async function setupPlayer() {
       android: {
         appKilledPlaybackBehavior: AppKilledPlaybackBehavior.ContinuePlayback,
       },
-      color: 0xffa84f41,
+      // Kotlin 读取有符号 Int，直接传无符号 ARGB 会在桥接时溢出。
+      color: 0xffa84f41 | 0,
       capabilities: [
         Capability.Play,
         Capability.Pause,
