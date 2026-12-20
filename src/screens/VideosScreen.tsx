@@ -592,7 +592,7 @@ colors={['#160A0500','#160A05B0','#160A0500']} start={{x:0.4,y:0}} end={{x:0.75,
   return (
     <View style={s.container} {...(Platform.OS === 'android' ? { collapsable: false as any } : {})}>
       <StatusBar barStyle={t.isDark ? 'light-content' : 'dark-content'} translucent backgroundColor="transparent" />
-<View style={{paddingTop:Math.max(insets.top,StatusBar.currentHeight??0)}}><View style={{flexDirection:'row',alignItems:'center',borderColor:t.colors.divider,paddingRight:t.spacing.lg}}><IconButton name="arrow-left" size={19} onPress={()=>navigation.goBack()} style={{minHeight:36}}/><Text style={{flex:1,fontFamily:'serif',letterSpacing:3,fontSize:11,color:t.colors.text}}>COLLECTION</Text>{source?<SubscribePlaylistButton source={source} compact/>:null}</View></View>
+<View style={{paddingTop:Math.max(insets.top,StatusBar.currentHeight??0)}}><View style={{flexDirection:'row',alignItems:'center',borderColor:t.colors.divider,paddingRight:t.spacing.lg}}><IconButton name="arrow-left" size={19} onPress={()=>navigation.goBack()} style={{minHeight:36}}/><Text style={{flex:1,fontFamily:'serif',letterSpacing:3,fontSize:11,color:t.colors.text}}>COLLECTION</Text>{source?<View style={{transform:[{translateY:t.spacing.xs}]}}><SubscribePlaylistButton source={source} compact/></View>:null}</View></View>
         <FlatList
           style={{flex: 1}}
           data={displayedList}
