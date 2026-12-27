@@ -781,7 +781,8 @@ export function App(): JSX.Element {
     if (!element) {
       return;
     }
-    const adapter = new ElectronAudioPlayerAdapter(element, event => {
+    // 同一音频元素在开发热更新时仍保留原媒体源，需继续使用已绑定的适配器。
+    const adapter = audioAdapterRef.current ?? new ElectronAudioPlayerAdapter(element, event => {
       void window.nyamiDesktop.playback
         .reportAudioEvent(event)
         .then(setPlayback)
@@ -821,8 +822,11 @@ export function App(): JSX.Element {
       unsubscribeSource();
       unsubscribeCommand();
       unsubscribeSpectrum();
-      adapter.dispose();
-      audioAdapterRef.current = null;
+      // React 重放副作用时节点仍在页面中，只有实际卸载才释放音频图。
+      if (audioElementRef.current !== element) {
+        adapter.dispose();
+        audioAdapterRef.current = null;
+      }
     };
   }, []);
 

@@ -122,7 +122,29 @@
 }
 .vinyl-footer {bottom:3vh;justify-content:center;}
 .vinyl-tools {position:absolute;right:0;}
-.vinyl-tools input {width:66px;accent-color:var(--vinyl-tint);}
+.prototype-app .vinyl-tools input[type='range'] {
+  --thumb: 10px;
+  /* 圆心的可移动距离等于轨道宽度减去一个圆标直径。 */
+  --fill: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--volume));
+  width: 66px;
+  height: 24px;
+  margin: 0 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.prototype-app .vinyl-tools input[type='range']::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, var(--vinyl-tint) var(--fill), #fff5 var(--fill));
+}
+.prototype-app .vinyl-tools input[type='range']::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((2px - var(--thumb)) / 2);
+  border: 0;
+  background: var(--vinyl-tint);
+  box-shadow: 0 0 6px #92ffe155;
+}
 .vinyl-time {width:clamp(112px,9vw,210px);position:relative;margin:0 9px;}
 .vinyl-time output {
   display:none;
@@ -138,7 +160,26 @@
 .vinyl-time .smooth-progress-fill {background:white;}
 .vinyl-time .smooth-progress-thumb {width:7px;height:7px;border:none;background:white;box-shadow:0 0 8px white;}
 .vinyl-time:has(:focus-visible) {outline:1px solid white;}
-.vinyl-player .prototype-queue-drawer {color:var(--prototype-ink);}
+.vinyl-player .prototype-queue-overlay {
+  animation: vinyl-veil 280ms ease-out both;
+}
+.vinyl-player .prototype-queue-drawer {
+  color: var(--prototype-ink);
+  transition: transform 280ms cubic-bezier(.2,.78,.22,1);
+}
+@starting-style {
+  .vinyl-player .prototype-queue-drawer {transform: translateX(100%);}
+}
+.vinyl-player .prototype-queue-overlay[data-closing=true] {
+  pointer-events: none;
+  animation: vinyl-dismiss 220ms ease-in both;
+}
+.vinyl-player [data-closing=true] .prototype-queue-drawer {
+  transform: translateX(100%);
+  transition: transform 210ms cubic-bezier(.4,0,.8,.5);
+}
+@keyframes vinyl-veil {from {background-color: transparent;}}
+@keyframes vinyl-dismiss {to {background-color: transparent;}}
 @media(max-aspect-ratio: 6/5) {
   .vinyl-stage {width:134vw;height:78vw;mask-image:linear-gradient(transparent,black 14%,black 86%,transparent);}
   .vinyl-copy,[data-theme] .vinyl-copy {left:10%;width:80%;top:14%;text-align:center;}

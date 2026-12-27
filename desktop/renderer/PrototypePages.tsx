@@ -1926,7 +1926,8 @@ const CONTROLS_IDLE_MS = 2100;
 /** 从现有播放器读取队列、封面与频谱，打开极光冰湖时沿用原音频元素。 */
 export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
   const {playback, onPrevious, onNext, onPause, onPlay, onExit} = props;
-  const [queueOpen, setQueueOpen] = useState(false);
+  const [queuePhase, setQueuePhase] = useState<'closed' | 'open' | 'closing'>('closed');
+  const queueOpen = queuePhase === 'open';
   const [controls, setControls] = useState(true);
   const [seek, setSeek] = useState<number | null>(null);
   const timer = useRef(0);
@@ -1948,7 +1949,7 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
   }, [reveal]);
 
   useEffect(() => {
-    setQueueOpen(false);
+    setQueuePhase(phase => phase === 'open' ? 'closing' : phase);
     setSeek(null);
   }, [playback.trackId]);
 
@@ -1960,7 +1961,7 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
 
   /** 关闭侧栏后把焦点送回原按钮，键盘用户不必重新遍历控制区。 */
   const closeQueue = useCallback((): void => {
-    setQueueOpen(false);
+    setQueuePhase('closing');
     queueButton.current?.focus();
     reveal();
   }, [reveal]);
@@ -2028,6 +2029,7 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
           <label>
             <Icon name="volume" size={15} />
             <input type="range" aria-label="音量" min="0" max="1" step="0.01" value={playback.volume}
+              style={{'--volume': playback.volume} as CSSProperties}
               onChange={event => props.onVolume(Number(event.target.value))} />
           </label>
           <button type="button" aria-label="随机播放" aria-pressed={playback.mode === 'shuffle'}
@@ -2035,13 +2037,14 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
             <Icon name={playback.mode === 'shuffle' ? 'shuffle' : 'repeat'} size={16} />
           </button>
           <button type="button" aria-label="打开播放队列" aria-expanded={queueOpen}
-            ref={queueButton} onClick={() => setQueueOpen(true)}>
+            ref={queueButton} onClick={() => setQueuePhase('open')}>
             <Icon name="list" size={18} />
           </button>
         </div>
       </footer>
-      {queueOpen && (
-        <PrototypeQueueDrawer onClose={closeQueue} onQueueReachEnd={props.onQueueReachEnd}
+      {queuePhase !== 'closed' && (
+        <PrototypeQueueDrawer closing={!queueOpen} onExited={() => setQueuePhase('closed')}
+          onClose={closeQueue} onQueueReachEnd={props.onQueueReachEnd}
           onRemoveTrack={props.onRemoveTrack} onSelectTrack={props.onSelectTrack} playback={playback} />
       )}
     </main>
@@ -2050,12 +2053,16 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
 
 /** 将现有播放器队列绘制为沉浸式页面可复用的侧栏抽屉。 */
 export function PrototypeQueueDrawer({
+  closing,
+  onExited,
   onClose,
   onQueueReachEnd,
   onRemoveTrack,
   onSelectTrack,
   playback,
 }: {
+  closing: boolean;
+  onExited: () => void;
   onClose?: () => void;
   onQueueReachEnd?: () => void;
   onRemoveTrack: (trackId: string) => void;
@@ -2065,6 +2072,12 @@ export function PrototypeQueueDrawer({
   return (
     <div
       className="prototype-queue-overlay"
+      data-closing={closing}
+      aria-hidden={closing}
+      onAnimationEnd={event => {
+        // 仅遮罩退场结束时卸载，忽略子元素冒泡的动画事件。
+        if (closing && event.target === event.currentTarget) onExited();
+      }}
       onMouseDown={event => {
         if (event.target === event.currentTarget) {
           onClose?.();
