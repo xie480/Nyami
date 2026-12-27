@@ -58,8 +58,7 @@ export type PrototypeRoute =
   | 'search'
   | 'library'
   | 'folder-detail'
-  | 'settings'
-  | 'immersive-windowed';
+  | 'settings';
 
 type PrototypeNoticeTone = 'info' | 'success' | 'error';
 
@@ -251,8 +250,6 @@ export function PrototypePage(props: PrototypePageProps): JSX.Element {
       return <FolderDetailPage {...props} />;
     case 'settings':
       return <div className="prototype-empty-page" />;
-    case 'immersive-windowed':
-      return <PrototypeImmersivePage {...props} />;
     default:
       return <DesignLibraryPage {...props} />;
   }
@@ -1919,16 +1916,16 @@ function SoundLabPage(props: PrototypePageProps): JSX.Element {
 }
 
 type ImmersiveProps = Pick<PrototypePageProps,
-  | 'playback' | 'spectrum' | 'audioElementRef' | 'onRouteChange'
+  | 'playback' | 'spectrum' | 'audioElementRef'
   | 'onPlay' | 'onPause' | 'onPrevious' | 'onNext' | 'onSeek' | 'onVolume'
   | 'onModeChange' | 'onSelectTrack' | 'onRemoveTrack' | 'onQueueReachEnd'
->;
+> & {onExit: () => void};
 
 const CONTROLS_IDLE_MS = 2100;
 
-/** 从现有播放器读取队列、封面与频谱，切换场景时不重建音频元素。 */
+/** 从现有播放器读取队列、封面与频谱，打开极光冰湖时沿用原音频元素。 */
 export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
-  const {playback, onPrevious, onNext, onPause, onPlay, onRouteChange} = props;
+  const {playback, onPrevious, onNext, onPause, onPlay, onExit} = props;
   const [queueOpen, setQueueOpen] = useState(false);
   const [controls, setControls] = useState(true);
   const [seek, setSeek] = useState<number | null>(null);
@@ -1974,7 +1971,7 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
       if (event.defaultPrevented || event.altKey || event.metaKey) return;
       if (event.key === 'Escape') {
         if (queueOpen) closeQueue();
-        else onRouteChange('library');
+        else onExit();
         return;
       }
       if (queueOpen || event.target instanceof HTMLInputElement) return;
@@ -1989,7 +1986,7 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
     }
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [closeQueue, onNext, onPrevious, onRouteChange, playback.trackId, queueOpen, reveal, toggle]);
+  }, [closeQueue, onNext, onPrevious, onExit, playback.trackId, queueOpen, reveal, toggle]);
 
   return (
     <main className="vinyl-player" data-theme={scene.id}
@@ -1998,8 +1995,8 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
       onPointerMove={reveal} onPointerDown={reveal}>
       <VinylStage scene={scene} playing={playing} bins={props.spectrum} artwork={playback.artwork} />
       <header className="vinyl-heading">
-        <button className="vinyl-brand" type="button" aria-label="返回音乐库" title="返回音乐库 · Esc"
-          onClick={() => onRouteChange('library')}>NYAMI</button>
+        <button className="vinyl-brand" type="button" aria-label="返回上一页" title="返回上一页 · Esc"
+          onClick={onExit}>NYAMI</button>
       </header>
       <section className="vinyl-copy" key={playback.trackId} aria-live="polite">
         <h1 title={title} data-long={title.length > 12}>{title}</h1>

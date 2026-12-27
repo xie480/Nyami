@@ -161,6 +161,9 @@ const EMPTY_UPDATE: DesktopUpdateInfo = {
 /** 阶段 3 桌面端应用根组件，负责导航、认证状态和全局操作提示。 */
 export function App(): JSX.Element {
   const [route, setRoute] = useState<Route>('library');
+  // 播放层独立于内容导航，关闭时保留原路由与当前播放会话。
+  const [immersiveOpen, setImmersiveOpen] = useState(false);
+  const closeImmersive = useCallback(() => setImmersiveOpen(false), []);
   const [selectedFolderId, setSelectedFolderId] = useState<number | null>(null);
   const [selectedSourceKey, setSelectedSourceKey] = useState<string | null>(null);
   const [auth, setAuth] = useState<AuthStatus>({
@@ -739,7 +742,7 @@ export function App(): JSX.Element {
   /** 注册全局快捷键，支持 Ctrl+K、Space 和 Ctrl+方向键。 */
   useEffect(() => {
     // 沉浸页面自行管理快捷键，避免一次空格或方向键产生两次 IPC。
-    if (route === 'immersive-windowed') return;
+    if (immersiveOpen) return;
     const handleKeyDown = (event: globalThis.KeyboardEvent): void => {
       const target = event.target as HTMLElement | null;
       const isTyping =
@@ -770,7 +773,7 @@ export function App(): JSX.Element {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [focusSearch, route, togglePlayback]);
+  }, [focusSearch, immersiveOpen, togglePlayback]);
 
   /** 创建隐藏音频元素，接收主进程来源、命令和网络状态事件。 */
   useEffect(() => {
@@ -1120,7 +1123,6 @@ export function App(): JSX.Element {
   }, []);
 
   const activeProfile = getActiveProfile(auth, profile);
-  const isImmersiveRoute = route === 'immersive-windowed';
   const prototypePageProps = {
     auth,
     audioElementRef,
@@ -1172,8 +1174,8 @@ export function App(): JSX.Element {
       className={`desktop-app prototype-app ${themeClassName} ${
         isWindowMaximized ? 'window-maximized' : 'window-restored'
       }`}>
-      {isImmersiveRoute ? (
-        <PrototypeImmersivePage {...prototypePageProps} />
+      {immersiveOpen ? (
+        <PrototypeImmersivePage {...prototypePageProps} onExit={closeImmersive} />
       ) : (
         <>
           <WindowTitlebar
@@ -1310,7 +1312,7 @@ export function App(): JSX.Element {
                 onQueueReachEnd={requestPlaybackWindowAppend}
                 onSeek={seekPlayback}
                 onSelectTrack={playQueueTrack}
-                onOpenPlayback={() => setRoute('immersive-windowed')}
+                onOpenPlayback={() => setImmersiveOpen(true)}
                 onVolume={setPlaybackVolume}
               />
             </section>
@@ -3381,7 +3383,8 @@ function PlayerPlaceholder({
     <footer className="player-placeholder">
       <div className="player-main-row">
         <button
-          aria-label="打开普通播放界面"
+          aria-label="打开沉浸播放"
+          title="沉浸播放 · 极光冰湖"
           className="player-track player-track-button"
           onClick={onOpenPlayback}
           type="button">
@@ -3789,10 +3792,6 @@ function getRouteHeader(route: Route): {eyebrow: string; title: string} {
       title: 'FOLDER DETAIL',
     },
     settings: {eyebrow: '03 / SETTINGS', title: 'SETTINGS'},
-    'immersive-windowed': {
-      eyebrow: '04 / IMMERSIVE',
-      title: 'WINDOWED IMMERSIVE',
-    },
   };
   return headers[route];
 }
