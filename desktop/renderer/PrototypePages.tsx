@@ -39,7 +39,7 @@ import coverPinkUrl from './assets/cover-pink.png';
 import coverPortraitUrl from './assets/cover-portrait.png';
 import coverSummerUrl from './assets/cover-summer.png';
 import {VinylStage} from './immersive/VinylStage';
-import {initialScene, SCENES, SCENE_KEY, type Scene} from './immersive/scenes';
+import {ICE_LAKE as scene} from './immersive/scenes';
 import {SmoothProgressInput} from './SmoothProgressInput';
 import {
   filterSearchVideosByTags,
@@ -1929,7 +1929,6 @@ const CONTROLS_IDLE_MS = 2100;
 /** 从现有播放器读取队列、封面与频谱，切换场景时不重建音频元素。 */
 export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
   const {playback, onPrevious, onNext, onPause, onPlay, onRouteChange} = props;
-  const [scene, setScene] = useState(initialScene);
   const [queueOpen, setQueueOpen] = useState(false);
   const [controls, setControls] = useState(true);
   const [seek, setSeek] = useState<number | null>(null);
@@ -1945,13 +1944,6 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setControls(false), CONTROLS_IDLE_MS);
   }, []);
-
-  /** 记住用户主动选中的主题，保持同一首歌的时间轴。 */
-  const choose = useCallback((next: Scene): void => {
-    localStorage.setItem(SCENE_KEY, next.id);
-    setScene(next);
-    reveal();
-  }, [reveal]);
 
   useEffect(() => {
     reveal();
@@ -1977,7 +1969,7 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
   }, [reveal]);
 
   useEffect(() => {
-    /** 处理场景数字键、播放与退出；保留原生按钮和滑块的键盘语义。 */
+    /** 处理播放与退出；保留原生按钮和滑块的键盘语义。 */
     function handleKey(event: KeyboardEvent): void {
       if (event.defaultPrevented || event.altKey || event.metaKey) return;
       if (event.key === 'Escape') {
@@ -1986,11 +1978,6 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
         return;
       }
       if (queueOpen || event.target instanceof HTMLInputElement) return;
-      const selected = SCENES.find((_, index) => String(index + 1) === event.key);
-      if (selected) {
-        choose(selected);
-        return;
-      }
       if (event.code === 'Space') {
         if (event.target instanceof HTMLButtonElement && event.target.matches(':focus-visible')) return;
         event.preventDefault();
@@ -2002,7 +1989,7 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
     }
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [choose, closeQueue, onNext, onPrevious, onRouteChange, playback.trackId, queueOpen, reveal, toggle]);
+  }, [closeQueue, onNext, onPrevious, onRouteChange, playback.trackId, queueOpen, reveal, toggle]);
 
   return (
     <main className="vinyl-player" data-theme={scene.id}
@@ -2013,14 +2000,6 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
       <header className="vinyl-heading">
         <button className="vinyl-brand" type="button" aria-label="返回音乐库" title="返回音乐库 · Esc"
           onClick={() => onRouteChange('library')}>NYAMI</button>
-        <nav className="vinyl-reveal vinyl-choices" aria-label="切换沉浸场景">
-          {SCENES.map((item, index) => (
-            <button key={item.id} type="button" aria-pressed={scene === item}
-              title={item.name + ' · ' + (index + 1)} onClick={() => choose(item)}>
-              <span>{'0' + (index + 1)}</span>{item.name}
-            </button>
-          ))}
-        </nav>
       </header>
       <section className="vinyl-copy" key={playback.trackId} aria-live="polite">
         <h1 title={title} data-long={title.length > 12}>{title}</h1>

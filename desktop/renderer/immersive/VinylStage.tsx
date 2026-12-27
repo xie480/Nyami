@@ -55,7 +55,8 @@ export function VinylStage({scene, playing, artwork, bins}: StageProps): JSX.Ele
         state.advance(last ? Math.min(MAX_STEP, (now - last) / 1000) : 0, live ? sample.value : SILENCE);
         last = now;
         frame = requestAnimationFrame(render);
-      } else {
+      } else if (reduced.matches) {
+        // 普通暂停保留波纹所在位置，恢复后从同一帧继续。
         state.quiet();
       }
       renderer?.draw(state);

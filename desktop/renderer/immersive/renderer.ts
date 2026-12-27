@@ -1,8 +1,8 @@
 import {fullscreenVertex, particleFragment, particleVertex, surfaceFragment} from './material';
-import {FRAME, SCENES, type Scene} from './scenes';
+import {FRAME, type Scene} from './scenes';
 import type {GrooveMotion} from './motion';
 
-const PARTICLES = {galaxy: 4600, eclipse: 1250, aurora: 520};
+const PARTICLES = 520;
 const MAX_WIDTH = 2048;
 
 /** 编译并连接一组材质，失败时抛出包含 GPU 编译信息的错误。 */
@@ -35,7 +35,6 @@ function layer(gl: WebGL2RenderingContext, program: WebGLProgram, scene: Scene) 
   gl.useProgram(program);
   gl.uniform4f(gl.getUniformLocation(program, 'disc'), scene.x, scene.y, scene.radius, scene.depth);
   gl.uniform2f(gl.getUniformLocation(program, 'axis'), Math.cos(tilt), Math.sin(tilt));
-  gl.uniform1i(gl.getUniformLocation(program, 'theme'), SCENES.indexOf(scene));
   const time = gl.getUniformLocation(program, 'time');
   const energy = gl.getUniformLocation(program, 'energy');
   const wave = gl.getUniformLocation(program, 'wavefront[0]');
@@ -75,7 +74,7 @@ export function createRenderer(gl: WebGL2RenderingContext, scene: Scene) {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.BLEND);
       sparks.bind(motion);
-      gl.drawArrays(gl.POINTS, 0, PARTICLES[scene.id]);
+      gl.drawArrays(gl.POINTS, 0, PARTICLES);
     },
     /** 主题切换或离开页面时释放显存。 */
     dispose() {
