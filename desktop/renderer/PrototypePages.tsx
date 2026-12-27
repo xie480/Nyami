@@ -38,11 +38,8 @@ import coverNightUrl from './assets/cover-night.png';
 import coverPinkUrl from './assets/cover-pink.png';
 import coverPortraitUrl from './assets/cover-portrait.png';
 import coverSummerUrl from './assets/cover-summer.png';
-import {
-  DEFAULT_COVER_PALETTE,
-  extractCoverPalette,
-  type CoverPalette,
-} from './coverPalette';
+import {VinylStage} from './immersive/VinylStage';
+import {initialScene, SCENES, SCENE_KEY, type Scene} from './immersive/scenes';
 import {SmoothProgressInput} from './SmoothProgressInput';
 import {
   filterSearchVideosByTags,
@@ -1921,241 +1918,157 @@ function SoundLabPage(props: PrototypePageProps): JSX.Element {
   );
 }
 
-/** 渲染窗口版沉浸式播放器，并支持 ESC 返回音乐库。 */
-export function PrototypeImmersivePage(props: PrototypePageProps): JSX.Element {
-  const {onNext, onPause, onPlay, onPrevious, onRouteChange, playback} = props;
-  const [queueOpen, setQueueOpen] = useState(false);
-  const fallback = toDesktopVideo(MOCK_TRACKS[0]);
-  const track = props.playback.trackId
-    ? {
-        bvid: props.playback.trackId,
-        title: props.playback.trackTitle ?? fallback.title,
-        author: props.playback.trackArtist ?? fallback.author,
-        cover: props.playback.artwork ?? fallback.cover,
-        duration: props.playback.duration || fallback.duration,
-        pubtime: fallback.pubtime,
-        authorId: fallback.authorId,
-        tags: fallback.tags,
-      }
-    : fallback;
-  const immersiveStyle = {
-    '--immersive-text': '#fffaf4',
-    '--immersive-muted': 'rgba(255, 250, 244, 0.66)',
-    '--immersive-control-bg': 'rgba(31, 18, 27, 0.72)',
-    '--immersive-control-border': 'rgba(255, 255, 255, 0.3)',
-  } as CSSProperties;
+type ImmersiveProps = Pick<PrototypePageProps,
+  | 'playback' | 'spectrum' | 'audioElementRef' | 'onRouteChange'
+  | 'onPlay' | 'onPause' | 'onPrevious' | 'onNext' | 'onSeek' | 'onVolume'
+  | 'onModeChange' | 'onSelectTrack' | 'onRemoveTrack' | 'onQueueReachEnd'
+>;
 
-  /** 退出沉浸式播放器并返回音乐库。 */
-  const exitImmersive = useCallback((): void => {
-    onRouteChange('library');
-  }, [onRouteChange]);
+const CONTROLS_IDLE_MS = 2100;
+
+/** 从现有播放器读取队列、封面与频谱，切换场景时不重建音频元素。 */
+export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
+  const {playback, onPrevious, onNext, onPause, onPlay, onRouteChange} = props;
+  const [scene, setScene] = useState(initialScene);
+  const [queueOpen, setQueueOpen] = useState(false);
+  const [controls, setControls] = useState(true);
+  const [seek, setSeek] = useState<number | null>(null);
+  const timer = useRef(0);
+  const queueButton = useRef<HTMLButtonElement>(null);
+  const playing = playback.state === 'playing';
+  const toggle = playing ? onPause : onPlay;
+  const title = playback.trackTitle || (playback.trackId ? '正在载入' : '暂无播放');
+
+  /** 鼠标停止移动后收起控件，键盘焦点、悬停和拖动由 CSS 独立保持。 */
+  const reveal = useCallback((): void => {
+    setControls(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setControls(false), CONTROLS_IDLE_MS);
+  }, []);
+
+  /** 记住用户主动选中的主题，保持同一首歌的时间轴。 */
+  const choose = useCallback((next: Scene): void => {
+    localStorage.setItem(SCENE_KEY, next.id);
+    setScene(next);
+    reveal();
+  }, [reveal]);
+
+  useEffect(() => {
+    reveal();
+    return () => window.clearTimeout(timer.current);
+  }, [reveal]);
 
   useEffect(() => {
     setQueueOpen(false);
-  }, [track.bvid]);
+    setSeek(null);
+  }, [playback.trackId]);
 
   useEffect(() => {
-    /** 沉浸式快捷键：ESC 返回音乐库、空格播放、左右键切歌。 */
-    const handleKeyDown = (event: KeyboardEvent): void => {
+    if (queueOpen) {
+      document.querySelector<HTMLButtonElement>('.prototype-queue-head-actions button')?.focus();
+    }
+  }, [queueOpen]);
+
+  /** 关闭侧栏后把焦点送回原按钮，键盘用户不必重新遍历控制区。 */
+  const closeQueue = useCallback((): void => {
+    setQueueOpen(false);
+    queueButton.current?.focus();
+    reveal();
+  }, [reveal]);
+
+  useEffect(() => {
+    /** 处理场景数字键、播放与退出；保留原生按钮和滑块的键盘语义。 */
+    function handleKey(event: KeyboardEvent): void {
+      if (event.defaultPrevented || event.altKey || event.metaKey) return;
       if (event.key === 'Escape') {
-        event.preventDefault();
-        exitImmersive();
+        if (queueOpen) closeQueue();
+        else onRouteChange('library');
         return;
       }
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLSelectElement
-      ) {
+      if (queueOpen || event.target instanceof HTMLInputElement) return;
+      const selected = SCENES.find((_, index) => String(index + 1) === event.key);
+      if (selected) {
+        choose(selected);
         return;
       }
       if (event.code === 'Space') {
+        if (event.target instanceof HTMLButtonElement && event.target.matches(':focus-visible')) return;
         event.preventDefault();
-        playback.state === 'playing' ? onPause() : onPlay();
-      }
-      if (event.key === 'ArrowLeft') {
-        onPrevious();
-      }
-      if (event.key === 'ArrowRight') {
-        onNext();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [exitImmersive, onNext, onPause, onPlay, onPrevious, playback.state]);
+        if (!event.repeat && playback.trackId) toggle();
+      } else if (event.key === 'ArrowLeft') onPrevious();
+      else if (event.key === 'ArrowRight') onNext();
+      else return;
+      reveal();
+    }
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [choose, closeQueue, onNext, onPrevious, onRouteChange, playback.trackId, queueOpen, reveal, toggle]);
 
   return (
-    <div
-      className="prototype-immersive prototype-immersive-windowed"
-      style={immersiveStyle}>
-      <CoverPaletteBackdrop cover={track.cover} />
-      <header className="prototype-immersive-heading">
-        <div>
-          <span className="prototype-meta">NYAMI / WINDOWED IMMERSIVE</span>
-        </div>
-        <div className="prototype-immersive-heading-actions">
-          <button aria-label="返回音乐库" onClick={exitImmersive} type="button">
+    <main className="vinyl-player" data-theme={scene.id}
+      data-shown={controls || !playing || queueOpen}
+      style={{'--vinyl-tint': scene.tint} as CSSProperties}
+      onPointerMove={reveal} onPointerDown={reveal}>
+      <VinylStage scene={scene} playing={playing} bins={props.spectrum} artwork={playback.artwork} />
+      <header className="vinyl-heading">
+        <button className="vinyl-brand" type="button" aria-label="返回音乐库" title="返回音乐库 · Esc"
+          onClick={() => onRouteChange('library')}>NYAMI</button>
+        <nav className="vinyl-reveal vinyl-choices" aria-label="切换沉浸场景">
+          {SCENES.map((item, index) => (
+            <button key={item.id} type="button" aria-pressed={scene === item}
+              title={item.name + ' · ' + (index + 1)} onClick={() => choose(item)}>
+              <span>{'0' + (index + 1)}</span>{item.name}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <section className="vinyl-copy" key={playback.trackId} aria-live="polite">
+        <h1 title={title} data-long={title.length > 12}>{title}</h1>
+        <p title={playback.trackArtist ?? undefined}>{playback.trackArtist}</p>
+        {playback.state === 'loading' && <small>缓冲中…</small>}
+        {playback.state === 'error' && <small role="alert">{playback.error}</small>}
+      </section>
+      <footer className="vinyl-reveal vinyl-footer">
+        <div className="vinyl-transport">
+          <button type="button" aria-label="上一首" onClick={onPrevious} disabled={!playback.queueLength}>
             <Icon name="arrow-left" size={17} />
           </button>
-          <button
-            aria-expanded={queueOpen}
-            aria-label="打开播放列表"
-            onClick={() => setQueueOpen(true)}
-            type="button">
-            <Icon name="list" size={17} />
+          <button type="button" aria-label={playing ? '暂停' : '播放'} onClick={toggle} disabled={!playback.trackId}>
+            <Icon name={playing ? 'pause' : 'play'} size={16} />
+          </button>
+          <button type="button" aria-label="下一首" onClick={onNext} disabled={!playback.queueLength}>
+            <Icon name="arrow-right" size={17} />
+          </button>
+          <div className="vinyl-time" onPointerLeave={() => setSeek(null)} onBlur={() => setSeek(null)}>
+            <SmoothProgressInput ariaLabel="播放进度" audioElementRef={props.audioElementRef}
+              playback={playback} onSeek={position => {
+                setSeek(position);
+                props.onSeek(position);
+              }} />
+            <output>{formatDuration(seek ?? playback.position)} / {formatDuration(playback.duration)}</output>
+          </div>
+        </div>
+        <div className="vinyl-tools">
+          <label>
+            <Icon name="volume" size={15} />
+            <input type="range" aria-label="音量" min="0" max="1" step="0.01" value={playback.volume}
+              onChange={event => props.onVolume(Number(event.target.value))} />
+          </label>
+          <button type="button" aria-label="随机播放" aria-pressed={playback.mode === 'shuffle'}
+            onClick={() => props.onModeChange(playback.mode === 'shuffle' ? 'sequential' : 'shuffle')}>
+            <Icon name={playback.mode === 'shuffle' ? 'shuffle' : 'repeat'} size={16} />
+          </button>
+          <button type="button" aria-label="打开播放队列" aria-expanded={queueOpen}
+            ref={queueButton} onClick={() => setQueueOpen(true)}>
+            <Icon name="list" size={18} />
           </button>
         </div>
-      </header>
-      <main className="prototype-immersive-main">
-        <section className="prototype-immersive-art-stage">
-          <div className="prototype-ambient-orbit" />
-          <div className="prototype-immersive-art-frame">
-            <img alt={`${track.title}封面`} src={track.cover} />
-          </div>
-        </section>
-        <section className="prototype-immersive-detail">
-          <span className="prototype-meta">
-            NOW PLAYING / {track.tags[0] ?? 'ARCHIVE'}
-          </span>
-          <div className="prototype-immersive-title-nav">
-            <h1 title={track.title}>{track.title}</h1>
-          </div>
-          <p>{track.author} · NYAMI ARCHIVE</p>
-        </section>
-      </main>
-      <div className="prototype-floating-player">
-        <button aria-label="上一首" onClick={props.onPrevious} type="button">
-          <Icon name="arrow-left" size={17} />
-        </button>
-        <button
-          aria-label={props.playback.state === 'playing' ? '暂停' : '播放'}
-          className="prototype-floating-play"
-          onClick={
-            props.playback.state === 'playing' ? props.onPause : props.onPlay
-          }
-          type="button">
-          <Icon
-            name={props.playback.state === 'playing' ? 'pause' : 'play'}
-            size={19}
-          />
-        </button>
-        <button aria-label="下一首" onClick={props.onNext} type="button">
-          <Icon name="arrow-right" size={17} />
-        </button>
-        <div className="prototype-floating-track">
-          <strong title={track.title}>{track.title}</strong>
-          <SmoothProgressInput
-            ariaLabel="浮动播放器进度"
-            audioElementRef={props.audioElementRef}
-            className="prototype-floating-progress"
-            onSeek={props.onSeek}
-            playback={props.playback}
-          />
-        </div>
-        <button
-          aria-label="切换播放模式"
-          aria-pressed={playback.mode === 'shuffle'}
-          onClick={() =>
-            props.onModeChange(
-              playback.mode === 'shuffle' ? 'sequential' : 'shuffle',
-            )
-          }
-          type="button">
-          <Icon
-            name={playback.mode === 'shuffle' ? 'shuffle' : 'repeat'}
-            size={16}
-          />
-        </button>
-        <button
-          aria-label="打开播放列表"
-          onClick={() => setQueueOpen(true)}
-          type="button">
-          <Icon name="list" size={16} />
-        </button>
-      </div>
-      {queueOpen ? (
-        <PrototypeQueueDrawer
-          onClose={() => setQueueOpen(false)}
-          onQueueReachEnd={props.onQueueReachEnd}
-          onRemoveTrack={props.onRemoveTrack}
-          onSelectTrack={props.onSelectTrack}
-          playback={props.playback}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-type CoverPaletteTransitionState = {
-  current: CoverPalette;
-  previous: CoverPalette;
-  revision: number;
-};
-
-/** 渲染封面三色渐变，并用两层透明度过渡承接歌曲切换。 */
-function CoverPaletteBackdrop({cover}: {cover: string}): JSX.Element {
-  const [transition, setTransition] = useState<CoverPaletteTransitionState>({
-    current: DEFAULT_COVER_PALETTE,
-    previous: DEFAULT_COVER_PALETTE,
-    revision: 0,
-  });
-
-  useEffect(() => {
-    let disposed = false;
-    void extractCoverPalette(cover).then(nextPalette => {
-      if (disposed) {
-        return;
-      }
-      setTransition(current => {
-        if (isSamePalette(current.current, nextPalette)) {
-          return current;
-        }
-        return {
-          current: nextPalette,
-          previous: current.current,
-          revision: current.revision + 1,
-        };
-      });
-    });
-    return () => {
-      disposed = true;
-    };
-  }, [cover]);
-
-  return (
-    <div className="prototype-immersive-backdrop" aria-hidden="true">
-      <span
-        className="prototype-immersive-backdrop-layer is-previous"
-        key={`previous-${transition.revision}`}
-        style={toPaletteStyle(transition.previous)}
-      />
-      <span
-        className="prototype-immersive-backdrop-layer is-current"
-        key={`current-${transition.revision}`}
-        style={toPaletteStyle(transition.current)}
-      />
-      <span className="prototype-immersive-backdrop-glass" />
-    </div>
-  );
-}
-
-/** 将取色结果映射为 CSS 自定义属性，保持渐变层与页面布局解耦。 */
-function toPaletteStyle(palette: CoverPalette): CSSProperties {
-  return {
-    '--cover-primary': palette.primary,
-    '--cover-secondary': palette.secondary,
-    '--cover-tertiary': palette.tertiary,
-  } as CSSProperties;
-}
-
-/** 判断新旧取色是否相同，避免重复创建过渡层。 */
-function isSamePalette(
-  left: CoverPalette,
-  right: CoverPalette,
-): boolean {
-  return (
-    left.primary === right.primary &&
-    left.secondary === right.secondary &&
-    left.tertiary === right.tertiary
+      </footer>
+      {queueOpen && (
+        <PrototypeQueueDrawer onClose={closeQueue} onQueueReachEnd={props.onQueueReachEnd}
+          onRemoveTrack={props.onRemoveTrack} onSelectTrack={props.onSelectTrack} playback={playback} />
+      )}
+    </main>
   );
 }
 

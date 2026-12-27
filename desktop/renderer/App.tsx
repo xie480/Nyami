@@ -738,6 +738,8 @@ export function App(): JSX.Element {
 
   /** 注册全局快捷键，支持 Ctrl+K、Space 和 Ctrl+方向键。 */
   useEffect(() => {
+    // 沉浸页面自行管理快捷键，避免一次空格或方向键产生两次 IPC。
+    if (route === 'immersive-windowed') return;
     const handleKeyDown = (event: globalThis.KeyboardEvent): void => {
       const target = event.target as HTMLElement | null;
       const isTyping =
@@ -768,7 +770,7 @@ export function App(): JSX.Element {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [focusSearch, togglePlayback]);
+  }, [focusSearch, route, togglePlayback]);
 
   /** 创建隐藏音频元素，接收主进程来源、命令和网络状态事件。 */
   useEffect(() => {

@@ -4,6 +4,7 @@ import {App} from './App';
 import {ErrorBoundary} from './ErrorBoundary';
 import './styles.css';
 import './prototype.css';
+import './immersive/player.css';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
