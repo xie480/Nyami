@@ -30,11 +30,13 @@ export class AudioEffectsController {
   private readonly spectrumListeners = new Set<SpectrumListener>();
 
   private available = false;
+  private disposed = false;
 
   constructor(private readonly audio: HTMLAudioElement) {}
 
   /** 初始化 AudioContext、AudioWorklet 和媒体元素连接。 */
   async setup(): Promise<void> {
+    if (this.disposed) return;
     if (!this.setupPromise) {
       this.setupPromise = this.initialize();
     }
@@ -78,6 +80,7 @@ export class AudioEffectsController {
 
   /** 释放 AudioWorklet、AudioContext 和频谱订阅。 */
   dispose(): void {
+    this.disposed = true;
     this.worklet?.disconnect();
     this.source?.disconnect();
     this.worklet = null;
@@ -111,12 +114,17 @@ export class AudioEffectsController {
       } finally {
         URL.revokeObjectURL(moduleUrl);
       }
-      const source = context.createMediaElementSource(this.audio);
+      // StrictMode 重挂载期间旧模块可能更晚加载完成。每个媒体元素只能绑定一次。
+      if (this.disposed) {
+        await context.close();
+        return;
+      }
       const worklet = new AudioWorkletNode(context, WORKLET_PROCESSOR_NAME, {
         numberOfInputs: 1,
         numberOfOutputs: 1,
         outputChannelCount: [2],
       });
+      const source = context.createMediaElementSource(this.audio);
       worklet.port.onmessage = event => this.handleWorkletMessage(event.data);
       source.connect(worklet);
       worklet.connect(context.destination);
