@@ -43,20 +43,19 @@ export function VinylStage({scene, playing, artwork, bins}: StageProps): JSX.Ele
     let last = 0;
     let disposed = false;
 
-    /** 只在播放时推进时间。暂停、后台和减弱动效时停止请求连续帧。 */
+    /** 前台持续绘制湖面，后台和减弱动效时停止请求连续帧。 */
     function render(now: number): void {
       frame = 0;
       if (disposed || document.hidden) return;
       const state = motion.current;
-      const running = active.current && !reduced.matches;
-      if (running) {
+      if (!reduced.matches) {
         const sample = signal.current;
         const live = now - sample.at < STALE_MS;
-        state.advance(last ? Math.min(MAX_STEP, (now - last) / 1000) : 0, live ? sample.value : SILENCE);
+        const seconds = last ? Math.min(MAX_STEP, (now - last) / 1000) : 0;
+        state.advance(seconds, live ? sample.value : SILENCE, active.current);
         last = now;
         frame = requestAnimationFrame(render);
-      } else if (reduced.matches) {
-        // 普通暂停保留波纹所在位置，恢复后从同一帧继续。
+      } else {
         state.quiet();
       }
       renderer?.draw(state);

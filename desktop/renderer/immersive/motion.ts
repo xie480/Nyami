@@ -52,7 +52,7 @@ export class GrooveMotion {
   private baseline = 0;
   private armed = true;
 
-  /** 暂停或减少动态效果时清除残留波前，保留唱片角度。 */
+  /** 减少动态效果时清除残留波前，保留唱片角度。 */
   quiet(): void {
     this.energy = {...SILENCE};
     this.pulse = 0;
@@ -64,8 +64,9 @@ export class GrooveMotion {
     this.armed = true;
   }
 
-  /** 传入真实帧间隔和当前三段能量，原地更新材质时钟、唱片角度和瞬态。 */
-  advance(seconds: number, target: Energy): void {
+  /** 按帧间隔和频段能量推进环境，暂停时仅让已有水波和光照自然消退。 */
+  advance(seconds: number, target: Energy, playing = true): void {
+    if (!playing) target = SILENCE;
     const energy = this.energy;
     energy.bass = follow(energy.bass, target.bass, seconds);
     energy.mid = follow(energy.mid, target.mid, seconds);
@@ -91,6 +92,6 @@ export class GrooveMotion {
     this.impulse += (hit - this.impulse) * (1 - Math.exp(-seconds / .064));
     this.pulse += (this.impulse - this.pulse) * (1 - Math.exp(-seconds / .085));
     this.time += seconds * .78;
-    this.angle += seconds * Math.PI / 12;
+    if (playing) this.angle += seconds * Math.PI / 12;
   }
 }
