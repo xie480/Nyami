@@ -398,6 +398,9 @@ export function registerIpcHandlers(
   register(IPC_CHANNELS.updates.check, () =>
     dependencies.updateService.check(),
   );
+  register(IPC_CHANNELS.updates.install, () =>
+    dependencies.updateService.install(),
+  );
   register(IPC_CHANNELS.updates.openDownload, () =>
     dependencies.updateService.openDownload(),
   );

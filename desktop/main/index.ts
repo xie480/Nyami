@@ -1,4 +1,6 @@
 import {app} from 'electron';
+import {rm} from 'node:fs/promises';
+import {installerPath} from './updater/installer';
 import path from 'node:path';
 import {DESKTOP_APP_ID, DESKTOP_USER_DATA_DIRECTORY_NAME} from './constants';
 import {
@@ -104,6 +106,12 @@ async function bootstrap(): Promise<void> {
   const directories = getAppDirectories();
   await ensureAppDirectories(directories);
   await logger.initialize(directories.logs);
+  // 上一次安装或中断下载只会留下这一个文件，绝不清空用户缓存目录。
+  if (app.isPackaged) {
+    void rm(installerPath(), {force: true}).catch(error => {
+      logger.warn('updater.cleanup-failed', {error});
+    });
+  }
   if (pendingAssociatedFile) {
     logger.info('app.file-association-opened', {
       extension: path.extname(pendingAssociatedFile).toLowerCase(),

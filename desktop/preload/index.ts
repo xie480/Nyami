@@ -193,6 +193,9 @@ const api: NyamiDesktopApi = {
       ipcRenderer.invoke(CHANNELS.updates.getStatus),
     check: (): Promise<DesktopUpdateInfo> =>
       ipcRenderer.invoke(CHANNELS.updates.check),
+    // 安装目标由主进程确定。
+    install: (): Promise<DesktopUpdateInfo> =>
+      ipcRenderer.invoke(CHANNELS.updates.install),
     openDownload: (): Promise<boolean> =>
       ipcRenderer.invoke(CHANNELS.updates.openDownload),
   },

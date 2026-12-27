@@ -76,6 +76,7 @@ export const IPC_CHANNELS = {
   updates: {
     getStatus: 'updates:get-status',
     check: 'updates:check',
+    install: 'updates:install',
     openDownload: 'updates:open-download',
   },
   window: {
@@ -491,6 +492,7 @@ export type LogExportResult = {
 };
 
 export type DesktopUpdateStatus =
+  | 'installing'
   | 'idle'
   | 'checking'
   | 'up-to-date'
@@ -775,6 +777,7 @@ export type NyamiDesktopApi = {
   updates: {
     getStatus: () => Promise<DesktopUpdateInfo>;
     check: () => Promise<DesktopUpdateInfo>;
+    install: () => Promise<DesktopUpdateInfo>;
     openDownload: () => Promise<boolean>;
   };
   window: {

@@ -1,6 +1,7 @@
 import {app, net, shell} from 'electron';
 import type {DesktopUpdateInfo} from '../../shared/types';
 import {AppLogger} from '../logging/appLogger';
+import {launchUpdate} from './installer';
 
 const DEFAULT_UPDATE_TIMEOUT_MS = 10000;
 const MAX_MANIFEST_BYTES = 1024 * 1024;
@@ -82,6 +83,9 @@ export class UpdateService {
    * @returns 更新检查结果；网络失败会转换成可展示的 error 状态
    */
   async check(): Promise<DesktopUpdateInfo> {
+    if (this.lastResult.status === 'installing' || this.lastResult.status === 'checking') {
+      return this.getStatus();
+    }
     if (!this.source) {
       this.lastResult = createBaseResult(
         this.currentVersion,
@@ -132,6 +136,24 @@ export class UpdateService {
       this.logger.warn('updater.check-failed', {error});
       return this.getStatus();
     }
+  }
+
+  /** 仅使用主进程最近检查的快照升级，失败时返回可重试状态。 */
+  async install(): Promise<DesktopUpdateInfo> {
+    const snapshot = this.lastResult;
+    const {status, source, downloadUrl, sha256} = snapshot;
+    if (status !== 'available' || !source || !downloadUrl || !sha256) {
+      return this.getStatus();
+    }
+    this.lastResult = {...snapshot, status: 'installing', error: null};
+    try {
+      await launchUpdate(source, downloadUrl, sha256, this.fetcher);
+      app.quit();
+    } catch (error) {
+      this.logger.warn('updater.install-failed', {error});
+      this.lastResult = {...snapshot, error: getErrorMessage(error, '更新失败')};
+    }
+    return this.getStatus();
   }
 
   /**
