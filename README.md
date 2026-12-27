@@ -23,7 +23,7 @@
 | 平台 | Release 入口 | 说明 |
 | --- | --- | --- |
 | Android | [Nyami Android v2.0.3](https://github.com/xie480/Nyami/releases/tag/v2.0.3) | 当前 Android 发布版本 |
-| Windows 桌面端 | [NYAMI PC v1.0.2](https://github.com/xie480/Nyami/releases/tag/desktop-v1.0.2) | Windows x64 NSIS 安装包，双击即可安装 |
+| Windows 桌面端 | [NYAMI PC v1.0.3](https://github.com/xie480/Nyami/releases/tag/desktop-v1.0.3) | Windows x64 NSIS 安装包，双击即可安装 |
 
 > Android 端的 UI 重构工程仍在进行中，移动端界面和交互会继续迭代。
 
@@ -56,7 +56,9 @@
 
 ## 🖥️ Windows 桌面端预览
 
-Windows 桌面端已提供独立 Release，包含音乐库、收藏夹详情、搜索、沉浸式播放和桌面设置界面。
+点击底部歌曲封面或名称，进入 **极光冰湖**。播放时，极光和湖面涟漪跟随音乐变化。暂停后唱片停转，湖水和极光继续流动。
+
+移动鼠标即可唤出控件。右上角的眼睛图标可隐藏标题和作者，四角图标可切换全屏，向下箭头可返回原页面。按 `Esc` 可逐层关闭队列、退出全屏和离开沉浸播放。
 
 <div align="center">
 <table align="center" style="margin-left: auto; margin-right: auto;">
