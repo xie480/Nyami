@@ -1922,6 +1922,7 @@ type ImmersiveProps = Pick<PrototypePageProps,
 > & {onExit: () => void};
 
 const CONTROLS_IDLE_MS = 2100;
+const HIDE_TRACK_INFO_KEY = 'nyami.immersive.hideTrackInfo';
 
 /** 从现有播放器读取队列、封面与频谱，打开极光冰湖时沿用原音频元素。 */
 export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
@@ -1929,6 +1930,13 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
   const [queuePhase, setQueuePhase] = useState<'closed' | 'open' | 'closing'>('closed');
   const queueOpen = queuePhase === 'open';
   const [controls, setControls] = useState(true);
+  const [showInfo, setShowInfo] = useState(() => localStorage.getItem(HIDE_TRACK_INFO_KEY) !== 'true');
+
+  /** 同步切换标题与作者，并保留本机下次进入时的选择。 */
+  function toggleInfo(): void {
+    localStorage.setItem(HIDE_TRACK_INFO_KEY, String(showInfo));
+    setShowInfo(!showInfo);
+  }
   const [seek, setSeek] = useState<number | null>(null);
   const timer = useRef(0);
   const queueButton = useRef<HTMLButtonElement>(null);
@@ -1991,17 +1999,32 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
 
   return (
     <main className="vinyl-player" data-theme={scene.id}
-      data-shown={controls || !playing || queueOpen}
+      data-shown={controls || queueOpen}
       style={{'--vinyl-tint': scene.tint} as CSSProperties}
       onPointerMove={reveal} onPointerDown={reveal}>
       <VinylStage scene={scene} playing={playing} bins={props.spectrum} artwork={playback.artwork} />
       <header className="vinyl-heading">
-        <button className="vinyl-brand" type="button" aria-label="返回上一页" title="返回上一页 · Esc"
-          onClick={onExit}>NYAMI</button>
+        <span className="vinyl-brand">NYAMI</span>
+        <div className="vinyl-actions vinyl-reveal">
+          <button type="button" role="switch" aria-checked={showInfo} aria-label="显示标题和作者"
+            title={showInfo ? '隐藏标题和作者' : '显示标题和作者'} onClick={toggleInfo}>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+              <path d="M2 12Q12 -2 22 12Q12 26 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              {!showInfo && <path d="M4 3L20 21" />}
+            </svg>
+          </button>
+          <button type="button" aria-label="返回上一页" title="退出沉浸播放 · Esc" onClick={onExit}>
+            <Icon name="chevron-down" size={20} />
+          </button>
+        </div>
       </header>
       <section className="vinyl-copy" key={playback.trackId} aria-live="polite">
-        <h1 title={title} data-long={title.length > 12}>{title}</h1>
-        <p title={playback.trackArtist ?? undefined}>{playback.trackArtist}</p>
+        {showInfo && <>
+          <h1 title={title} data-long={title.length > 12}>{title}</h1>
+          <p title={playback.trackArtist ?? undefined}>{playback.trackArtist}</p>
+        </>}
         {playback.state === 'loading' && <small>缓冲中…</small>}
         {playback.state === 'error' && <small role="alert">{playback.error}</small>}
       </section>

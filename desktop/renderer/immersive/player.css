@@ -75,7 +75,17 @@
 }
 .vinyl-player button:hover,.vinyl-player button[aria-pressed=true] {color:var(--vinyl-tint);}
 .vinyl-player button:active {transform:scale(.93);}
-.vinyl-brand {letter-spacing:.5em;font-size:clamp(12px,1vw,19px);}
+.vinyl-brand {padding-left:9px;letter-spacing:.5em;font-size:clamp(12px,1vw,19px);}
+.vinyl-actions {
+  display:flex;
+  align-items:center;
+  padding:0 4px;
+  border:1px solid #ffffff26;
+  border-radius:32px;
+  background:#030713a8;
+  -webkit-app-region:no-drag;
+}
+.vinyl-actions button[aria-checked=true] {color:var(--vinyl-tint);}
 .vinyl-reveal {
   transition:opacity .26s,translate .26s;
 }
