@@ -382,7 +382,8 @@ export class ElectronAudioPlayerAdapter
       const startedAt = performance.now();
       this.fadeResolve = resolve;
       const step = (now: number): void => {
-        const ratio = Math.min(1, (now - startedAt) / durationMs);
+        // 首帧时间戳可能早于调用时刻，负进度会让音量越界。
+        const ratio = Math.max(0, Math.min(1, (now - startedAt) / durationMs));
         this.audio.volume = start + (target - start) * ratio;
         if (ratio >= 1) {
           this.fadeFrame = null;

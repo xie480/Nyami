@@ -1930,6 +1930,24 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
   const [queuePhase, setQueuePhase] = useState<'closed' | 'open' | 'closing'>('closed');
   const queueOpen = queuePhase === 'open';
   const [controls, setControls] = useState(true);
+  const player = useRef<HTMLElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const fullscreenLabel = fullscreen ? '退出全屏' : '进入全屏';
+
+  useEffect(() => {
+    /** 系统退出全屏时同步按钮，避免图标和窗口状态脱节。 */
+    function syncFullscreen(): void {
+      setFullscreen(document.fullscreenElement === player.current);
+    }
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
+
+  /** 只让沉浸播放区域全屏，移除该区域时浏览器会自动恢复窗口。 */
+  async function toggleFullscreen(): Promise<void> {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await player.current?.requestFullscreen();
+  }
   const [showInfo, setShowInfo] = useState(() => localStorage.getItem(HIDE_TRACK_INFO_KEY) !== 'true');
 
   /** 同步切换标题与作者，并保留本机下次进入时的选择。 */
@@ -1980,6 +1998,7 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
       if (event.defaultPrevented || event.altKey || event.metaKey) return;
       if (event.key === 'Escape') {
         if (queueOpen) closeQueue();
+        else if (document.fullscreenElement) void document.exitFullscreen();
         else onExit();
         return;
       }
@@ -1998,7 +2017,7 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
   }, [closeQueue, onNext, onPrevious, onExit, playback.trackId, queueOpen, reveal, toggle]);
 
   return (
-    <main className="vinyl-player" data-theme={scene.id}
+    <main ref={player} className="vinyl-player" data-theme={scene.id}
       data-shown={controls || queueOpen}
       style={{'--vinyl-tint': scene.tint} as CSSProperties}
       onPointerMove={reveal} onPointerDown={reveal}>
@@ -2013,6 +2032,14 @@ export function PrototypeImmersivePage(props: ImmersiveProps): JSX.Element {
               <path d="M2 12Q12 -2 22 12Q12 26 2 12Z" />
               <circle cx="12" cy="12" r="3" />
               {!showInfo && <path d="M4 3L20 21" />}
+            </svg>
+          </button>
+          <button type="button" aria-label={fullscreenLabel} title={fullscreenLabel} onClick={toggleFullscreen}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={fullscreen
+                ? 'M3 8h5V3 M16 3v5h5 M21 16h-5v5 M8 21v-5H3'
+                : 'M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5'} />
             </svg>
           </button>
           <button type="button" aria-label="返回上一页" title="退出沉浸播放 · Esc" onClick={onExit}>
