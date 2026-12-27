@@ -54,14 +54,10 @@ function layer(gl: WebGL2RenderingContext, program: WebGLProgram, scene: Scene) 
   };
 }
 
-/** 将已解码的场景纹理上传一次，返回当前画布的重绘、尺寸更新与释放操作。 */
-export function createRenderer(gl: WebGL2RenderingContext, scene: Scene, image: HTMLImageElement) {
+/** 建立无纹理的实时场景，返回当前画布的重绘、尺寸更新与释放操作。 */
+export function createRenderer(gl: WebGL2RenderingContext, scene: Scene) {
   const stage = layer(gl, link(gl, fullscreenVertex, surfaceFragment), scene);
   const sparks = layer(gl, link(gl, particleVertex, particleFragment), scene);
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-  gl.generateMipmap(gl.TEXTURE_2D);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
   return {
     /** 按显示宽度限制高分屏填充成本，保持唱片和背景同样的宽高比。 */
@@ -82,7 +78,6 @@ export function createRenderer(gl: WebGL2RenderingContext, scene: Scene, image: 
     /** 主题切换或离开页面时释放显存。 */
     dispose() {
       gl.useProgram(null);
-      gl.deleteTexture(texture);
       gl.deleteProgram(stage.program);
       gl.deleteProgram(sparks.program);
     },

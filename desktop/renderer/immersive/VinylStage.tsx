@@ -38,7 +38,6 @@ export function VinylStage({scene, playing, artwork, bins}: StageProps): JSX.Ele
     const root = stage.parentElement!;
     const gl = surface.getContext('webgl2', {alpha: false, antialias: false, depth: false});
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const image = new Image();
     let renderer: ReturnType<typeof createRenderer> | undefined;
     let frame = 0;
     let last = 0;
@@ -85,17 +84,16 @@ export function VinylStage({scene, playing, artwork, bins}: StageProps): JSX.Ele
       stage.classList.remove('is-lit');
     }
 
-    /** 纹理解码或上下文恢复后重建材质，已离开页面时停止上传。 */
+    /** 首次进入或上下文恢复时直接创建程序化材质。 */
     function install(): void {
-      if (disposed || !gl || gl.isContextLost() || !image.naturalWidth) return;
-      renderer = createRenderer(gl, scene, image);
+      if (disposed || !gl || gl.isContextLost()) return;
+      renderer = createRenderer(gl, scene);
       resize();
       stage.classList.add('is-lit');
     }
 
     stage.classList.remove('is-lit');
-    image.onload = install;
-    image.src = scene.image;
+    install();
     surface.addEventListener('webglcontextlost', lost);
     surface.addEventListener('webglcontextrestored', install);
     document.addEventListener('visibilitychange', restart);
@@ -107,7 +105,6 @@ export function VinylStage({scene, playing, artwork, bins}: StageProps): JSX.Ele
     return () => {
       disposed = true;
       refresh.current = undefined;
-      image.onload = null;
       observer.disconnect();
       reduced.removeEventListener('change', restart);
       document.removeEventListener('visibilitychange', restart);
@@ -119,7 +116,7 @@ export function VinylStage({scene, playing, artwork, bins}: StageProps): JSX.Ele
   }, [scene]);
 
   return (
-    <div aria-hidden="true" className="vinyl-stage" style={{backgroundImage: 'url(' + scene.image + ')'}}>
+    <div aria-hidden="true" className="vinyl-stage">
       <canvas ref={canvas} />
       <div className="vinyl-plane" style={{
         left: scene.x / FRAME.width * 100 + '%',
