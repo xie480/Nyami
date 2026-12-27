@@ -1491,6 +1491,10 @@ kbd {
   font-size: 10px;
 }
 
+.settings-actions-row {
+  flex-wrap: wrap;
+}
+
 .settings-actions-row small {
   color: var(--muted);
   font-size: 10px;

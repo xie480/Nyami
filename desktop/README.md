@@ -25,7 +25,8 @@ npm run build:win
 - 设置页的“检查更新”默认读取 NYAMI GitHub Releases 的 `latest.json`：`https://github.com/xie480/Nyami/releases/latest/download/latest.json`。`NYAMI_UPDATE_URL` 可以覆盖默认地址，也可以配置为包含 `latest.json` 的 HTTPS 目录；本机开发允许 `http://localhost`。
 - `.github/workflows/release-desktop.yml` 会在推送匹配桌面版本的 `desktop-v*` 标签后构建 Windows x64 安装包，并把 `latest.json`、Setup.exe 和校验和上传到 GitHub Release；发布 Release 后上述默认更新源即可正常读取。
 - GitHub 仓库尚未发布桌面 Release 时，检查更新会提示“Nyami GitHub Releases 尚未发布桌面端安装包”，不会把原因误报成更新地址未配置。
-- 当前更新流程只检查清单并打开已校验的 Setup.exe 地址，用户手动运行安装包完成升级；本次不配置自动更新服务器或增量更新。
+- Windows x64 安装版发现新版后，点击“一键更新”即可下载清单同目录的 `NYAMI-Setup-x64.exe`。主进程校验 SHA-256 后启动 NSIS 静默升级并退出，安装完成后自动重启。安装目录中的 EXE 和配套资源一起更新，`%APPDATA%\Nyami` 下的数据库、设置和音频缓存沿用原路径。
+- 一键更新仅支持 HTTPS 发布源。请只配置可信来源，清单校验无法替代发布者签名。下载、校验或启动失败时可重试或选“手动下载”。旧版首次升级到带有此功能的版本仍需手动安装。
 
 ### 代码签名
 

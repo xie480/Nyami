@@ -704,6 +704,7 @@ export function App(): JSX.Element {
 
   /** 手动检查发布清单，并把结果转换成设置页提示。 */
   const checkForUpdates = useCallback(async (): Promise<void> => {
+    setUpdateInfo(current => ({...current, status: 'checking', error: null}));
     try {
       const result = await window.nyamiDesktop.updates.check();
       setUpdateInfo(result);
@@ -723,9 +724,21 @@ export function App(): JSX.Element {
         pushNotice('error', result.error);
       }
     } catch (error) {
-      pushNotice('error', getErrorMessage(error, '检查更新失败'));
+      const message = getErrorMessage(error, '检查更新失败');
+      setUpdateInfo(current => ({...current, status: 'error', error: message}));
     }
   }, [pushNotice]);
+
+  /** 提交更新请求，下载期间禁用重复操作，失败后允许重试。 */
+  const installUpdate = useCallback(async (): Promise<void> => {
+    setUpdateInfo(current => ({...current, status: 'installing', error: null}));
+    try {
+      setUpdateInfo(await window.nyamiDesktop.updates.install());
+    } catch (error) {
+      const message = getErrorMessage(error, '更新失败');
+      setUpdateInfo(current => ({...current, status: 'available', error: message}));
+    }
+  }, []);
 
   /** 打开已校验的安装包地址，由用户手动下载和确认升级。 */
   const openUpdateDownload = useCallback(async (): Promise<void> => {
@@ -1285,6 +1298,7 @@ export function App(): JSX.Element {
                     onRefreshCache={() => void refreshCacheSummary()}
                     onCheckForUpdates={() => void checkForUpdates()}
                     onUpdate={updateSettings}
+                    onInstallUpdate={() => void installUpdate()}
                     onOpenUpdateDownload={() => void openUpdateDownload()}
                     profile={activeProfile}
                     settings={settings}
@@ -2077,6 +2091,7 @@ function SettingsPage({
   onLogout,
   onRenew,
   onRefreshCache,
+  onInstallUpdate,
   onOpenUpdateDownload,
   onDeleteSourceIndexes,
   onNotice,
@@ -2099,6 +2114,7 @@ function SettingsPage({
   onLogout: () => void;
   onRenew: () => void;
   onRefreshCache: () => void;
+  onInstallUpdate: () => void;
   onOpenUpdateDownload: () => void;
   onDeleteSourceIndexes: (sourceKeys: readonly string[]) => Promise<void>;
   onNotice: (tone: NoticeTone, message: string) => void;
@@ -2428,23 +2444,31 @@ function SettingsPage({
         <div className="settings-actions-row">
           <button
             className="secondary-button"
-            disabled={updateInfo.status === 'checking'}
+            disabled={updateInfo.status === 'checking' || updateInfo.status === 'installing'}
             onClick={onCheckForUpdates}
             type="button">
             <Icon name="refresh" size={16} />
             {updateInfo.status === 'checking' ? '检查中…' : '检查更新'}
           </button>
-          {updateInfo.status === 'available' ? (
+          {updateInfo.status === 'available' || updateInfo.status === 'installing' ? (
             <button
               className="primary-button"
-              onClick={onOpenUpdateDownload}
+              disabled={updateInfo.status === 'installing'}
+              onClick={onInstallUpdate}
               type="button">
               <Icon name="download" size={16} />
-              打开下载页
+              {updateInfo.status === 'installing' ? '更新中…' : '一键更新'}
+            </button>
+          ) : null}
+          {updateInfo.status === 'available' ? (
+            <button className="secondary-button" onClick={onOpenUpdateDownload} type="button">
+              手动下载
             </button>
           ) : null}
           <small>
-            {updateInfo.source
+            {updateInfo.status === 'available' || updateInfo.status === 'installing'
+              ? '更新会自动重启播放器，保留已下载的音频和缓存。'
+              : updateInfo.source
               ? '更新源来自 Nyami GitHub Releases；可用 NYAMI_UPDATE_URL 覆盖。'
               : '更新源地址无效时仍可使用当前版本，请检查 NYAMI_UPDATE_URL。'}
           </small>
@@ -3672,6 +3696,9 @@ function formatDuration(value: number): string {
 /** 将缓存和导出文件大小转成便于设置页阅读的单位。 */
 /** 将更新状态转换为设置页的简短提示。 */
 function getUpdateStatusLabel(info: DesktopUpdateInfo): string {
+  if (info.status === 'installing') {
+    return '正在下载并校验安装包…';
+  }
   if (info.status === 'available') {
     return '发现可用更新';
   }
