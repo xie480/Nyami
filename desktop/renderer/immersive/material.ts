@@ -54,8 +54,47 @@ vec3 vinyl(float r, float a, vec3 ink, vec3 light) {
   return grooves * rings * bands + rim * light * .63;
 }
 
+// 二维连续噪声。相邻网格共享角点，流体跨格时不会跳变。
+float field(vec2 p) {
+  vec2 cell = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3. - 2. * f);
+  vec4 n = dot(cell,vec2(1.,157.)) + vec4(0.,1.,157.,158.);
+  // 避免显卡对大角度 sin 的精度差异被放大成接缝。
+  vec4 h = fract(n * .1031);
+  h *= h + 33.33;
+  h = fract(h * (h + h));
+  return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
+}
+
+// 叠加逆向滑动的细丝和大尺度湍流，横轴沿流向，纵轴为截面。
+float filamentFlow(vec2 p) {
+  float curl = field(p * .48);
+  p.y += curl * 2.;
+  return .48 * curl + .32 * field(p) + .2 * field(p * 3.7 + vec2(time,0.));
+}
+
+// 两条不同深度的星云穿过视野，在近处形成更宽、移动更快的尘埃带。
+vec3 nebula(vec3 sky, float r) {
+  float x = uv.x;
+  float nearAxis = .8 - .74 * pow(max(.65-x,0.),2.) +
+    .056 * sin(x*7. - time*.54) + .031 * sin(x*12. + time*.32);
+  float farAxis = .05 + .35*x + .12*sin(5.*x + time*.26);
+  float nearY = uv.y - nearAxis;
+  float farY = uv.y - farAxis;
+  float drift = filamentFlow(vec2(x*7.-time*.86, nearY*19.));
+  float haze = filamentFlow(vec2(x*5.+time*.34, farY*13.));
+  float nearCloud = exp(-abs(nearY + (drift-.5)*.14)*12.) * drift;
+  float farCloud = exp(-abs(farY + (haze-.5)*.17)*9.) * haze;
+  float light = nearCloud + farCloud;
+  vec3 dust = mix(vec3(.19,.37,1.),vec3(.78,.35,1.),haze);
+  return sky * (.65 + .58*drift) + dust * light * (.75 + middle + .34*beat)
+    * smoothstep(.72,1.1,r);
+}
+
 // 星流以唱片的极坐标为轨道，半径增长时延迟相位，形成两条旋臂。
 vec3 galaxy(vec3 sky, float r, float a) {
+  sky = nebula(sky,r);
   float phase = a * 2. - r * 8.5 - angle * 2.;
   float arms = lobe(phase + .2 * sin(a * 7. + r * 15.), 5.);
   float cloud = texture(plate, vec2(.05 + r * .43, .755 + .075 * sin(a - angle))).b;
@@ -71,8 +110,27 @@ vec3 galaxy(vec3 sky, float r, float a) {
     frost * edge * (.11 + .28 * beat + .14 * stream);
 }
 
+// 吸积盘按半径差速旋转，使用圆周坐标避免极角接缝。前方流束单独向右喷射。
+vec3 accretion(vec3 base, float r, float a) {
+  float phase = a + time*.48 / max(1.,r*r);
+  vec2 radial = vec2(cos(phase),sin(phase));
+  float corona = filamentFlow(radial*4. + vec2(0.,r*18.));
+  float radius = 1.12 + .096*sin(phase*4.) + .14*(corona-.5);
+  float flare = exp(-abs(r-radius)*11.) * smoothstep(.99,1.08,r);
+  float x = uv.x;
+  float axisY = .49 + .31*x + .12*(1.-exp(-x*7.));
+  float y = uv.y-axisY-.025*sin(x*8.-time*.72);
+  float jet = filamentFlow(vec2(x*9.-time*2.1,y*36.));
+  float ribbon = exp(-abs(y+(jet-.5)*.18)*25.);
+  float fire = flare*corona + ribbon*jet;
+  vec3 heat = mix(vec3(1.,.22,.025), vec3(1.,.76,.34),fire);
+  return base * (.58 + .81*mix(corona,jet,smoothstep(.49,.7,uv.y))) +
+    heat * fire * (1.1 + bass*.52 + beat*.35);
+}
+
 // 让光斑沿引力环绕行。前方等离子流遮挡唱片下部，右侧维持深黑。
 vec3 eclipse(vec3 plasma, float r, float a) {
+  plasma = accretion(plasma,r,a);
   vec3 copper = vec3(1.,.55,.23);
   float arc = lobe(a * 3. + time * 1.4 - r * 3., 4.);
   float current = lobe(uv.x * 13. - time * 2.8 + uv.y * 4., 3.);
@@ -85,23 +143,44 @@ vec3 eclipse(vec3 plasma, float r, float a) {
   return plasma + mask * surface + copper * plasma.r * (arc * .22 + treble * .12);
 }
 
+// 按水平位置计算极光下沿，沿高度衰减。湖中镜像共享光幕相位，叠加水波斜率。
+vec3 northernLights(vec2 point) {
+  float x = point.x;
+  float fold = field(vec2(x*6.-time*.31,time*.18));
+  float baseY = .23 + .115*sin(x*7.+time*.38) + .23*(fold-.5);
+  float ray = field(vec2(x*110.+fold*12.-time*1.5, time*.42));
+  float h = baseY-point.y + .016*ray;
+  float curtain = smoothstep(-.025,.018,h)*exp(-max(h,0.)*9.);
+  vec3 rays = vec3(.12,1.,.59)*curtain*(.28+ray*.74);
+  return (rays + vec3(.35,.1,.67)*exp(-abs(h+.018)*63.)) * (.55+middle);
+}
+
 // 独立计算光幕的垂直光丝与湖水波前；山脊保持稳定，倒影随涟漪明暗交替。
 vec3 aurora(vec3 landscape, float r, float a) {
   float x = uv.x;
   float column = x * 48. + time * .68 + 2. * sin(x * 15. + time * .4);
   float curtain = .5 + .5 * sin(column + uv.y * 3.);
-  float filament = lobe(column * 7. + time, 4.);
+  float filament = lobe(column * 7. + time + 6.*field(vec2(x*22.,time*.32)), 4.);
   float green = smoothstep(.03, .39, landscape.g - landscape.b * .78 - landscape.r * .22);
   float lake = smoothstep(.61, .65, uv.y);
   float wave = sin(44. * r - time * 4. + .7 * sin(a * 6. + time));
+  float mountain = .56 - .53*abs(x-.5);
+  float sky = 1.-smoothstep(mountain-.1,mountain,uv.y);
+  float slope = field(vec2(x*11.+time*.35,uv.y*175.-time*2.))-.5;
+  vec2 mirror = vec2(x+.045*slope, .54-(uv.y-.62)*1.43+.08*slope+.025*wave);
+  vec3 glow = northernLights(mix(uv,mirror,lake));
+  landscape *= 1.-.57*green*sky;
+  landscape += glow*(sky+lake*.65);
+  float mist = filamentFlow(vec2(x*6.-time*.37,uv.y*21.));
+  landscape += vec3(.32,.65,.87)*mist*exp(-abs(uv.y-.59+.08*(mist-.5))*31.);
   vec3 mint = vec3(.28,1.,.76);
-  float light = curtain * (.21 + .42 * middle) + filament * (.12 + .6 * treble);
+  float light = curtain * (.21 + .42 * middle) + filament * (.07 + .31 * treble);
   landscape += green * mint * (light - .14 + .2 * beat) * mix(1.,.55,lake);
   landscape += lake * mint * (.05 + .11 * bass) * (.5 + .5 * wave);
   vec3 surface = vinyl(r, a - 1.18, vec3(.006,.078,.12), mint);
   float reflection = lobe(column * .45 + .1 * wave, 4.);
   surface += vec3(.02,.75,.47) * reflection * (.34 + .46 * middle);
-  surface += landscape * .22 + mint * (.04 + beat * .1) * (.5 + .5 * wave);
+  surface += landscape * .22 + mint * (.04 + beat * .1) * (.5 + .5 * wave) + glow*.36;
   float ripple = lobe(r * 32. - time * 4., 9.) * exp(-abs(r-1.)*6.);
   return mix(surface,landscape,smoothstep(.985,1.005,r)) + ripple * mint * (.16 + beat * .35);
 }
