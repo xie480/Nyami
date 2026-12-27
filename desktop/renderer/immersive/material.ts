@@ -16,7 +16,7 @@ out vec4 color;
 uniform vec4 disc;
 uniform vec2 axis;
 uniform vec4 energy;
-uniform vec2 wavefront;
+uniform vec2 wavefront[6];
 uniform float time;
 uniform float angle;
 uniform int theme;
@@ -29,10 +29,14 @@ const float tau = 6.2831853;
 
 // 重拍从盘心向外传递，薄亮边后跟柔和余辉。起伏幅度由传入的频段决定。
 float crest(float distanceAlong, float width) {
-  float progress = wavefront.x;
-  float d = (distanceAlong-progress)/width;
-  float fade = wavefront.y * (1.-smoothstep(.32,1.,progress));
-  return fade * (exp(-d*d*5.)+.38*exp(-.54*(d+.75)*(d+.75)));
+  float sum = 0.;
+  for (int i=0;i<6;i++) {
+    float age = wavefront[i].x;
+    float d = (distanceAlong-age)/width;
+    float envelope = smoothstep(0.,.105,age)*(1.-smoothstep(.32,1.,age));
+    sum += wavefront[i].y*envelope*exp(-d*d);
+  }
+  return sum/(1.+.55*sum);
 }
 
 // 计算一维噪声，给相邻音轨不同的粗糙度。
@@ -268,7 +272,7 @@ export const particleVertex = `#version 300 es
 precision highp float;
 uniform float time;
 uniform int theme;
-uniform vec2 wavefront;
+uniform vec2 wavefront[6];
 uniform vec4 energy;
 uniform vec4 disc;
 uniform vec2 axis;
@@ -299,8 +303,8 @@ void main() {
     tint = vec3(1.,.49,.14);
   }
   // 弹出一簇粒子后逐渐消散，静音时维持原轨道。
-  float burst = wavefront.y * (1.-smoothstep(.25,.76,wavefront.x));
-  if (seed>.69) radius += burst*wavefront.x*(.45+z);
+  float burst = wavefront[0].y * (1.-smoothstep(.25,.76,wavefront[0].x));
+  if (seed>.69) radius += burst*wavefront[0].x*(.45+z);
   vec2 p = vec2(cos(a),sin(a) * disc.w) * radius;
   vec2 pos = (disc.xy + disc.z * mat2(axis,vec2(-axis.y,axis.x)) * p) / vec2(1672.,941.);
   if (theme == 2) {

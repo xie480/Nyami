@@ -6,7 +6,7 @@ const MID_START = 2;
 const HIGH_START = 16;
 const HIGH_END = 72;
 const BEAT_GAP = 0.21;
-const WAVE_SECONDS = 0.67;
+const WAVE_SECONDS = 1.24;
 const BASS_FLOOR = 0.035;
 const BASS_RANGE = 0.092;
 
@@ -33,7 +33,7 @@ export function readEnergy(bins: number[]): Energy {
 
 /** 按秒数平滑插值。上升快、衰减慢，避免 15 Hz 采样在高刷屏上出现阶梯。 */
 export function follow(value: number, target: number, seconds: number): number {
-  const time = target > value ? 0.042 : 0.24;
+  const time = target > value ? 0.13 : 0.38;
   return value + (target - value) * (1 - Math.exp(-seconds / time));
 }
 
@@ -41,7 +41,11 @@ export function follow(value: number, target: number, seconds: number): number {
 export class GrooveMotion {
   energy = {...SILENCE};
   pulse = 0;
-  wave = 1;
+  // 六个槽位覆盖传播周期，每对数值存储一圈水波的进度和力度。
+  readonly waves = new Float32Array(12);
+  private cursor = 0;
+  private elapsed = WAVE_SECONDS;
+  private impulse = 0;
   strength = 0;
   time = 0;
   angle = 0;
@@ -52,7 +56,9 @@ export class GrooveMotion {
   quiet(): void {
     this.energy = {...SILENCE};
     this.pulse = 0;
-    this.wave = 1;
+    this.waves.fill(0);
+    this.elapsed = WAVE_SECONDS;
+    this.impulse = 0;
     this.strength = 0;
     this.baseline = 0;
     this.armed = true;
@@ -67,18 +73,24 @@ export class GrooveMotion {
     // 在平滑前检测短促鼓点。持续低音须先回落才能再次触发，防止反复发波。
     const rise = target.bass - this.baseline;
     this.baseline += rise * (1 - Math.exp(-seconds * 5));
-    this.wave = Math.min(1, this.wave + seconds / WAVE_SECONDS);
+    this.elapsed += seconds;
+    for (let i = 0; i < this.waves.length; i += 2) {
+      this.waves[i] = Math.min(1, this.waves[i] + seconds / WAVE_SECONDS);
+    }
     if (rise < BASS_FLOOR) this.armed = true;
-    if (seconds > 0 && this.armed && rise > BASS_FLOOR && this.wave * WAVE_SECONDS >= BEAT_GAP) {
+    if (seconds > 0 && this.armed && rise > BASS_FLOOR && this.elapsed >= BEAT_GAP) {
       this.strength = Math.min(1, (rise - BASS_FLOOR) / BASS_RANGE);
-      this.wave = 0;
+      this.elapsed = 0;
+      this.waves[this.cursor] = 0;
+      this.waves[this.cursor + 1] = this.strength;
+      this.cursor = (this.cursor + 2) % this.waves.length;
       this.armed = false;
     }
-    const age = this.wave * WAVE_SECONDS;
-    const hit = age < .065 ? this.strength : this.strength * Math.exp(-12 * (age - .065));
-    const decay = hit > this.pulse ? .021 : .062;
-    this.pulse += (hit - this.pulse) * (1 - Math.exp(-seconds / decay));
-    this.time += seconds * (.62 + energy.mid * .95 + this.pulse * 2.45);
-    this.angle += seconds * (Math.PI / 12 + this.pulse * 0.16);
+    // 两级缓动保留起势和余韵，鼓点不改变环境时钟和转盘速度。
+    const hit = this.strength * Math.exp(-this.elapsed / .19);
+    this.impulse += (hit - this.impulse) * (1 - Math.exp(-seconds / .064));
+    this.pulse += (this.impulse - this.pulse) * (1 - Math.exp(-seconds / .085));
+    this.time += seconds * .78;
+    this.angle += seconds * Math.PI / 12;
   }
 }

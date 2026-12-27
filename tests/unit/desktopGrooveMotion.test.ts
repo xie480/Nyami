@@ -13,14 +13,35 @@ describe('桌面唱片律动', () => {
     motion.advance(1 / 15, {...bed, bass: 0.77});
     expect(motion.pulse).toBeLessThan(0.02);
     motion.advance(1 / 15, {...bed, bass: 0.87});
-    expect(motion.pulse).toBeGreaterThan(0.78);
-    expect(motion.wave).toBe(0);
+    expect(motion.strength).toBeGreaterThan(0.78);
+    expect(motion.waves[2]).toBe(0);
     for (let i = 0; i < 20; i++) motion.advance(1 / 60, bed);
-    expect(motion.wave).toBeGreaterThan(0.45);
-    expect(motion.pulse).toBeLessThan(0.2);
+    expect(motion.waves[2]).toBeGreaterThan(0.25);
+    expect(motion.pulse).toBeLessThan(0.4);
     motion.quiet();
     expect(motion.strength).toBe(0);
     expect(motion.pulse).toBe(0);
+  });
+
+  it('连续重拍保留上一圈水波，光照平滑且环境与唱片匀速', () => {
+    const motion = new GrooveMotion();
+    const idle = new GrooveMotion();
+    let peak = 0;
+    for (let i = 0; i < 60; i++) {
+      const before = motion.pulse;
+      motion.advance(1 / 60, {...SILENCE, bass: i % 20 < 4 ? 1 : 0});
+      idle.advance(1 / 60, SILENCE);
+      peak = Math.max(peak, motion.pulse);
+      expect(Math.abs(motion.pulse - before)).toBeLessThan(.09);
+    }
+    expect(peak).toBeGreaterThan(.35);
+    expect(motion.waves[0]).toBeGreaterThan(motion.waves[2]);
+    expect(motion.waves[2]).toBeGreaterThan(motion.waves[4]);
+    expect(motion.waves[5]).toBe(1);
+    expect(motion.time).toBe(idle.time);
+    expect(motion.angle).toBe(idle.angle);
+    motion.quiet();
+    expect(motion.waves.every(value => value === 0)).toBe(true);
   });
 
   it('空频谱和静音不会产生模拟鼓点', () => {
@@ -47,7 +68,7 @@ describe('桌面唱片律动', () => {
     const motion = new GrooveMotion();
     const bass = {...SILENCE, bass: 0.9};
     motion.advance(0.1, bass);
-    expect(motion.pulse).toBeGreaterThan(0.8);
+    expect(motion.strength).toBeGreaterThan(0.8);
     for (let i = 0; i < 180; i++) {
       motion.advance(1 / 60, bass);
     }

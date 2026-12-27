@@ -38,7 +38,7 @@ function layer(gl: WebGL2RenderingContext, program: WebGLProgram, scene: Scene) 
   gl.uniform1i(gl.getUniformLocation(program, 'theme'), SCENES.indexOf(scene));
   const time = gl.getUniformLocation(program, 'time');
   const energy = gl.getUniformLocation(program, 'energy');
-  const wave = gl.getUniformLocation(program, 'wavefront');
+  const wave = gl.getUniformLocation(program, 'wavefront[0]');
   const angle = gl.getUniformLocation(program, 'angle');
   const scale = gl.getUniformLocation(program, 'scale');
   return {
@@ -48,7 +48,7 @@ function layer(gl: WebGL2RenderingContext, program: WebGLProgram, scene: Scene) 
       gl.useProgram(program);
       gl.uniform1f(time, motion.time);
       gl.uniform1f(angle, motion.angle);
-      gl.uniform2f(wave, motion.wave, motion.strength);
+      gl.uniform2fv(wave, motion.waves);
       gl.uniform1f(scale, gl.drawingBufferWidth / FRAME.width);
       const {bass, mid, high} = motion.energy;
       gl.uniform4f(energy, bass, mid, high, motion.pulse);
