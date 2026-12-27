@@ -56,8 +56,7 @@ export function VinylStage({scene, playing, artwork, bins}: StageProps): JSX.Ele
         last = now;
         frame = requestAnimationFrame(render);
       } else {
-        state.energy = {...SILENCE};
-        state.pulse = 0;
+        state.quiet();
       }
       renderer?.draw(state);
       hub.style.transform = 'rotate(' + state.angle + 'rad)';

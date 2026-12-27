@@ -6,6 +6,23 @@ import {
 } from '../../desktop/renderer/immersive/motion';
 
 describe('桌面唱片律动', () => {
+  it('持续低音上的短鼓点能激发向外传播的波前，微小起伏不重触发', () => {
+    const motion = new GrooveMotion();
+    const bed = {...SILENCE, bass: 0.75};
+    for (let i = 0; i < 120; i++) motion.advance(1 / 60, bed);
+    motion.advance(1 / 15, {...bed, bass: 0.77});
+    expect(motion.pulse).toBeLessThan(0.02);
+    motion.advance(1 / 15, {...bed, bass: 0.87});
+    expect(motion.pulse).toBeGreaterThan(0.78);
+    expect(motion.wave).toBe(0);
+    for (let i = 0; i < 20; i++) motion.advance(1 / 60, bed);
+    expect(motion.wave).toBeGreaterThan(0.45);
+    expect(motion.pulse).toBeLessThan(0.2);
+    motion.quiet();
+    expect(motion.strength).toBe(0);
+    expect(motion.pulse).toBe(0);
+  });
+
   it('空频谱和静音不会产生模拟鼓点', () => {
     const motion = new GrooveMotion();
     motion.advance(0.1, readEnergy([]));

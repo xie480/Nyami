@@ -5,6 +5,10 @@ export const SILENCE: Energy = {bass: 0, mid: 0, high: 0};
 const MID_START = 2;
 const HIGH_START = 16;
 const HIGH_END = 72;
+const BEAT_GAP = 0.21;
+const WAVE_SECONDS = 0.67;
+const BASS_FLOOR = 0.035;
+const BASS_RANGE = 0.092;
 
 /** 计算指定半开区间的峰值和均值，窄带强音与宽带鼓声均能驱动画面。 */
 function band(bins: number[], start: number, end: number): number {
@@ -37,9 +41,22 @@ export function follow(value: number, target: number, seconds: number): number {
 export class GrooveMotion {
   energy = {...SILENCE};
   pulse = 0;
+  wave = 1;
+  strength = 0;
   time = 0;
   angle = 0;
   private baseline = 0;
+  private armed = true;
+
+  /** 暂停或减少动态效果时清除残留波前，保留唱片角度。 */
+  quiet(): void {
+    this.energy = {...SILENCE};
+    this.pulse = 0;
+    this.wave = 1;
+    this.strength = 0;
+    this.baseline = 0;
+    this.armed = true;
+  }
 
   /** 传入真实帧间隔和当前三段能量，原地更新材质时钟、唱片角度和瞬态。 */
   advance(seconds: number, target: Energy): void {
@@ -47,10 +64,21 @@ export class GrooveMotion {
     energy.bass = follow(energy.bass, target.bass, seconds);
     energy.mid = follow(energy.mid, target.mid, seconds);
     energy.high = follow(energy.high, target.high, seconds);
-    this.baseline += (energy.bass - this.baseline) * (1 - Math.exp(-seconds * 3));
-    const impact = Math.min(1, Math.max(0, energy.bass - this.baseline) * 4);
-    this.pulse = follow(this.pulse, impact, seconds);
-    this.time += seconds * (1 + energy.mid * 0.8 + this.pulse * 1.6);
+    // 在平滑前检测短促鼓点。持续低音须先回落才能再次触发，防止反复发波。
+    const rise = target.bass - this.baseline;
+    this.baseline += rise * (1 - Math.exp(-seconds * 5));
+    this.wave = Math.min(1, this.wave + seconds / WAVE_SECONDS);
+    if (rise < BASS_FLOOR) this.armed = true;
+    if (seconds > 0 && this.armed && rise > BASS_FLOOR && this.wave * WAVE_SECONDS >= BEAT_GAP) {
+      this.strength = Math.min(1, (rise - BASS_FLOOR) / BASS_RANGE);
+      this.wave = 0;
+      this.armed = false;
+    }
+    const age = this.wave * WAVE_SECONDS;
+    const hit = age < .065 ? this.strength : this.strength * Math.exp(-12 * (age - .065));
+    const decay = hit > this.pulse ? .021 : .062;
+    this.pulse += (hit - this.pulse) * (1 - Math.exp(-seconds / decay));
+    this.time += seconds * (.62 + energy.mid * .95 + this.pulse * 2.45);
     this.angle += seconds * (Math.PI / 12 + this.pulse * 0.16);
   }
 }
