@@ -23,7 +23,7 @@
 | 平台 | Release 入口 | 说明 |
 | --- | --- | --- |
 | Android | [Nyami Android v2.0.3](https://github.com/xie480/Nyami/releases/tag/v2.0.3) | 当前 Android 发布版本 |
-| Windows 桌面端 | [NYAMI PC v1.0.3](https://github.com/xie480/Nyami/releases/tag/desktop-v1.0.3) | Windows x64 NSIS 安装包，双击即可安装 |
+| Windows 桌面端 | [NYAMI PC v1.0.4](https://github.com/xie480/Nyami/releases/tag/desktop-v1.0.4) | Windows x64 安装包，支持设置页一键更新 |
 
 > Android 端的 UI 重构工程仍在进行中，移动端界面和交互会继续迭代。
 
@@ -328,3 +328,5 @@ MIT License
 **Nyami · 吾辈只是一只猫罢了 🐾**
 
 </div>
+
+

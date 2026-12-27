@@ -1,8 +1,8 @@
 {
   "name": "nyami-desktop",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "Nyami Windows desktop player",
   "author": "Nyami Project",
   "main": "out/main/index.js"
-}
+}\n
