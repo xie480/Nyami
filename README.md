@@ -3,6 +3,8 @@
 
 # Nyami
 
+简体中文 | [English](README.en.md)
+
 ### 🐾 A Modern Bilibili Audio Player for Android
 
 基于 React Native 构建的 **Bilibili 第三方纯音频播放器**  
