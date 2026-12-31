@@ -1,9 +1,9 @@
 <div align="center">
   <img src="resource/icon.png" width="120" height="120" alt="Nyami Icon"/>
 
-# Nyami
+<h1 align="center">Nyami</h1>
 
-[Simplified Chinese](README.md) | English
+<p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
 ### 🐾 A Modern Bilibili Audio Player for Android
 
